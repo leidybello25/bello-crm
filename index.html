@@ -1,5 +1,3 @@
-Icono de HTML
-index_tienda_publica_github
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -46,6 +44,9 @@ index_tienda_publica_github
     width: 100%;
   }
 
+  /* ==========================================
+     ENCABEZADO FIJO NEGRO + AMARILLO
+     ========================================== */
   .header-fijo {
     position: sticky;
     top: 0;
@@ -156,6 +157,7 @@ index_tienda_publica_github
     font-weight: 900;
   }
 
+  /* BARRA DE CATEGORÍAS */
   .panel-categorias {
     background-color: var(--blanco);
     padding: 8px 10px;
@@ -192,6 +194,9 @@ index_tienda_publica_github
     box-shadow: 2px 2px 0px var(--negro);
   }
 
+  /* ==========================================
+     PORTADA CARRUSEL DINÁMICO
+     ========================================== */
   .carrusel-contenedor {
     position: relative;
     width: 100%;
@@ -340,6 +345,9 @@ index_tienda_publica_github
     background: var(--amarillo);
   }
 
+  /* ==========================================
+     CONTENEDOR PRINCIPAL Y BUSCADOR
+     ========================================== */
   .contenedor {
     max-width: 1150px;
     width: 100%;
@@ -370,6 +378,9 @@ index_tienda_publica_github
     box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.45);
   }
 
+  /* ==========================================
+     CUADRÍCULA DE PRODUCTOS
+     ========================================== */
   #grid-productos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -564,6 +575,7 @@ index_tienda_publica_github
     cursor: not-allowed;
   }
 
+  /* CONTROLES INTERNOS (MODO CANDADO) */
   .controles-internos {
     display: none;
     flex-direction: column;
@@ -633,6 +645,9 @@ index_tienda_publica_github
     text-decoration: line-through;
   }
 
+  /* ==========================================
+     SUB-VENTANA DE DETALLE DE PRODUCTO (VISTA RÁPIDA)
+     ========================================== */
   #modal-producto {
     display: none;
     position: fixed;
@@ -827,6 +842,9 @@ index_tienda_publica_github
     box-shadow: none;
   }
 
+  /* ==========================================
+     MODAL DEL CARRITO
+     ========================================== */
   #modal-carrito {
     display: none;
     position: fixed;
@@ -1014,6 +1032,7 @@ index_tienda_publica_github
 <body>
 
 <div class="app-shell">
+  <!-- ENCABEZADO FIJO -->
   <div class="header-fijo" id="header-principal">
     <div class="barra-superior">
       <div class="titulo-barra">
@@ -1030,11 +1049,13 @@ index_tienda_publica_github
       </button>
     </div>
 
+    <!-- PESTAÑAS DE CATEGORÍAS -->
     <div class="panel-categorias" id="panel-categorias">
       <button class="btn-categoria activo" onclick="seleccionarCategoria('Todos', this)">Todos</button>
     </div>
   </div>
 
+  <!-- PORTADA CARRUSEL DINÁMICO -->
   <section class="carrusel-contenedor" aria-label="Promociones Belloi.shop">
     <div class="carrusel-marco">
       <div class="carrusel-pista" id="carrusel-pista"></div>
@@ -1044,6 +1065,7 @@ index_tienda_publica_github
     </div>
   </section>
 
+  <!-- CATÁLOGO LIMPIO -->
   <div class="contenedor">
     <div class="caja-buscador">
       <input type="text" id="buscador" placeholder="Buscar camisas, niño, tazas, grabado láser, colores o tallas..." onkeyup="filtrarProductos()">
@@ -1053,10 +1075,12 @@ index_tienda_publica_github
   </div>
 </div>
 
+<!-- SUB-VENTANA DE DETALLE DE PRODUCTO (VISTA RÁPIDA) -->
 <div id="modal-producto" onclick="cerrarModalProductoSiFuera(event)">
   <div class="modal-prod-contenido" id="contenido-modal-producto"></div>
 </div>
 
+<!-- MODAL DEL CARRITO -->
 <div id="modal-carrito" onclick="cerrarSiClicFuera(event)">
   <div class="modal-contenido" id="caja-modal-carrito">
     <div class="modal-header">
@@ -1080,6 +1104,9 @@ index_tienda_publica_github
 </div>
 
 <script>
+  // ==========================================
+  // CONFIGURACIÓN PRINCIPAL BELLOI.SHOP
+  // ==========================================
   const TELEFONO_WHATSAPP = "584262705961";
   const SHEET_ID = "16sCgOC8clpo7qdg5ENUvTgBgXjQXrjKwD-V9w5DJK1w";
   const CLAVE_INTERNA = "1234";
@@ -1095,6 +1122,7 @@ index_tienda_publica_github
     { nombreHoja: "DISEÑO Y IMPRESION", etiqueta: "Diseño e Impresión" }
   ];
   const HOJA_BANNER = "BANNER";
+  // ==========================================
 
   let productos = [];
   let carrito = JSON.parse(localStorage.getItem("carrito_belloi_shop")) || [];
@@ -1104,406 +1132,710 @@ index_tienda_publica_github
   let tasaBCV = parseFloat(localStorage.getItem("tasa_bcv_belloi")) || TASA_BCV_RESPALDO;
   let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || TASA_EUR_RESPALDO;
   let tasaCOP = parseFloat(localStorage.getItem("tasa_cop_belloi")) || TASA_COP_RESPALDO;
-  let productoModalActualId = null;
-  let cantidadModalActual = 1;
-  let slideActual = 0;
+
+  let productoModalId = null;
+  let cantidadModal = 1;
+
+  let slidesData = [];
+  let indiceSlide = 0;
   let intervaloCarrusel = null;
 
-  const SLIDES_RESPALDO = [
-    {
-      etiqueta: "BELLOI.SHOP",
-      titulo: "PERSONALIZACIÓN Y ESTAMPADOS",
-      subtitulo: "Camisas, tazas, gorras, grabado láser y diseño gráfico a medida.",
-      imagen: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80"
-    },
-    {
-      etiqueta: "CAMISAS BÁSICAS",
-      titulo: "ALGODÓN PREMIUM ADULTO Y NIÑO",
-      subtitulo: "Amplia variedad de colores y tallas listas para entregar o estampar.",
-      imagen: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1200&q=80"
-    }
-  ];
-
-  function formatearCOP(valor) {
-    return "$ " + Math.round(valor).toLocaleString("es-CO") + " COP";
+  function formatearMonto(numero) {
+    return numero.toLocaleString("es-VE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
   }
 
-  function formatearNumero(valor) {
-    return valor.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function formatearCOP(numeroCOP) {
+    return Math.round(parseFloat(numeroCOP) || 0).toLocaleString("es-CO", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
   }
 
-  function convertirCOPaBs(cop) {
-    const pesoPorBs = (tasaCOP && tasaBCV) ? (tasaCOP / tasaBCV) : 4.53;
-    const bsPorPeso = pesoPorBs > 0 ? (1 / pesoPorBs) : 0.22;
-    const bsBase = cop * bsPorPeso;
-    return bsBase * (tasaEUR / tasaBCV);
+  function copToBolivares(numeroCOP) {
+    const pesoPorBolivar = (tasaCOP && tasaBCV) ? (tasaCOP / tasaBCV) : 4.53;
+    const bolivarPorPeso = pesoPorBolivar > 0 ? (1 / pesoPorBolivar) : 0.22;
+    return (parseFloat(numeroCOP) || 0) * bolivarPorPeso * (tasaEUR / tasaBCV);
   }
 
-  function convertirCOPaEUR(cop) {
-    const bs = convertirCOPaBs(cop);
+  function copToEUR(numeroCOP) {
+    const bs = copToBolivares(numeroCOP);
     return tasaEUR > 0 ? (bs / tasaEUR) : 0;
   }
 
-  function actualizarIndicadoresTasa() {
-    document.getElementById("indicador-tasa-eur").innerText = `BCV €: Bs. ${formatearNumero(tasaEUR)}`;
-    document.getElementById("indicador-tasa-bcv").innerText = `BCV $: Bs. ${formatearNumero(tasaBCV)}`;
+  function actualizarBadgesTasas() {
+    document.getElementById("indicador-tasa-eur").innerText = `BCV €: Bs. ${formatearMonto(tasaEUR)}`;
+    document.getElementById("indicador-tasa-bcv").innerText = `BCV $: Bs. ${formatearMonto(tasaBCV)}`;
+    document.getElementById("info-tasa-modal").innerText =
+      `Tasas BCV: € Bs. ${formatearMonto(tasaEUR)} | $ Bs. ${formatearMonto(tasaBCV)}`;
   }
 
-  async function sincronizarTasas() {
-    actualizarIndicadoresTasa();
+  async function obtenerTasasDelDia() {
+    actualizarBadgesTasas();
     try {
-      const r1 = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
-      if (r1.ok) {
-        const d1 = await r1.json();
-        const v = parseFloat(d1.promedio || d1.venta);
-        if (v > 0) { tasaBCV = v; localStorage.setItem("tasa_bcv_belloi", tasaBCV); }
-      }
-      const r2 = await fetch("https://open.er-api.com/v6/latest/USD");
-      if (r2.ok) {
-        const d2 = await r2.json();
-        if (d2?.rates?.COP > 1000) { tasaCOP = Math.round(d2.rates.COP); localStorage.setItem("tasa_cop_belloi", tasaCOP); }
-        if (d2?.rates?.EUR > 0 && tasaBCV > 0) { tasaEUR = parseFloat((tasaBCV / d2.rates.EUR).toFixed(2)); localStorage.setItem("tasa_eur_belloi", tasaEUR); }
+      const resp = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
+      if (resp.ok) {
+        const data = await resp.json();
+        const valor = parseFloat(data.promedio || data.venta || data.compra);
+        if (valor && valor > 0) {
+          tasaBCV = valor;
+          localStorage.setItem("tasa_bcv_belloi", tasaBCV);
+        }
       }
     } catch (e) {}
-    actualizarIndicadoresTasa();
-    filtrarProductos();
+
+    try {
+      const respCop = await fetch("https://open.er-api.com/v6/latest/USD");
+      if (respCop.ok) {
+        const dataCop = await respCop.json();
+        const valorCop = parseFloat(dataCop?.rates?.COP);
+        const valorEur = parseFloat(dataCop?.rates?.EUR);
+        if (valorCop && valorCop > 1000) {
+          tasaCOP = Math.round(valorCop);
+          localStorage.setItem("tasa_cop_belloi", tasaCOP);
+        }
+        if (valorEur && valorEur > 0 && tasaBCV > 0) {
+          tasaEUR = parseFloat((tasaBCV / valorEur).toFixed(2));
+          localStorage.setItem("tasa_eur_belloi", tasaEUR);
+        }
+      }
+    } catch (e3) {}
+
+    actualizarBadgesTasas();
+    if (productos.length > 0) filtrarProductos();
   }
 
   function editarTasaEURManual() {
-    const v = prompt("Nueva tasa Euro (€) BCV:", tasaEUR);
-    if (v && !isNaN(parseFloat(v))) { tasaEUR = parseFloat(v); localStorage.setItem("tasa_eur_belloi", tasaEUR); actualizarIndicadoresTasa(); filtrarProductos(); }
-  }
-  function editarTasaBCVManual() {
-    const v = prompt("Nueva tasa Dólar ($) BCV:", tasaBCV);
-    if (v && !isNaN(parseFloat(v))) { tasaBCV = parseFloat(v); localStorage.setItem("tasa_bcv_belloi", tasaBCV); actualizarIndicadoresTasa(); filtrarProductos(); }
-  }
-  function editarTasaCOPManual() {
-    const v = prompt("Nueva referencia COP por $1 USD:", tasaCOP);
-    if (v && !isNaN(parseFloat(v))) { tasaCOP = parseFloat(v); localStorage.setItem("tasa_cop_belloi", tasaCOP); filtrarProductos(); }
+    const entrada = prompt("Ingresa la tasa oficial Euro (€) BCV actual:", formatearMonto(tasaEUR));
+    if (entrada !== null) {
+      const limpia = parseFloat(entrada.replace(/\./g, "").replace(",", "."));
+      if (!isNaN(limpia) && limpia > 0) {
+        tasaEUR = limpia;
+        localStorage.setItem("tasa_eur_belloi", tasaEUR);
+        actualizarBadgesTasas();
+        filtrarProductos();
+        renderizarCarrito();
+      } else {
+        alert("Monto inválido.");
+      }
+    }
   }
 
-  function formatearImagenDrive(url) {
-    if (!url || !String(url).trim()) {
-      return "https://via.placeholder.com/400x400/18181B/FFD600?text=Belloi.shop";
+  function editarTasaBCVManual() {
+    const entrada = prompt("Ingresa la tasa oficial Dólar ($) BCV actual:", formatearMonto(tasaBCV));
+    if (entrada !== null) {
+      const limpia = parseFloat(entrada.replace(/\./g, "").replace(",", "."));
+      if (!isNaN(limpia) && limpia > 0) {
+        tasaBCV = limpia;
+        localStorage.setItem("tasa_bcv_belloi", tasaBCV);
+        actualizarBadgesTasas();
+        filtrarProductos();
+        renderizarCarrito();
+      } else {
+        alert("Monto inválido.");
+      }
     }
-    const limpio = String(url).trim();
-    const matchId = limpio.match(/\/d\/([a-zA-Z0-9_-]+)/) || limpio.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (matchId && matchId[1]) {
-      return `https://drive.google.com/thumbnail?id=${matchId[1]}&sz=w900`;
+  }
+
+  function editarTasaCOPManual() {
+    const entrada = prompt("Ingresa la referencia COP por $1 USD (para conversión a Bs.):", tasaCOP);
+    if (entrada !== null) {
+      const limpia = parseFloat(entrada.replace(/\./g, "").replace(",", "."));
+      if (!isNaN(limpia) && limpia > 0) {
+        tasaCOP = limpia;
+        localStorage.setItem("tasa_cop_belloi", tasaCOP);
+        actualizarBadgesTasas();
+        filtrarProductos();
+        renderizarCarrito();
+      } else {
+        alert("Monto inválido.");
+      }
+    }
+  }
+
+  function guardarCarrito() {
+    localStorage.setItem("carrito_belloi_shop", JSON.stringify(carrito));
+    actualizarContador();
+  }
+
+  function activarModoInterno() {
+    if (document.body.classList.contains("modo-admin")) {
+      document.body.classList.remove("modo-admin");
+      alert("Modo interno desactivado.");
+      return;
+    }
+    const clave = prompt("Ingresa la clave de uso interno:");
+    if (clave === CLAVE_INTERNA) {
+      document.body.classList.add("modo-admin");
+      alert("Modo interno activado.");
+    } else if (clave !== null) {
+      alert("Clave incorrecta.");
+    }
+  }
+
+  function cambiarEstadoInterno(id, nuevoEstado) {
+    const prod = productos.find(p => p.id === id);
+    if (prod) {
+      prod.disponible = nuevoEstado;
+      if (!nuevoEstado) {
+        carrito = carrito.filter(item => item.prodId !== id);
+        guardarCarrito();
+      }
+      filtrarProductos();
+    }
+  }
+
+  function alternarDisponibilidadTalla(prodId, talla) {
+    const prod = productos.find(p => p.id === prodId);
+    if (!prod) return;
+
+    const objTalla = prod.tallas.find(t => t.nombre === talla);
+    if (!objTalla) return;
+
+    objTalla.disponible = !objTalla.disponible;
+    if (objTalla.disponible && objTalla.stock <= 0) {
+      objTalla.stock = 1;
+    }
+
+    if (!tallasDeshabilitadasLocal[prodId]) tallasDeshabilitadasLocal[prodId] = {};
+    tallasDeshabilitadasLocal[prodId][talla] = objTalla.disponible;
+    localStorage.setItem("tallas_agotadas_belloi", JSON.stringify(tallasDeshabilitadasLocal));
+
+    if (!objTalla.disponible && tallasSeleccionadas[prodId] === talla) {
+      const primeraDisp = prod.tallas.find(t => t.disponible);
+      tallasSeleccionadas[prodId] = primeraDisp ? primeraDisp.nombre : "";
+    } else if (objTalla.disponible && !tallasSeleccionadas[prodId]) {
+      tallasSeleccionadas[prodId] = talla;
+    }
+
+    filtrarProductos();
+    if (productoModalId === prodId) {
+      renderizarModalProducto(prodId);
+    }
+  }
+
+  function formatearImagenDrive(url, fallback) {
+    if (!url || url.trim() === "") {
+      return fallback || "https://via.placeholder.com/400x400/18181B/FFD600?text=BELLOI.SHOP";
+    }
+    const limpio = url.trim();
+    const match = limpio.match(/\/d\/([a-zA-Z0-9_-]+)/) || limpio.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (match && match[1]) {
+      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w900`;
     }
     return limpio;
   }
 
-  function parsearPrecioCOP(texto) {
-    if (!texto) return 0;
-    const num = parseFloat(String(texto).replace(/[^0-9.,]/g, "").replace(/\./g, "").replace(",", "."));
-    return isNaN(num) ? 0 : num;
-  }
-
-  function evaluarDisponibilidad(texto) {
-    if (!texto) return true;
-    const t = String(texto).trim().toLowerCase();
-    return !(t === "no" || t === "agotado" || t === "0" || t === "inactivo");
-  }
-
   function parsearCSV(texto) {
     const filas = [];
-    let fila = [];
-    let celda = "";
-    let enComillas = false;
+    let filaActual = [];
+    let valorActual = "";
+    let dentroComillas = false;
+
     for (let i = 0; i < texto.length; i++) {
-      const c = texto[i];
-      const sig = texto[i + 1];
-      if (enComillas) {
-        if (c === '"' && sig === '"') { celda += '"'; i++; }
-        else if (c === '"') { enComillas = false; }
-        else { celda += c; }
+      const char = texto[i];
+      const sigChar = texto[i + 1];
+
+      if (char === '"' && dentroComillas && sigChar === '"') {
+        valorActual += '"';
+        i++;
+      } else if (char === '"') {
+        dentroComillas = !dentroComillas;
+      } else if (char === ',' && !dentroComillas) {
+        filaActual.push(valorActual.trim());
+        valorActual = "";
+      } else if ((char === '\n' || (char === '\r' && sigChar === '\n')) && !dentroComillas) {
+        if (char === '\r') i++;
+        filaActual.push(valorActual.trim());
+        filas.push(filaActual);
+        filaActual = [];
+        valorActual = "";
       } else {
-        if (c === '"') { enComillas = true; }
-        else if (c === ',') { fila.push(celda.trim()); celda = ""; }
-        else if (c === '
-' || (c === '
-' && sig === '
-')) {
-          if (c === '
-') i++;
-          fila.push(celda.trim());
-          filas.push(fila);
-          fila = [];
-          celda = "";
-        } else { celda += c; }
+        valorActual += char;
       }
     }
-    if (celda || fila.length) { fila.push(celda.trim()); filas.push(fila); }
+    if (valorActual || filaActual.length > 0) {
+      filaActual.push(valorActual.trim());
+      filas.push(filaActual);
+    }
     return filas;
   }
 
-  async function cargarCarrusel() {
-    let slides = [];
-    try {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(HOJA_BANNER)}`;
-      const r = await fetch(url);
-      if (r.ok) {
-        const filas = parsearCSV(await r.text());
-        filas.slice(1).forEach(cols => {
-          if (cols[0] || cols[1]) {
-            slides.push({
-              etiqueta: cols[0] || "BELLOI.SHOP",
-              titulo: cols[1] || "CATÁLOGO OFICIAL",
-              subtitulo: cols[2] || "",
-              imagen: formatearImagenDrive(cols[3])
-            });
-          }
-        });
+  // ==========================================
+  // CARRUSEL (PESTAÑA BANNER)
+  // ==========================================
+  async function cargarCarruselBanner() {
+    const slidesPorDefecto = [
+      {
+        etiqueta: "BELLOI.SHOP OFICIAL",
+        titulo: "Camisas Básicas Adulto y Niño",
+        subtitulo: "Prendas unicolor en tallas S a XL y tallas infantiles 02 a 16. Consulta costo adicional por estampado DTF.",
+        imagen: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        etiqueta: "SUBLIMACIÓN & REGALOS",
+        titulo: "Tazas Mágicas y Personalizadas",
+        subtitulo: "Diseños únicos a todo color para regalos corporativos, eventos y detalles especiales.",
+        imagen: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        etiqueta: "CORTE Y GRABADO LÁSER",
+        titulo: "Llaveros, Parches y MDF a Medida",
+        subtitulo: "Acabados de alta precisión en madera, acrílico y cuero para destacar tu marca.",
+        imagen: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&w=1200&q=80"
       }
-    } catch (e) {}
-    if (slides.length === 0) slides = SLIDES_RESPALDO;
+    ];
 
+    try {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(HOJA_BANNER)}&t=${Date.now()}`;
+      const resp = await fetch(url);
+      const csv = await resp.text();
+      const filas = parsearCSV(csv);
+
+      const cargados = filas.slice(1)
+        .filter(cols => (cols[0] && cols[0].trim() !== "") || (cols[3] && cols[3].trim() !== ""))
+        .map(cols => ({
+          titulo: cols[0] || "",
+          subtitulo: cols[1] || "",
+          etiqueta: cols[2] || "",
+          imagen: formatearImagenDrive(cols[3], "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80")
+        }));
+
+      slidesData = cargados.length > 0 ? cargados : slidesPorDefecto;
+    } catch (e) {
+      slidesData = slidesPorDefecto;
+    }
+
+    renderizarCarrusel();
+    iniciarAutoplayCarrusel();
+  }
+
+  function renderizarCarrusel() {
     const pista = document.getElementById("carrusel-pista");
     const puntos = document.getElementById("carrusel-puntos");
-    pista.innerHTML = slides.map(s => `
-      <div class="slide" style="background-image:url('${s.imagen}')">
+
+    pista.innerHTML = slidesData.map(s => `
+      <div class="slide" style="background-image: url('${s.imagen}');">
         <div class="slide-contenido">
-          <span class="slide-etiqueta">${s.etiqueta}</span>
-          <h2 class="slide-titulo">${s.titulo}</h2>
-          <p class="slide-subtitulo">${s.subtitulo}</p>
+          ${s.etiqueta ? `<span class="slide-etiqueta">${s.etiqueta}</span>` : ''}
+          ${s.titulo ? `<h2 class="slide-titulo">${s.titulo}</h2>` : ''}
+          ${s.subtitulo ? `<p class="slide-subtitulo">${s.subtitulo}</p>` : ''}
         </div>
       </div>
-    `).join("");
+    `).join('');
 
-    puntos.innerHTML = slides.map((_, idx) =>
-      `<button class="punto ${idx === 0 ? 'activo' : ''}" onclick="irASlide(${idx})"></button>`
-    ).join("");
-
-    if (intervaloCarrusel) clearInterval(intervaloCarrusel);
-    intervaloCarrusel = setInterval(() => moverCarrusel(1), 5000);
+    puntos.innerHTML = slidesData.map((_, i) => `
+      <button class="punto ${i === 0 ? 'activo' : ''}" onclick="irASlide(${i})" aria-label="Slide ${i + 1}"></button>
+    `).join('');
   }
 
-  function irASlide(idx) {
+  function actualizarPosicionCarrusel() {
     const pista = document.getElementById("carrusel-pista");
-    const total = pista.children.length;
-    if (!total) return;
-    slideActual = (idx + total) % total;
-    pista.style.transform = `translateX(-${slideActual * 100}%)`;
-    document.querySelectorAll(".punto").forEach((p, i) => p.classList.toggle("activo", i === slideActual));
+    pista.style.transform = `translateX(-${indiceSlide * 100}%)`;
+    document.querySelectorAll(".punto").forEach((p, idx) => {
+      p.classList.toggle("activo", idx === indiceSlide);
+    });
   }
 
-  function moverCarrusel(delta) {
-    irASlide(slideActual + delta);
+  function moverCarrusel(direccion) {
+    if (slidesData.length === 0) return;
+    indiceSlide = (indiceSlide + direccion + slidesData.length) % slidesData.length;
+    actualizarPosicionCarrusel();
+    iniciarAutoplayCarrusel();
+  }
+
+  function irASlide(index) {
+    indiceSlide = index;
+    actualizarPosicionCarrusel();
+    iniciarAutoplayCarrusel();
+  }
+
+  function iniciarAutoplayCarrusel() {
+    if (intervaloCarrusel) clearInterval(intervaloCarrusel);
+    intervaloCarrusel = setInterval(() => {
+      indiceSlide = (indiceSlide + 1) % slidesData.length;
+      actualizarPosicionCarrusel();
+    }, 4500);
+  }
+
+  // ==========================================
+  // LECTURA DE STOCK POR TALLA Y PRECIO EN COP
+  // ==========================================
+  function evaluarDisponibilidad(texto) {
+    const val = (texto || "").trim().toLowerCase();
+    return !(val === "0" || val === "agotado" || val === "sin stock" || val === "no");
+  }
+
+  function parsearPrecioCOP(textoPrecio) {
+    const limpio = String(textoPrecio || "0").replace(/[^0-9]/g, "");
+    return parseFloat(limpio) || 0;
+  }
+
+  function extraerStockPorColumnas(encabezados, filaCols, indiceInicio, prodId) {
+    const tallasExtraidas = [];
+
+    for (let c = indiceInicio; c < encabezados.length; c++) {
+      const headerRaw = (encabezados[c] || "").trim().toUpperCase();
+      if (!headerRaw) continue;
+
+      const nombreTalla = headerRaw.replace(/^STOCK\s*/i, "").trim();
+      if (!nombreTalla) continue;
+
+      const valorCelda = (filaCols[c] || "").trim();
+      const cantidadStock = parseInt(valorCelda, 10);
+      const stockNumerico = isNaN(cantidadStock) ? 0 : Math.max(0, cantidadStock);
+
+      let disponible = stockNumerico > 0;
+      if (tallasDeshabilitadasLocal[prodId] && typeof tallasDeshabilitadasLocal[prodId][nombreTalla] === "boolean") {
+        disponible = tallasDeshabilitadasLocal[prodId][nombreTalla];
+      }
+
+      tallasExtraidas.push({
+        nombre: nombreTalla,
+        stock: stockNumerico,
+        disponible: disponible
+      });
+    }
+
+    return tallasExtraidas;
   }
 
   async function cargarTodoElCatalogo() {
-    const panelCats = document.getElementById("panel-categorias");
-    panelCats.innerHTML = `<button class="btn-categoria activo" onclick="seleccionarCategoria('Todos', this)">Todos</button>` +
-      PESTANAS_CATALOGO.map(p => `<button class="btn-categoria" onclick="seleccionarCategoria('${p.etiqueta}', this)">${p.etiqueta}</button>`).join("");
-
-    const resultados = await Promise.all(PESTANAS_CATALOGO.map(async (pestana) => {
-      try {
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(pestana.nombreHoja)}`;
+    try {
+      const promesas = PESTANAS_CATALOGO.map(async (pestana) => {
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(pestana.nombreHoja)}&t=${Date.now()}`;
         const resp = await fetch(url);
-        if (!resp.ok) return [];
-        const filas = parsearCSV(await resp.text());
-        if (filas.length < 2) return [];
+        const csv = await resp.text();
+        const filas = parsearCSV(csv);
 
-        const headers = filas[0].map(h => h.trim().toLowerCase());
-        const idxImagenHeader = headers.findIndex(h => h.includes("imagen") || h.includes("foto") || h.includes("url"));
+        if (filas.length <= 1) return [];
 
-        return filas.slice(1).map((cols, idxFila) => {
-          const prodId = `${pestana.nombreHoja}_${idxFila}`;
+        const encabezados = filas[0];
+        const idxImagen = encabezados.findIndex(h => {
+          const t = (h || "").trim().toLowerCase();
+          return t.includes("imagen") || t.includes("foto") || t.includes("url");
+        });
 
-          if (pestana.nombreHoja === "BASICA" || pestana.nombreHoja === "BASICA NIÑO") {
-            const nombre = cols[1] || cols[0];
-            if (!nombre) return null;
-            const colorTexto = cols[2] || "";
-            const precio = parsearPrecioCOP(cols[4]);
-            const imgCol = idxImagenHeader >= 0 ? cols[idxImagenHeader] : cols[cols.length - 1];
-            const tallas = [];
-            headers.forEach((h, cIdx) => {
-              if (["xs", "s", "m", "l", "xl", "xxl", "02", "04", "06", "08", "10", "12", "14", "16"].includes(h)) {
-                const stockT = parseInt(cols[cIdx]) || 0;
-                tallas.push({ nombre: filas[0][cIdx].toUpperCase(), stock: stockT, disponible: stockT > 0 });
+        return filas.slice(1)
+          .filter(cols => cols[0] && cols[0].trim() !== "")
+          .map((cols, idx) => {
+            const prodId = `${pestana.nombreHoja.replace(/\s+/g, "_")}_${idx + 1}`;
+            const nombre = cols[0].trim();
+            const urlFoto = idxImagen >= 0 ? cols[idxImagen] : (cols[5] || "");
+
+            if (pestana.nombreHoja === "BASICA") {
+              const tallasObj = extraerStockPorColumnas(encabezados, cols, 7, prodId);
+              const primeraDisp = tallasObj.find(t => t.disponible);
+              if (primeraDisp && !tallasSeleccionadas[prodId]) {
+                tallasSeleccionadas[prodId] = primeraDisp.nombre;
               }
-            });
-            const hayStock = tallas.length > 0 ? tallas.some(t => t.disponible) : (parseInt(cols[5]) || 0) > 0;
-            return {
-              id: prodId,
-              esBasica: true,
-              seccion: pestana.etiqueta,
-              nombre,
-              colorTexto,
-              subdetalle: colorTexto ? `Color: ${colorTexto}` : "Algodón Premium",
-              tallas,
-              precio,
-              imagen: formatearImagenDrive(imgCol),
-              disponible: hayStock
-            };
-          }
 
-          if (pestana.nombreHoja === "PERSONALIZACION") {
-            const nombre = cols[1] || cols[0];
-            if (!nombre) return null;
-            const imgCol = idxImagenHeader >= 0 ? cols[idxImagenHeader] : cols[6];
-            return {
-              id: prodId,
-              esBasica: false,
-              seccion: pestana.etiqueta,
-              nombre,
-              colorTexto: cols[2] || "",
-              subdetalle: cols[2] || "Personalizado a tu gusto",
-              tallas: [],
-              precio: parsearPrecioCOP(cols[4]),
-              imagen: formatearImagenDrive(imgCol),
-              disponible: (parseInt(cols[5]) || 1) > 0
-            };
-          }
+              return {
+                id: prodId,
+                esBasica: true,
+                seccion: pestana.etiqueta,
+                nombre,
+                colorTexto: cols[1] ? cols[1].trim() : "",
+                subdetalle: cols[1] ? `Color: ${cols[1].trim()}` : "Camisa Básica",
+                tallas: tallasObj,
+                precio: parsearPrecioCOP(cols[4]),
+                imagen: formatearImagenDrive(urlFoto),
+                disponible: evaluarDisponibilidad(cols[6])
+              };
+            }
 
-          if (pestana.nombreHoja === "GRABADO LASER") {
-            const nombre = cols[0];
-            if (!nombre) return null;
-            const imgCol = idxImagenHeader >= 0 ? cols[idxImagenHeader] : cols[6];
+            if (pestana.nombreHoja === "BASICA NIÑO") {
+              const colGHeader = (encabezados[6] || "").trim().toUpperCase();
+              const tieneColumnaNota = colGHeader === "NOTA" || colGHeader === "DISPONIBLE" || colGHeader === "ESTADO";
+              const indiceInicioStock = tieneColumnaNota ? 7 : 6;
+
+              const tallasObj = extraerStockPorColumnas(encabezados, cols, indiceInicioStock, prodId);
+              const primeraDisp = tallasObj.find(t => t.disponible);
+              if (primeraDisp && !tallasSeleccionadas[prodId]) {
+                tallasSeleccionadas[prodId] = primeraDisp.nombre;
+              }
+
+              return {
+                id: prodId,
+                esBasica: true,
+                seccion: pestana.etiqueta,
+                nombre,
+                colorTexto: cols[1] ? cols[1].trim() : "",
+                subdetalle: cols[1] ? `Color: ${cols[1].trim()}` : "Camisa Básica Niño",
+                tallas: tallasObj,
+                precio: parsearPrecioCOP(cols[4]),
+                imagen: formatearImagenDrive(urlFoto),
+                disponible: tieneColumnaNota ? evaluarDisponibilidad(cols[6]) : true
+              };
+            }
+
+            if (pestana.nombreHoja === "PERSONALIZACION") {
+              return {
+                id: prodId,
+                esBasica: false,
+                seccion: pestana.etiqueta,
+                nombre,
+                colorTexto: "",
+                subdetalle: [cols[1], cols[2]].filter(Boolean).join(" • "),
+                tallas: [],
+                precio: parsearPrecioCOP(cols[4]),
+                imagen: formatearImagenDrive(urlFoto),
+                disponible: evaluarDisponibilidad(cols[6])
+              };
+            }
+
+            if (pestana.nombreHoja === "GRABADO LASER") {
+              return {
+                id: prodId,
+                esBasica: false,
+                seccion: pestana.etiqueta,
+                nombre,
+                colorTexto: "",
+                subdetalle: [cols[1], cols[2]].filter(Boolean).join(" • "),
+                tallas: [],
+                precio: parsearPrecioCOP(cols[4]),
+                imagen: formatearImagenDrive(urlFoto),
+                disponible: evaluarDisponibilidad(cols[5])
+              };
+            }
+
             return {
               id: prodId,
               esBasica: false,
               seccion: pestana.etiqueta,
               nombre,
               colorTexto: "",
-              subdetalle: [cols[1], cols[2]].filter(Boolean).join(" • "),
+              subdetalle: [cols[1], cols[2]].filter(Boolean).join(" • ") || "Servicio personalizado",
               tallas: [],
               precio: parsearPrecioCOP(cols[4]),
-              imagen: formatearImagenDrive(imgCol),
-              disponible: evaluarDisponibilidad(cols[5])
+              imagen: formatearImagenDrive(urlFoto),
+              disponible: true
             };
-          }
+          });
+      });
 
-          const nombre = cols[0];
-          if (!nombre) return null;
-          const imgCol = idxImagenHeader >= 0 ? cols[idxImagenHeader] : cols[5];
-          return {
-            id: prodId,
-            esBasica: false,
-            seccion: pestana.etiqueta,
-            nombre,
-            colorTexto: "",
-            subdetalle: [cols[1], cols[2]].filter(Boolean).join(" • ") || "Servicio personalizado",
-            tallas: [],
-            precio: parsearPrecioCOP(cols[4]),
-            imagen: formatearImagenDrive(imgCol),
-            disponible: true
-          };
-        }).filter(Boolean);
-      } catch (e) {
-        return [];
-      }
-    }));
+      const resultados = await Promise.all(promesas);
+      productos = resultados.flat();
 
-    productos = resultados.flat();
-    filtrarProductos();
+      const panel = document.getElementById("panel-categorias");
+      let botonesHtml = `<button class="btn-categoria activo" onclick="seleccionarCategoria('Todos', this)">Todos</button>`;
+      PESTANAS_CATALOGO.forEach(p => {
+        botonesHtml += `<button class="btn-categoria" onclick="seleccionarCategoria('${p.etiqueta}', this)">${p.etiqueta}</button>`;
+      });
+      panel.innerHTML = botonesHtml;
+
+      mostrarProductos(productos);
+    } catch (error) {
+      document.getElementById("grid-productos").innerHTML =
+        "<p>Error al cargar el catálogo. Verifica que la hoja esté compartida como 'Cualquier persona con el enlace'.</p>";
+      console.error(error);
+    }
   }
 
-  function seleccionarCategoria(cat, btn) {
-    categoriaActual = cat;
-    document.querySelectorAll(".btn-categoria").forEach(b => b.classList.remove("activo"));
-    btn.classList.add("activo");
+  function seleccionarCategoria(categoria, botonElemento) {
+    categoriaActual = categoria;
+    document.querySelectorAll(".btn-categoria").forEach(btn => btn.classList.remove("activo"));
+    botonElemento.classList.add("activo");
     filtrarProductos();
   }
 
   function filtrarProductos() {
-    const q = (document.getElementById("buscador").value || "").toLowerCase();
+    const texto = document.getElementById("buscador").value.toLowerCase();
     const filtrados = productos.filter(p => {
-      const okCat = categoriaActual === "Todos" || p.seccion === categoriaActual;
-      const okTxt = p.nombre.toLowerCase().includes(q) ||
-                    p.subdetalle.toLowerCase().includes(q) ||
-                    p.seccion.toLowerCase().includes(q);
-      return okCat && okTxt;
+      const coincideSec = categoriaActual === "Todos" || p.seccion.toLowerCase() === categoriaActual.toLowerCase();
+      const tallasStr = p.tallas.filter(t => t.disponible).map(t => t.nombre).join(" ").toLowerCase();
+      const coincideTxt = p.nombre.toLowerCase().includes(texto) ||
+                          p.subdetalle.toLowerCase().includes(texto) ||
+                          p.seccion.toLowerCase().includes(texto) ||
+                          tallasStr.includes(texto);
+      return coincideSec && coincideTxt;
     });
-    renderizarGrid(filtrados);
+    mostrarProductos(filtrados);
   }
 
-  function renderizarGrid(lista) {
+  // ==========================================
+  // TARJETAS PRINCIPALES (COP + EUR + BOLÍVARES)
+  // ==========================================
+  function mostrarProductos(lista) {
     const grid = document.getElementById("grid-productos");
     if (lista.length === 0) {
-      grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:24px;">No se encontraron productos.</p>`;
+      grid.innerHTML = "<p>No se encontraron productos en esta categoría.</p>";
       return;
     }
 
     grid.innerHTML = lista.map(p => {
-      const preciosHTML = p.precio > 0
-        ? `<div class="precio">${formatearCOP(p.precio)}</div>
-           <div class="precio-eur">€${formatearNumero(convertirCOPaEUR(p.precio))} EUR</div>
-           <div class="precio-bs">Bs. ${formatearNumero(convertirCOPaBs(p.precio))}</div>`
-        : `<div class="precio-cotizar">Cotizar a medida</div>`;
+      const tieneTallas = p.tallas.length > 0;
+      const hayAlgunaTallaDisp = !tieneTallas || p.tallas.some(t => t.disponible);
+      const productoRealmenteDisponible = p.disponible && hayAlgunaTallaDisp;
+
+      const htmlPrecios = p.precio > 0 ? `
+        <div class="caja-precios">
+          <div class="precio">$ ${formatearCOP(p.precio)} <small style="font-size:10.5px;font-weight:700;">COP</small></div>
+          <div class="precio-eur">€${formatearMonto(copToEUR(p.precio))} EUR</div>
+          <div class="precio-bs">Bs. ${formatearMonto(copToBolivares(p.precio))}</div>
+        </div>
+      ` : `
+        <div class="caja-precios">
+          <span class="precio-cotizar">Precio a cotizar</span>
+        </div>
+      `;
+
+      const htmlAdminTallas = tieneTallas ? `
+        <div class="admin-tallas-box">
+          <strong>Stock por talla:</strong>
+          <div class="admin-tallas-btns">
+            ${p.tallas.map(t => `
+              <button type="button"
+                class="btn-admin-talla ${t.disponible ? 'activa' : 'inactiva'}"
+                onclick="alternarDisponibilidadTalla('${p.id}', '${t.nombre}')">
+                ${t.nombre} (${t.stock})
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
 
       return `
         <div class="tarjeta">
           <div class="zona-clicable" onclick="abrirModalProducto('${p.id}')">
             <div class="img-contenedor">
-              <img src="${p.imagen}" alt="${p.nombre}" loading="lazy">
-              ${!p.disponible ? `<span class="badge-agotado-flotante">Agotado</span>` : ''}
-              <span class="badge-zoom">🔍 Ver</span>
+              <img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/400x400/18181B/FFD600?text=BELLOI.SHOP'">
+              ${!productoRealmenteDisponible ? `<span class="badge-agotado-flotante">Agotado</span>` : `<span class="badge-zoom">🔍 Ver</span>`}
             </div>
             <h3>${p.nombre}</h3>
-            <p class="tarjeta-color-tag">${p.subdetalle}</p>
-            <div class="caja-precios">${preciosHTML}</div>
+            ${p.colorTexto ? `<p class="tarjeta-color-tag">${p.colorTexto}</p>` : ''}
           </div>
-          <button class="btn-agregar" ${!p.disponible ? 'disabled' : ''} onclick="abrirModalProducto('${p.id}')">
-            ${p.disponible ? (p.tallas.length > 0 ? 'Elegir Talla' : 'Agregar al Pedido') : 'Agotado'}
-          </button>
+          <div>
+            ${htmlPrecios}
+            <button class="btn-agregar" onclick="abrirModalProducto('${p.id}')">
+              ${productoRealmenteDisponible ? (tieneTallas ? '+ Elegir talla y pedir' : '+ Ver y agregar') : 'Ver detalles'}
+            </button>
+
+            <div class="controles-internos">
+              <div class="fila-admin-stock">
+                <button class="btn-int-verde" onclick="cambiarEstadoInterno('${p.id}', true)">Disponible</button>
+                <button class="btn-int-rojo" onclick="cambiarEstadoInterno('${p.id}', false)">Agotado</button>
+              </div>
+              ${htmlAdminTallas}
+            </div>
+          </div>
         </div>
       `;
-    }).join("");
+    }).join('');
   }
 
-  function abrirModalProducto(id) {
-    const p = productos.find(x => x.id === id);
-    if (!p) return;
-    productoModalActualId = id;
-    cantidadModalActual = 1;
+  // ==========================================
+  // SUB-VENTANA DE DETALLE DEL PRODUCTO
+  // ==========================================
+  function abrirModalProducto(prodId) {
+    productoModalId = prodId;
+    cantidadModal = 1;
+    renderizarModalProducto(prodId);
+    const modal = document.getElementById("modal-producto");
+    modal.style.display = "block";
+    modal.scrollTop = 0;
+  }
 
-    if (p.tallas.length > 0 && !tallasSeleccionadas[id]) {
-      const primeraDisp = p.tallas.find(t => t.disponible);
-      if (primeraDisp) tallasSeleccionadas[id] = primeraDisp.nombre;
+  function cerrarModalProducto() {
+    document.getElementById("modal-producto").style.display = "none";
+    productoModalId = null;
+  }
+
+  function cerrarModalProductoSiFuera(event) {
+    if (event.target.id === "modal-producto") {
+      cerrarModalProducto();
+    }
+  }
+
+  function seleccionarTallaModal(prodId, talla) {
+    tallasSeleccionadas[prodId] = talla;
+    cantidadModal = 1;
+    renderizarModalProducto(prodId);
+  }
+
+  function obtenerStockMaximoModal(prod) {
+    if (!prod || prod.tallas.length === 0) return 999;
+    const tallaActiva = tallasSeleccionadas[prod.id];
+    const objTalla = prod.tallas.find(t => t.nombre === tallaActiva && t.disponible)
+                  || prod.tallas.find(t => t.disponible);
+    if (!objTalla) return 0;
+
+    const itemKey = `${prod.id}_${objTalla.nombre}`;
+    const enCarrito = carrito.find(item => item.key === itemKey);
+    const yaPedidos = enCarrito ? enCarrito.cantidad : 0;
+
+    return Math.max(0, objTalla.stock - yaPedidos);
+  }
+
+  function cambiarCantidadModal(delta) {
+    const prod = productos.find(item => item.id === productoModalId);
+    const maxDisponible = obtenerStockMaximoModal(prod);
+    const limiteSuperior = maxDisponible > 0 ? maxDisponible : 1;
+
+    cantidadModal = Math.min(limiteSuperior, Math.max(1, cantidadModal + delta));
+    const el = document.getElementById("valor-cant-modal");
+    if (el) el.innerText = cantidadModal;
+  }
+
+  function renderizarModalProducto(prodId) {
+    const p = productos.find(item => item.id === prodId);
+    if (!p) return;
+
+    const tieneTallas = p.tallas.length > 0;
+    const hayAlgunaTallaDisp = !tieneTallas || p.tallas.some(t => t.disponible);
+    const productoRealmenteDisponible = p.disponible && hayAlgunaTallaDisp;
+
+    if (tieneTallas && hayAlgunaTallaDisp) {
+      const actualValida = p.tallas.some(t => t.nombre === tallasSeleccionadas[p.id] && t.disponible);
+      if (!actualValida) {
+        const primera = p.tallas.find(t => t.disponible);
+        tallasSeleccionadas[p.id] = primera ? primera.nombre : "";
+      }
     }
 
-    renderizarContenidoModalProducto();
-    document.getElementById("modal-producto").style.display = "block";
-  }
+    const tallaActiva = tallasSeleccionadas[p.id] || "";
+    const objTallaActiva = tieneTallas ? p.tallas.find(t => t.nombre === tallaActiva) : null;
+    const maxStockRestante = obtenerStockMaximoModal(p);
 
-  function renderizarContenidoModalProducto() {
-    const p = productos.find(x => x.id === productoModalActualId);
-    if (!p) return;
+    const notaBasicaHtml = p.esBasica
+      ? `<div class="nota-sin-estampado-modal">👕 <strong>Prenda unicolor sin estampado:</strong> El precio corresponde solo a la camisa básica. Si deseas personalizarla o estamparla, se cotiza aparte.</div>`
+      : '';
 
-    const tallaSel = tallasSeleccionadas[p.id] || "";
-    const objTalla = p.tallas.find(t => t.nombre === tallaSel);
-    const maxStock = objTalla ? objTalla.stock : 99;
-    if (cantidadModalActual > maxStock) cantidadModalActual = Math.max(1, maxStock);
-
-    const tallasHTML = p.tallas.length > 0 ? `
+    const tallasHtml = tieneTallas ? `
       <div class="bloque-tallas-modal">
-        <span class="label-talla-modal">Selecciona tu talla:</span>
+        <span class="label-talla-modal">${hayAlgunaTallaDisp ? 'Selecciona tu talla:' : 'Sin tallas disponibles en inventario:'}</span>
         <div class="lista-tallas-modal">
           ${p.tallas.map(t => `
-            <button class="btn-talla-modal ${t.nombre === tallaSel ? 'seleccionada' : ''} ${!t.disponible ? 'talla-agotada' : ''}"
-              ${!t.disponible ? 'disabled' : ''}
-              onclick="seleccionarTallaModal('${p.id}', '${t.nombre}')">${t.nombre}</button>
-          `).join("")}
+            <button type="button"
+              class="btn-talla-modal ${t.disponible ? (tallaActiva === t.nombre ? 'seleccionada' : '') : 'talla-agotada'}"
+              ${t.disponible ? `onclick="seleccionarTallaModal('${p.id}', '${t.nombre}')"` : 'disabled'}>
+              ${t.nombre}
+            </button>
+          `).join('')}
         </div>
-        ${objTalla ? `<div class="stock-talla-info">Disponibles en talla ${tallaSel}: ${objTalla.stock} unid.</div>` : ''}
+        ${objTallaActiva && objTallaActiva.disponible ? `
+          <div class="stock-talla-info">
+            ✓ Disponible en talla ${objTallaActiva.nombre}: ${objTallaActiva.stock} ${objTallaActiva.stock === 1 ? 'unidad' : 'unidades'}
+          </div>
+        ` : ''}
       </div>
     ` : '';
 
-    const notaCamisa = p.esBasica ? `
-      <div class="nota-sin-estampado-modal">
-        👕 Prenda unicolor <strong>sin estampado incluido</strong>. Si deseas personalizarla, indícalo al enviar tu pedido por WhatsApp.
-      </div>
-    ` : '';
-
-    const preciosHTML = p.precio > 0 ? `
+    const preciosHtml = p.precio > 0 ? `
       <div class="precios-modal-box">
-        <div class="precio">${formatearCOP(p.precio * cantidadModalActual)}</div>
-        <span class="precio-eur">€${formatearNumero(convertirCOPaEUR(p.precio * cantidadModalActual))} EUR</span>
-        <span class="precio-bs">Bs. ${formatearNumero(convertirCOPaBs(p.precio * cantidadModalActual))}</span>
+        <div class="precio">$ ${formatearCOP(p.precio)} <small style="font-size:12px;">COP</small></div>
+        <div class="precio-eur">€${formatearMonto(copToEUR(p.precio))} EUR</div>
+        <div class="precio-bs">Bs. ${formatearMonto(copToBolivares(p.precio))}</div>
       </div>
-    ` : `<div class="precios-modal-box"><span class="precio-cotizar">Cotización personalizada por WhatsApp</span></div>`;
+    ` : `
+      <div class="precios-modal-box">
+        <span class="precio-cotizar">Precio a cotizar según diseño/medida</span>
+      </div>
+    `;
+
+    const puedeAgregarAhora = productoRealmenteDisponible && (!tieneTallas || maxStockRestante > 0);
 
     document.getElementById("contenido-modal-producto").innerHTML = `
       <div class="modal-prod-top">
@@ -1511,178 +1843,253 @@ index_tienda_publica_github
         <button class="cerrar-modal" onclick="cerrarModalProducto()">×</button>
       </div>
       <div class="modal-prod-imagen-box">
-        <img src="${p.imagen}" alt="${p.nombre}">
+        <img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/400x400/18181B/FFD600?text=BELLOI.SHOP'">
       </div>
       <h2 class="modal-prod-titulo">${p.nombre}</h2>
       <p class="modal-prod-subdetalle">${p.subdetalle}</p>
-      ${notaCamisa}
-      ${tallasHTML}
-      <div class="fila-cantidad-modal">
-        <span>Cantidad:</span>
-        <div class="controles-cant">
-          <button onclick="cambiarCantidadModal(-1)">-</button>
-          <strong>${cantidadModalActual}</strong>
-          <button onclick="cambiarCantidadModal(1, ${maxStock})">+</button>
+      ${notaBasicaHtml}
+      ${tallasHtml}
+      ${preciosHtml}
+      ${puedeAgregarAhora ? `
+        <div class="fila-cantidad-modal">
+          <span>Cantidad a pedir:</span>
+          <div class="controles-cant">
+            <button type="button" onclick="cambiarCantidadModal(-1)">-</button>
+            <span id="valor-cant-modal">${cantidadModal}</span>
+            <button type="button" onclick="cambiarCantidadModal(1)">+</button>
+          </div>
         </div>
-      </div>
-      ${preciosHTML}
-      <button class="btn-confirmar-modal" ${!p.disponible ? 'disabled' : ''} onclick="confirmarAgregarDesdeModal()">
-        🛍️ Agregar al Pedido
+      ` : ''}
+      <button type="button" class="btn-confirmar-modal" ${puedeAgregarAhora ? '' : 'disabled'} onclick="confirmarAgregarDesdeModal('${p.id}')">
+        ${!productoRealmenteDisponible
+          ? 'Producto Agotado'
+          : (tieneTallas && maxStockRestante <= 0
+              ? 'Ya agregaste todo el stock de esta talla'
+              : (p.precio > 0 ? '🛍️ Agregar al Pedido' : '🛍️ Agregar para Cotizar'))}
       </button>
     `;
   }
 
-  function seleccionarTallaModal(id, talla) {
-    tallasSeleccionadas[id] = talla;
-    cantidadModalActual = 1;
-    renderizarContenidoModalProducto();
-  }
+  function confirmarAgregarDesdeModal(prodId) {
+    const prod = productos.find(p => p.id === prodId);
+    if (!prod || !prod.disponible) return;
 
-  function cambiarCantidadModal(delta, max = 99) {
-    cantidadModalActual = Math.min(max, Math.max(1, cantidadModalActual + delta));
-    renderizarContenidoModalProducto();
-  }
+    let tallaElegida = "";
+    let maxStockTalla = 999;
 
-  function cerrarModalProducto() {
-    document.getElementById("modal-producto").style.display = "none";
-  }
+    if (prod.tallas.length > 0) {
+      const tallaObj = prod.tallas.find(t => t.nombre === tallasSeleccionadas[prodId] && t.disponible)
+                    || prod.tallas.find(t => t.disponible);
+      if (!tallaObj) {
+        alert("No hay tallas disponibles para este producto.");
+        return;
+      }
+      tallaElegida = tallaObj.nombre;
+      maxStockTalla = tallaObj.stock;
+    }
 
-  function cerrarModalProductoSiFuera(e) {
-    if (e.target.id === "modal-producto") cerrarModalProducto();
-  }
+    const itemKey = `${prod.id}_${tallaElegida || "UNICA"}`;
+    const existente = carrito.find(item => item.key === itemKey);
+    const yaEnCarrito = existente ? existente.cantidad : 0;
 
-  function confirmarAgregarDesdeModal() {
-    const p = productos.find(x => x.id === productoModalActualId);
-    if (!p) return;
-    const talla = p.tallas.length > 0 ? (tallasSeleccionadas[p.id] || "") : "";
-    if (p.tallas.length > 0 && !talla) {
-      alert("Por favor selecciona una talla.");
+    if (prod.tallas.length > 0 && (yaEnCarrito + cantidadModal) > maxStockTalla) {
+      alert(`Solo quedan ${maxStockTalla} unidades disponibles en talla ${tallaElegida}.`);
       return;
     }
 
-    const key = `${p.id}_${talla || 'U'}`;
-    const existente = carrito.find(i => i.key === key);
     if (existente) {
-      existente.cantidad += cantidadModalActual;
+      existente.cantidad += cantidadModal;
+      existente.maxStock = maxStockTalla;
     } else {
       carrito.push({
-        key,
-        id: p.id,
-        nombre: p.nombre,
-        seccion: p.seccion,
-        subdetalle: p.subdetalle,
-        talla,
-        precio: p.precio,
-        cantidad: cantidadModalActual
+        key: itemKey,
+        prodId: prod.id,
+        esBasica: prod.esBasica,
+        nombre: prod.nombre,
+        colorTexto: prod.colorTexto || "",
+        seccion: prod.seccion,
+        subdetalle: prod.subdetalle,
+        talla: tallaElegida,
+        maxStock: maxStockTalla,
+        precio: prod.precio,
+        cantidad: cantidadModal
       });
     }
 
     guardarCarrito();
     cerrarModalProducto();
-    abrirCarrito();
   }
 
-  function guardarCarrito() {
-    localStorage.setItem("carrito_belloi_shop", JSON.stringify(carrito));
-    actualizarContadorCarrito();
+  // ==========================================
+  // CARRITO DE COMPRAS Y WHATSAPP
+  // ==========================================
+  function cambiarCantidad(itemKey, delta) {
+    const index = carrito.findIndex(item => item.key === itemKey);
+    if (index !== -1) {
+      const item = carrito[index];
+      const nuevaCant = item.cantidad + delta;
+
+      if (delta > 0 && item.maxStock && nuevaCant > item.maxStock) {
+        alert(`Stock máximo alcanzado (${item.maxStock} disponibles en talla ${item.talla}).`);
+        return;
+      }
+
+      item.cantidad = nuevaCant;
+      if (item.cantidad <= 0) {
+        carrito.splice(index, 1);
+      }
+    }
+    guardarCarrito();
+    renderizarCarrito();
   }
 
-  function actualizarContadorCarrito() {
-    const tot = carrito.reduce((s, i) => s + i.cantidad, 0);
-    document.getElementById("contador-carrito").innerText = tot;
+  function vaciarCarrito() {
+    if (confirm("¿Seguro que deseas vaciar todo el pedido?")) {
+      carrito = [];
+      guardarCarrito();
+      renderizarCarrito();
+    }
+  }
+
+  function actualizarContador() {
+    const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+    document.getElementById("contador-carrito").innerText = totalItems;
   }
 
   function abrirCarrito() {
     renderizarCarrito();
-    document.getElementById("modal-carrito").style.display = "block";
+    const modal = document.getElementById("modal-carrito");
+    modal.style.display = "block";
+    modal.scrollTop = 0;
   }
 
   function cerrarCarrito() {
     document.getElementById("modal-carrito").style.display = "none";
   }
 
-  function cerrarSiClicFuera(e) {
-    if (e.target.id === "modal-carrito") cerrarCarrito();
+  function cerrarSiClicFuera(event) {
+    if (event.target.id === "modal-carrito") {
+      cerrarCarrito();
+    }
   }
 
   function renderizarCarrito() {
-    const cont = document.getElementById("lista-carrito");
+    const lista = document.getElementById("lista-carrito");
+    const totalEl = document.getElementById("total-carrito");
+    const totalEurEl = document.getElementById("total-carrito-eur");
+    const totalBsEl = document.getElementById("total-carrito-bs");
+
     if (carrito.length === 0) {
-      cont.innerHTML = `<p style="text-align:center; padding:20px; color:#71717A;">Tu carrito está vacío.</p>`;
-      document.getElementById("total-carrito").innerText = "Total COP: $ 0 COP";
-      document.getElementById("total-carrito-eur").innerText = "Equiv. Euro: €0,00 EUR";
-      document.getElementById("total-carrito-bs").innerText = "Total Bs. (BCV): Bs. 0,00";
+      lista.innerHTML = "<p>Tu carrito está vacío.</p>";
+      totalEl.innerText = `Total COP: $ 0 COP`;
+      totalEurEl.innerText = `Equiv. Euro: €0,00 EUR`;
+      totalBsEl.innerText = `Total Bs. (BCV): Bs. 0,00`;
       return;
     }
 
-    let totalCOP = 0;
-    cont.innerHTML = carrito.map((item, idx) => {
-      totalCOP += item.precio * item.cantidad;
+    let total = 0;
+    lista.innerHTML = carrito.map(item => {
+      const subtotal = item.precio * item.cantidad;
+      const subtotalEur = copToEUR(subtotal);
+      const subtotalBs = copToBolivares(subtotal);
+      total += subtotal;
+
+      const detalleExtra = item.talla
+        ? `${item.colorTexto ? item.colorTexto + ' • ' : ''}Talla: ${item.talla}`
+        : item.seccion;
+
+      const precioLinea = item.precio > 0
+        ? `<small>$ ${formatearCOP(item.precio)} COP | €${formatearMonto(copToEUR(item.precio))} | Bs. ${formatearMonto(copToBolivares(item.precio))} c/u</small>`
+        : `<small>A cotizar por WhatsApp</small>`;
+
+      const subtotalLinea = item.precio > 0
+        ? `<strong>$ ${formatearCOP(subtotal)} COP</strong><br><small style="color:#18181B;">€${formatearMonto(subtotalEur)} EUR</small><br><small style="color:#52525B;">Bs. ${formatearMonto(subtotalBs)}</small>`
+        : `<strong>Cotizar</strong>`;
+
       return `
         <div class="item-carrito">
-          <div>
+          <div style="flex:1;">
             <strong>${item.nombre}</strong><br>
-            <span class="pill-detalle">${item.subdetalle}${item.talla ? ' • Talla ' + item.talla : ''}</span><br>
-            <small>${item.precio > 0 ? formatearCOP(item.precio * item.cantidad) : 'A cotizar'}</small>
+            <span class="pill-detalle">${detalleExtra}</span><br>
+            ${precioLinea}
           </div>
           <div class="controles-cant">
-            <button onclick="cambiarCantCarrito(${idx}, -1)">-</button>
-            <strong>${item.cantidad}</strong>
-            <button onclick="cambiarCantCarrito(${idx}, 1)">+</button>
+            <button onclick="cambiarCantidad('${item.key}', -1)">-</button>
+            <span>${item.cantidad}</span>
+            <button onclick="cambiarCantidad('${item.key}', 1)">+</button>
+          </div>
+          <div style="text-align:right;">
+            ${subtotalLinea}
           </div>
         </div>
       `;
-    }).join("");
+    }).join('');
 
-    document.getElementById("total-carrito").innerText = `Total COP: ${formatearCOP(totalCOP)}`;
-    document.getElementById("total-carrito-eur").innerText = `Equiv. Euro: €${formatearNumero(convertirCOPaEUR(totalCOP))} EUR`;
-    document.getElementById("total-carrito-bs").innerText = `Total Bs. (BCV): Bs. ${formatearNumero(convertirCOPaBs(totalCOP))}`;
-    document.getElementById("info-tasa-modal").innerText = `Tasas BCV: € Bs. ${formatearNumero(tasaEUR)} | $ Bs. ${formatearNumero(tasaBCV)}`;
-  }
-
-  function cambiarCantCarrito(idx, delta) {
-    carrito[idx].cantidad += delta;
-    if (carrito[idx].cantidad <= 0) carrito.splice(idx, 1);
-    guardarCarrito();
-    renderizarCarrito();
-  }
-
-  function vaciarCarrito() {
-    carrito = [];
-    guardarCarrito();
-    renderizarCarrito();
+    totalEl.innerText = `Total COP: $ ${formatearCOP(total)} COP`;
+    totalEurEl.innerText = `Equiv. Euro: €${formatearMonto(copToEUR(total))} EUR`;
+    totalBsEl.innerText = `Total Bs. (BCV): Bs. ${formatearMonto(copToBolivares(total))}`;
   }
 
   function enviarWhatsApp() {
-    if (carrito.length === 0) { alert("Agrega productos antes de enviar."); return; }
-    let totalCOP = 0;
-    let lineas = ["Hola *Belloi.shop*, quiero hacer el siguiente pedido:
-"];
-    carrito.forEach(i => {
-      const sub = i.precio * i.cantidad;
-      totalCOP += sub;
-      lineas.push(`• ${i.cantidad}x *${i.nombre}* (${i.subdetalle}${i.talla ? ', Talla ' + i.talla : ''}) — ${i.precio > 0 ? formatearCOP(sub) : 'A cotizar'}`);
+    if (carrito.length === 0) return;
+
+    let mensaje = "⚡ *NUEVO PEDIDO - BELLOI.SHOP* ⚡\n";
+    mensaje += `Tasa BCV €: Bs. ${formatearMonto(tasaEUR)} | Tasa BCV $: Bs. ${formatearMonto(tasaBCV)}\n`;
+    mensaje += "--------------------\n";
+
+    let total = 0;
+    let tieneCotizacion = false;
+    let tieneBasica = false;
+
+    carrito.forEach(item => {
+      mensaje += `▪️ *${item.nombre}* (${item.seccion})\n`;
+      if (item.colorTexto) {
+        mensaje += `   Color: *${item.colorTexto}*\n`;
+      }
+      if (item.talla) {
+        tieneBasica = true;
+        mensaje += `   Talla: *${item.talla}* _(Prenda básica sin estampado)_\n`;
+      }
+      mensaje += `   Cantidad: ${item.cantidad}\n`;
+
+      if (item.precio > 0) {
+        const subtotal = item.precio * item.cantidad;
+        const unitarioEur = copToEUR(item.precio);
+        const unitarioBs = copToBolivares(item.precio);
+        const subtotalEur = copToEUR(subtotal);
+        const subtotalBs = copToBolivares(subtotal);
+        total += subtotal;
+        mensaje += `   Precio unit.: $ ${formatearCOP(item.precio)} COP | €${formatearMonto(unitarioEur)} EUR | Bs. ${formatearMonto(unitarioBs)}\n`;
+        mensaje += `   Subtotal: $ ${formatearCOP(subtotal)} COP | €${formatearMonto(subtotalEur)} EUR | Bs. ${formatearMonto(subtotalBs)}\n\n`;
+      } else {
+        tieneCotizacion = true;
+        mensaje += `   Precio: *Solicito cotización*\n\n`;
+      }
     });
-    lineas.push(`
-*Total estimado:* ${formatearCOP(totalCOP)}`);
-    lineas.push(`*Equivalente:* €${formatearNumero(convertirCOPaEUR(totalCOP))} EUR | Bs. ${formatearNumero(convertirCOPaBs(totalCOP))}`);
-    const url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(lineas.join("
-"))}`;
-    window.open(url, "_blank");
-  }
 
-  function activarModoInterno() {
-    const clave = prompt("Clave de administrador:");
-    if (clave === CLAVE_INTERNA) {
-      document.body.classList.toggle("modo-admin");
+    const totalEur = copToEUR(total);
+    const totalBs = copToBolivares(total);
+
+    mensaje += "--------------------\n";
+    mensaje += `*Total estimado (COP):* $ ${formatearCOP(total)} COP\n`;
+    mensaje += `*Total estimado (EUR):* €${formatearMonto(totalEur)} EUR\n`;
+    mensaje += `*Total estimado (Bs.):* Bs. ${formatearMonto(totalBs)}`;
+
+    if (tieneBasica) {
+      mensaje += `\n\n📌 _Nota: El precio de las camisas básicas no incluye estampado ni personalización._`;
     }
+    if (tieneCotizacion) {
+      mensaje += `\n_(Incluye artículos/servicios pendientes por cotizar)_`;
+    }
+
+    const url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
   }
 
-  actualizarContadorCarrito();
-  sincronizarTasas();
-  cargarCarrusel();
+  actualizarContador();
+  obtenerTasasDelDia();
+  cargarCarruselBanner();
   cargarTodoElCatalogo();
 </script>
 </body>
 </html>
-Analizando
