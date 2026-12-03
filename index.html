@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="apple-touch-icon" href="./icon-512.png">
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
   :root {
@@ -404,7 +407,6 @@
 </head>
 <body>
 
-<!-- PANTALLA DE ACCESO -->
 <div id="login-screen">
   <div class="login-card">
     <h1>BELLOI<span>.SHOP</span></h1>
@@ -414,7 +416,6 @@
   </div>
 </div>
 
-<!-- BARRA SUPERIOR -->
 <div class="topbar">
   <div class="brand-title">
     BELLOI<span>.SHOP</span> CRM
@@ -433,7 +434,6 @@
 
 <div class="container">
 
-  <!-- 1. FACTURADOR (MONEDA PRINCIPAL: COP) -->
   <div id="sec-facturar" class="seccion activa">
     <div class="card">
       <div class="card-title">
@@ -567,7 +567,6 @@
     </div>
   </div>
 
-  <!-- 2. COBROS, DEVOLUCIONES Y DEFECTUOSOS -->
   <div id="sec-creditos" class="seccion">
     <div class="card">
       <div class="card-title">⏳ Cuentas por Cobrar (Créditos y Abonos)</div>
@@ -627,7 +626,6 @@
     </div>
   </div>
 
-  <!-- 3. INVENTARIO -->
   <div id="sec-inventario" class="seccion">
     <div class="valor-inv-banner solo-admin">
       <div>
@@ -650,7 +648,6 @@
     </div>
   </div>
 
-  <!-- 4. COMPRAS Y GASTOS -->
   <div id="sec-compras" class="seccion">
     <div class="card solo-admin">
       <div class="card-title">📥 Registrar Compra a Proveedor</div>
@@ -687,7 +684,6 @@
     </div>
   </div>
 
-  <!-- 5. BALANCE, USUARIOS Y CLIENTES (SOLO ADMIN) -->
   <div id="sec-balance" class="seccion solo-admin">
     <div class="kpi-grid">
       <div class="kpi-box verde">
@@ -747,7 +743,6 @@
 
 </div>
 
-<!-- NAVEGACIÓN INFERIOR -->
 <nav class="nav-bar">
   <button class="nav-btn activo" onclick="cambiarTab('sec-facturar', this)"><span class="ico">🧾</span>Facturar</button>
   <button class="nav-btn" onclick="cambiarTab('sec-creditos', this)"><span class="ico">⏳</span>Cobros/Dev</button>
@@ -756,7 +751,6 @@
   <button class="nav-btn solo-admin" onclick="cambiarTab('sec-balance', this)"><span class="ico">📊</span>Caja/CRM</button>
 </nav>
 
-<!-- MODAL ESCÁNER CÁMARA -->
 <div id="modal-escaner" class="modal-bg">
   <div class="modal-box">
     <div class="card-title">
@@ -769,7 +763,6 @@
   </div>
 </div>
 
-<!-- MODAL NUEVO CLIENTE -->
 <div id="modal-cliente" class="modal-bg">
   <div class="modal-box">
     <div class="card-title">
@@ -788,7 +781,6 @@
   </div>
 </div>
 
-<!-- MODAL CREAR / EDITAR PRODUCTO (CON CÁMARA / GALERÍA Y PRECIO EN COP) -->
 <div id="modal-producto" class="modal-bg">
   <div class="modal-box">
     <div class="card-title">
@@ -854,7 +846,6 @@
   </div>
 </div>
 
-<!-- MODAL ABONO -->
 <div id="modal-abono" class="modal-bg">
   <div class="modal-box">
     <div class="card-title">
@@ -878,7 +869,6 @@
   </div>
 </div>
 
-<!-- PLANTILLA DE TICKET PARA IMPRESIÓN -->
 <div id="ticket-impresion"></div>
 
 <script>
@@ -1045,7 +1035,6 @@
     if (btn) btn.classList.add("activo");
   }
 
-  // FORMATEADORES: PESO (COP) COMO PRINCIPAL, EURO (€) Y BOLÍVARES (BCV) DEBAJO
   function fmtCOP(cop) {
     return "$ " + Math.round(parseFloat(cop) || 0).toLocaleString("es-CO") + " COP";
   }
@@ -2267,6 +2256,10 @@
   function cerrarModales() {
     cerrarEscaner();
     document.querySelectorAll(".modal-bg").forEach(m => m.style.display = "none");
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
   }
 
   cargarCacheLocal();
