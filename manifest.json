@@ -1,0 +1,16 @@
+{
+  "name": "Belloi.shop",
+  "short_name": "Belloi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
