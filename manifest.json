@@ -1,6 +1,6 @@
 {
-  "name": "Belloi.shop",
-  "short_name": "Belloi",
+  "name": "Belloi Crm",
+  "short_name": "Belloi Crm",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0B0D",
