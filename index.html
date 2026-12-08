@@ -362,6 +362,14 @@
     margin-top: 4px;
   }
 
+  .pago-dividido-box {
+    background: #FFFDF0;
+    border: 1.5px solid var(--amarillo);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 8px;
+  }
+
   .modal-bg {
     display: none;
     position: fixed;
@@ -534,13 +542,49 @@
         </div>
         <div>
           <label>Método de pago</label>
-          <select id="metodo-pago-venta">
+          <select id="metodo-pago-venta" onchange="togglePagoDividido()">
             <option value="Efectivo">Efectivo</option>
             <option value="Transferencia / Nequi">Transferencia / Nequi</option>
             <option value="Pago Móvil">Pago Móvil</option>
             <option value="Zelle / Binance">Zelle / Binance</option>
+            <option value="Pago Dividido (Mixto)">Pago Dividido (Mixto)</option>
           </select>
         </div>
+      </div>
+
+      <div id="box-pago-dividido" class="pago-dividido-box" style="display:none;">
+        <div style="font-size:12px; font-weight:900; margin-bottom:4px;">🔀 Dividir Pago en Dos Métodos (COP)</div>
+        <div class="grid-2">
+          <div>
+            <label style="margin-top:2px;">Método 1</label>
+            <select id="pago1-metodo">
+              <option value="Nequi">Nequi</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Pago Móvil">Pago Móvil</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:2px;">Monto 1 ($ COP)</label>
+            <input type="number" id="pago1-monto" value="0" min="0" step="100" oninput="autocompletarPago2()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label style="margin-top:4px;">Método 2</label>
+            <select id="pago2-metodo">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Pago Móvil">Pago Móvil</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:4px;">Monto 2 ($ COP)</label>
+            <input type="number" id="pago2-monto" value="0" min="0" step="100" oninput="validarSumaDividida()">
+          </div>
+        </div>
+        <small id="resumen-pago-dividido" style="display:block; margin-top:6px; font-weight:800; color:var(--negro);">Suma: $ 0 COP</small>
       </div>
 
       <div class="totales-panel">
@@ -601,10 +645,10 @@
     </div>
 
     <div class="card">
-      <div class="card-title">🛠️ Productos Defectuosos / Merma (Baja de Stock)</div>
+      <div class="card-title">🛠️ Merma / Salida Justificada (Daño, Regalo, Uso)</div>
       <div class="grid-2">
         <div>
-          <label>Producto dañado</label>
+          <label>Producto que sale del stock</label>
           <select id="def-producto" onchange="actualizarTallaDefectuoso()"></select>
         </div>
         <div id="box-def-talla">
@@ -613,10 +657,20 @@
         </div>
       </div>
       <div class="grid-2">
-        <div><label>Cantidad dañada</label><input type="number" id="def-cant" value="1" min="1"></div>
-        <div><label>Motivo del daño</label><input type="text" id="def-motivo" placeholder="Ej: Mancha / Estampado / Rotura"></div>
+        <div><label>Cantidad</label><input type="number" id="def-cant" value="1" min="1"></div>
+        <div>
+          <label>Tipo de salida</label>
+          <select id="def-tipo-salida">
+            <option value="Daño / Defecto">Daño / Defecto (Merma)</option>
+            <option value="Regalo / Obsequio">Regalo / Obsequio</option>
+            <option value="Muestra / Cortesía">Muestra / Cortesía</option>
+            <option value="Consumo / Uso interno">Consumo / Uso interno</option>
+          </select>
+        </div>
       </div>
-      <button class="btn btn-rojo" onclick="guardarDefectuoso()">Dar de Baja por Defecto</button>
+      <label>Justificación / Motivo detallado</label>
+      <input type="text" id="def-motivo" placeholder="Ej: Regalo a cliente VIP / Mancha de tinta / Muestra">
+      <button class="btn btn-rojo" onclick="guardarDefectuoso()">Registrar Salida / Merma</button>
       <div id="lista-defectuosos" style="margin-top:10px;"></div>
     </div>
 
@@ -947,6 +1001,83 @@
     mostrarEstado("Sin internet: guardado en cola local para sincronizar luego.", true);
   }
 
+  function aplicarEfectoOfflineLocal(payload) {
+    if (!payload || !payload.action) return;
+    if (payload.action === "registrarVenta" && payload.venta) {
+      const v = payload.venta;
+      db.ventas.push({
+        ID_Factura: "OFF-" + String(Date.now()).slice(-4),
+        Fecha: new Date().toLocaleDateString("es-CO"),
+        Cliente_Nombre: v.clienteNombre,
+        Vendedor: v.vendedor,
+        Total_COP: v.totalCOP,
+        Abonado_COP: v.abonadoCOP,
+        Saldo_COP: v.saldoCOP,
+        Metodo_Pago: v.metodoPago,
+        Estado: v.saldoCOP > 1 ? (v.abonadoCOP > 0 ? "Abonada" : "Pendiente") : "Pagado"
+      });
+      (v.items || []).forEach(it => {
+        if (it.esConceptoLibre) return;
+        const prod = db.productos.find(p => p.uid === it.uid || (p.nombre === it.nombre && p.hoja === it.hoja));
+        if (prod) {
+          prod.stock = Math.max(0, (Number(prod.stock) || 0) - (Number(it.cantidad) || 0));
+          if (prod.tallasObj && it.detalle) {
+            const matchT = String(it.detalle).match(/Talla\s+([A-Z0-9]+)/i);
+            if (matchT && prod.tallasObj[matchT[1].toUpperCase()]) {
+              const tKey = matchT[1].toUpperCase();
+              prod.tallasObj[tKey].stock = Math.max(0, (Number(prod.tallasObj[tKey].stock) || 0) - (Number(it.cantidad) || 0));
+              prod.tallasTexto = Object.entries(prod.tallasObj).map(([t, info]) => `${t}:${info.stock}`).join(" | ");
+            }
+          }
+        }
+      });
+    } else if (payload.action === "registrarGasto" && payload.gasto) {
+      db.gastos.push({
+        ID_Gasto: "OFF-G-" + String(Date.now()).slice(-4),
+        Fecha: new Date().toLocaleDateString("es-CO"),
+        Categoria: payload.gasto.categoria,
+        Descripcion: payload.gasto.descripcion,
+        Monto_COP: payload.gasto.montoCOP
+      });
+    } else if (payload.action === "registrarDefectuoso" && payload.defectuoso) {
+      const m = payload.defectuoso;
+      const prod = db.productos.find(p => p.nombre === m.productoNombre && p.hoja === m.hoja);
+      if (prod) {
+        prod.stock = Math.max(0, (Number(prod.stock) || 0) - (Number(m.cantidad) || 0));
+        if (prod.tallasObj && m.detalle) {
+          const matchT = String(m.detalle).match(/Talla\s+([A-Z0-9]+)/i);
+          if (matchT && prod.tallasObj[matchT[1].toUpperCase()]) {
+            const tKey = matchT[1].toUpperCase();
+            prod.tallasObj[tKey].stock = Math.max(0, (Number(prod.tallasObj[tKey].stock) || 0) - (Number(m.cantidad) || 0));
+            prod.tallasTexto = Object.entries(prod.tallasObj).map(([t, info]) => `${t}:${info.stock}`).join(" | ");
+          }
+        }
+      }
+      db.defectuosos.push({
+        ID_Merma: "OFF-M-" + String(Date.now()).slice(-4),
+        Fecha: new Date().toLocaleDateString("es-CO"),
+        Producto: m.productoNombre,
+        Cantidad: m.cantidad,
+        Motivo: `[${m.tipoSalida || 'Merma'}] ${m.motivo || ''}`,
+        Perdida_Total_COP: (Number(m.cantidad) || 0) * (Number(m.costoUnitario) || 0)
+      });
+    } else if (payload.action === "registrarAbono" && payload.abono) {
+      const ab = payload.abono;
+      const venta = db.ventas.find(v => v.ID_Factura === ab.idFactura);
+      if (venta) {
+        const aboActual = parseFloat(venta.Abonado_COP ?? venta.Abonado_USD) || 0;
+        const tot = parseFloat(venta.Total_COP ?? venta.Total_USD) || 0;
+        const nuevoAbo = Math.min(tot, aboActual + (parseFloat(ab.montoCOP) || 0));
+        const nuevoSaldo = Math.max(0, tot - nuevoAbo);
+        venta.Abonado_COP = nuevoAbo;
+        venta.Saldo_COP = nuevoSaldo;
+        venta.Estado = nuevoSaldo <= 1 ? "Pagado" : "Abonada";
+      }
+    }
+    guardarCacheLocal();
+    renderizarTodoDesdeDB();
+  }
+
   function actualizarContadorCola() {
     const cola = obtenerColaOffline();
     const badge = document.getElementById("badge-cola");
@@ -981,6 +1112,7 @@
   window.addEventListener("offline", () => { mostrarEstado("Conexión perdida: modo offline activado", true); });
 
   function verificarPin() {
+    cargarCacheLocal();
     const pinIngresado = String(document.getElementById("input-pin").value || "").trim();
     const listaUsuarios = (db.usuarios && db.usuarios.length > 0)
       ? db.usuarios
@@ -1120,13 +1252,13 @@
   async function iniciarApp() {
     cargarCacheLocal();
     renderizarTodoDesdeDB();
-    await obtenerTasas();
-    if (navigator.onLine) {
-      await subirPendientesOffline();
-      await sincronizarTodo();
-    } else {
+    if (!navigator.onLine) {
       mostrarEstado("Sin internet: usando datos guardados en el dispositivo", true);
+      return;
     }
+    await obtenerTasas();
+    await subirPendientesOffline();
+    await sincronizarTodo();
   }
 
   function normalizarProductos(data) {
@@ -1210,6 +1342,7 @@
     if (cola.length === 0 || !navigator.onLine) return;
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
     const restantes = [];
+    mostrarEstado(`Subiendo ${cola.length} movimiento(s) pendientes...`, false);
     for (const item of cola) {
       try {
         const resp = await fetch(urlFinal, { method: "POST", body: JSON.stringify(item.payload) });
@@ -1220,12 +1353,14 @@
       }
     }
     guardarColaOffline(restantes);
+    ocultarEstado();
     if (restantes.length === 0) await sincronizarTodo();
   }
 
   async function postScript(payload) {
     if (!navigator.onLine) {
       encolarAccionOffline(payload);
+      aplicarEfectoOfflineLocal(payload);
       return { ok: true, offline: true, idFactura: "OFF-" + String(Date.now()).slice(-4) };
     }
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
@@ -1238,8 +1373,9 @@
       }
       return data;
     } catch (e) {
-      alert("No se pudo conectar con Google Apps Script. Verifica que publicaste la última versión en Implementar > Administrar implementaciones.");
-      return { ok: false, error: e.message };
+      encolarAccionOffline(payload);
+      aplicarEfectoOfflineLocal(payload);
+      return { ok: true, offline: true, idFactura: "OFF-" + String(Date.now()).slice(-4) };
     } finally {
       ocultarEstado();
     }
@@ -1495,6 +1631,49 @@
     recalcularFactura();
   }
 
+  function togglePagoDividido() {
+    const metodo = document.getElementById("metodo-pago-venta").value;
+    const box = document.getElementById("box-pago-dividido");
+    const esDiv = metodo === "Pago Dividido (Mixto)";
+    box.style.display = esDiv ? "block" : "none";
+    if (esDiv) {
+      const calc = recalcularFactura();
+      const base = calc.modalidad === "Abono" ? calc.abonado : calc.totalCOP;
+      const mitad = Math.round(base / 2);
+      document.getElementById("pago1-monto").value = mitad;
+      document.getElementById("pago2-monto").value = Math.max(0, base - mitad);
+      validarSumaDividida();
+    }
+  }
+
+  function autocompletarPago2() {
+    const calc = recalcularFactura();
+    const base = calc.modalidad === "Abono" ? calc.abonado : calc.totalCOP;
+    const m1 = Math.max(0, parseFloat(document.getElementById("pago1-monto").value) || 0);
+    document.getElementById("pago2-monto").value = Math.max(0, Math.round(base - m1));
+    validarSumaDividida();
+  }
+
+  function validarSumaDividida() {
+    const calc = recalcularFactura();
+    const base = calc.modalidad === "Abono" ? calc.abonado : calc.totalCOP;
+    const m1 = parseFloat(document.getElementById("pago1-monto").value) || 0;
+    const m2 = parseFloat(document.getElementById("pago2-monto").value) || 0;
+    const suma = m1 + m2;
+    const el = document.getElementById("resumen-pago-dividido");
+    const dif = Math.round(base - suma);
+    if (dif === 0) {
+      el.style.color = "var(--verde)";
+      el.innerText = `Suma exacta: ${fmtCOP(suma)} ✓`;
+    } else if (dif > 0) {
+      el.style.color = "var(--rojo)";
+      el.innerText = `Suma: ${fmtCOP(suma)} (Faltan ${fmtCOP(dif)})`;
+    } else {
+      el.style.color = "var(--rojo)";
+      el.innerText = `Suma: ${fmtCOP(suma)} (Sobran ${fmtCOP(Math.abs(dif))})`;
+    }
+  }
+
   function recalcularFactura() {
     const subtotal = itemsFactura.reduce((s, it) => s + (it.precio * it.cantidad), 0);
     const costoTotal = itemsFactura.reduce((s, it) => s + ((it.costo || 0) * it.cantidad), 0);
@@ -1534,7 +1713,7 @@
     return { subtotal, costoTotal, descuentoCOP, totalCOP, gananciaNeta, modalidad, abonado, saldo };
   }
 
-  function imprimirTicket(idFactura, clienteNombre, itemsSnapshot, calc) {
+  function imprimirTicket(idFactura, clienteNombre, itemsSnapshot, calc, metodoTexto) {
     const fechaTxt = new Date().toLocaleString("es-VE");
     const filasHtml = itemsSnapshot.map(it =>
       `<div>${it.cantidad} x ${it.nombre} (${it.detalle || 'Est.'})<br><span style="float:right;">${fmtCOP(it.precio * it.cantidad)}</span><br clear="all"></div>`
@@ -1549,6 +1728,7 @@
       <div>Factura: ${idFactura}</div>
       <div>Fecha: ${fechaTxt}</div>
       <div>Cliente: ${clienteNombre}</div>
+      <div>Pago: ${metodoTexto}</div>
       <div>Atendido por: ${usuarioActual.Nombre}</div>
       <hr>
       ${filasHtml}
@@ -1572,6 +1752,24 @@
     }
 
     const calc = recalcularFactura();
+    const selMetodo = document.getElementById("metodo-pago-venta").value;
+    let metodoFinal = selMetodo;
+    let desglosePago = null;
+
+    if (selMetodo === "Pago Dividido (Mixto)") {
+      const base = calc.modalidad === "Abono" ? calc.abonado : calc.totalCOP;
+      const m1 = document.getElementById("pago1-metodo").value;
+      const v1 = parseFloat(document.getElementById("pago1-monto").value) || 0;
+      const m2 = document.getElementById("pago2-metodo").value;
+      const v2 = parseFloat(document.getElementById("pago2-monto").value) || 0;
+      if (Math.abs(base - (v1 + v2)) > 1) {
+        alert(`La suma del pago dividido (${fmtCOP(v1 + v2)}) debe igualar ${fmtCOP(base)}.`);
+        return;
+      }
+      metodoFinal = `${m1} (${fmtCOP(v1)}) + ${m2} (${fmtCOP(v2)})`;
+      desglosePago = { metodo1: m1, monto1: v1, metodo2: m2, monto2: v2 };
+    }
+
     const idCliente = document.getElementById("sel-cliente-factura").value;
     const cliObj = db.clientes.find(c => c.ID_Cliente === idCliente);
     const clienteNombre = cliObj ? cliObj.Nombre : "Cliente Contado";
@@ -1592,19 +1790,21 @@
       tasaEUR,
       tasaCOP,
       monedaPago: document.getElementById("moneda-pago-venta").value,
-      metodoPago: document.getElementById("metodo-pago-venta").value
+      metodoPago: metodoFinal,
+      desglosePago
     };
 
     const res = await postScript({ action: "registrarVenta", venta: ventaPayload });
     if (res && (res.ok || res.status === "ok")) {
       const idFac = res.idFactura || "FAC-LOCAL";
 
-      if (imprimir) imprimirTicket(idFac, clienteNombre, itemsSnapshot, calc);
+      if (imprimir) imprimirTicket(idFac, clienteNombre, itemsSnapshot, calc, metodoFinal);
 
       if (enviarWA) {
         let msg = `*BELLOI.SHOP — NOTA DE ENTREGA*\n`;
         msg += `Factura: *${idFac}*\n`;
         msg += `Cliente: *${clienteNombre}*\n`;
+        msg += `Pago: *${metodoFinal}*\n`;
         msg += `----------------------\n`;
         itemsSnapshot.forEach(it => {
           msg += `• ${it.nombre} (${it.detalle || 'Estándar'}) x${it.cantidad}: *${fmtCOP(it.precio * it.cantidad)}*\n`;
@@ -1626,10 +1826,12 @@
       itemsFactura = [];
       document.getElementById("valor-descuento").value = 0;
       document.getElementById("monto-abono-inicial").value = 0;
+      document.getElementById("metodo-pago-venta").value = "Efectivo";
+      document.getElementById("box-pago-dividido").style.display = "none";
       renderizarItemsFactura();
 
-      alert(`Factura ${idFac} registrada.`);
-      await sincronizarTodo();
+      alert(res.offline ? `Factura ${idFac} guardada sin conexión.` : `Factura ${idFac} registrada.`);
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -1679,7 +1881,7 @@
     boxDef.innerHTML = defs.map(m => {
       const perd = parseFloat(m.Perdida_Total_COP ?? m.Perdida_Total_USD) || 0;
       const perdTxt = usuarioActual.Rol === "admin"
-        ? `<br><small style="color:var(--rojo); font-weight:800;">Pérdida: ${fmtCOP(perd)}</small>`
+        ? `<br><small style="color:var(--rojo); font-weight:800;">Valor / Pérdida: ${fmtCOP(perd)}</small>`
         : "";
       return `
         <div class="item-row">
@@ -1702,11 +1904,12 @@
       const ganHtml = (usuarioActual.Rol === "admin" && !isNaN(gan))
         ? `<br><small style="color:var(--verde); font-weight:700;">Ganancia: ${fmtCOP(gan)}</small>`
         : "";
+      const metHtml = v.Metodo_Pago ? `<br><small style="color:var(--negro); font-weight:700;">${v.Metodo_Pago}</small>` : "";
       return `
         <div class="item-row">
           <div>
             <strong>${v.Cliente_Nombre}</strong> (${v.ID_Factura})<br>
-            <small style="color:var(--gris);">${v.Fecha} • ${v.Vendedor || ''}</small>
+            <small style="color:var(--gris);">${v.Fecha} • ${v.Vendedor || ''}</small>${metHtml}
           </div>
           <div style="text-align:right;">
             <strong>${fmtCOP(tot)}</strong>${ganHtml}<br>
@@ -1739,8 +1942,8 @@
     const res = await postScript({ action: "registrarAbono", abono: abonoPayload });
     if (res && (res.ok || res.status === "ok")) {
       cerrarModales();
-      alert("Abono registrado.");
-      await sincronizarTodo();
+      alert(res.offline ? "Abono guardado sin conexión." : "Abono registrado.");
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -1781,7 +1984,7 @@
       document.getElementById("dev-motivo").value = "";
       document.getElementById("dev-monto").value = 0;
       alert("Devolución registrada.");
-      await sincronizarTodo();
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -1802,6 +2005,13 @@
       if (inp && inp.value.trim()) detalle = inp.value.trim();
     }
 
+    const tipoSalida = document.getElementById("def-tipo-salida").value;
+    const justificacion = document.getElementById("def-motivo").value.trim();
+    if (!justificacion) {
+      alert("Escribe el motivo o justificación de la salida del producto.");
+      return;
+    }
+
     const payload = {
       usuario: usuarioActual.Nombre,
       hoja: prod.hoja,
@@ -1811,14 +2021,15 @@
       detalle,
       cantidad: Math.max(1, parseInt(document.getElementById("def-cant").value) || 1),
       costoUnitario: prod.costo,
-      motivo: document.getElementById("def-motivo").value.trim() || "Defectuoso"
+      tipoSalida,
+      motivo: `[${tipoSalida}] ${justificacion}`
     };
 
     const res = await postScript({ action: "registrarDefectuoso", defectuoso: payload });
     if (res && (res.ok || res.status === "ok")) {
       document.getElementById("def-motivo").value = "";
-      alert("Unidad dada de baja por defecto.");
-      await sincronizarTodo();
+      alert(res.offline ? "Salida / merma guardada sin conexión." : "Salida / merma registrada y descontada del stock.");
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -2051,6 +2262,10 @@
       let imagenFinal = document.getElementById("prod-imagen").value.trim();
 
       if (fotoPendienteBase64) {
+        if (!navigator.onLine) {
+          alert("Sin internet no se pueden subir fotos nuevas a Drive; guarda el texto o conecta a internet.");
+          return;
+        }
         mostrarEstado("Subiendo foto a Google Drive...", false);
         const resImg = await postScript({
           action: "subirImagenDrive",
@@ -2098,14 +2313,14 @@
         if (res && (res.ok || res.status === "ok")) {
           cerrarModales();
           alert("Producto actualizado y sincronizado.");
-          await sincronizarTodo();
+          if (navigator.onLine && !res.offline) await sincronizarTodo();
         }
       } else {
         const res = await postScript({ action: "agregarProducto", producto: payload });
         if (res && (res.ok || res.status === "ok")) {
           cerrarModales();
           alert("Producto creado y sincronizado.");
-          await sincronizarTodo();
+          if (navigator.onLine && !res.offline) await sincronizarTodo();
         }
       }
     } finally {
@@ -2159,7 +2374,7 @@
       document.getElementById("comp-envio").value = 0;
       renderizarItemsCompra();
       alert("Compra guardada.");
-      await sincronizarTodo();
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -2182,8 +2397,8 @@
     if (res && (res.ok || res.status === "ok")) {
       document.getElementById("gasto-monto").value = "";
       document.getElementById("gasto-desc").value = "";
-      alert("Gasto guardado.");
-      await sincronizarTodo();
+      alert(res.offline ? "Gasto guardado sin conexión." : "Gasto guardado.");
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -2251,7 +2466,7 @@
       document.getElementById("usr-nombre").value = "";
       document.getElementById("usr-pin").value = "";
       alert("Usuario creado.");
-      await sincronizarTodo();
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -2259,7 +2474,7 @@
     if (!confirm("¿Eliminar este acceso de asesor?")) return;
     const res = await postScript({ action: "eliminarUsuario", idUsuario });
     if (res && (res.ok || res.status === "ok")) {
-      await sincronizarTodo();
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -2279,7 +2494,7 @@
     if (res && (res.ok || res.status === "ok")) {
       cerrarModales();
       alert("Cliente guardado.");
-      await sincronizarTodo();
+      if (navigator.onLine && !res.offline) await sincronizarTodo();
     }
   }
 
@@ -2293,6 +2508,7 @@
   }
 
   cargarCacheLocal();
+  ocultarEstado();
 </script>
 </body>
 </html>
