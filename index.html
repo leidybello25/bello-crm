@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="apple-touch-icon" href="./icon-512.png">
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
   :root {
-    --negro: #0B0B0D;
-    --negro-suave: #18181B;
+    --negro: #18181B;
+    --negro-suave: #27272A;
     --amarillo: #FFD600;
     --amarillo-hover: #E6C000;
-    --amarillo-suave: #FEF9C3;
+    --amarillo-suave: #FEFCE8;
     --blanco: #FFFFFF;
-    --fondo: #F4F4F5;
+    --fondo: #F8F8FA;
     --borde: #E4E4E7;
     --gris: #52525B;
     --verde: #16A34A;
@@ -45,7 +45,7 @@
   #login-screen {
     position: fixed;
     inset: 0;
-    background: linear-gradient(145deg, #000000, var(--negro-suave));
+    background: var(--fondo);
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -60,23 +60,22 @@
     padding: 28px 22px;
     border-radius: 18px;
     text-align: center;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
-    border: 2px solid var(--negro);
-    border-top: 7px solid var(--amarillo);
+    box-shadow: 0 12px 30px rgba(24, 24, 27, 0.08);
+    border: 1px solid var(--borde);
   }
 
   .login-card h1 {
     margin: 0 0 6px 0;
     color: var(--negro);
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 900;
   }
 
   .login-card h1 span {
-    color: var(--amarillo);
-    background: var(--negro);
-    padding: 1px 6px;
-    border-radius: 6px;
+    color: var(--negro);
+    background: var(--amarillo);
+    padding: 1px 7px;
+    border-radius: 7px;
   }
 
   .login-card p {
@@ -87,8 +86,8 @@
   }
 
   .topbar {
-    background: var(--negro);
-    color: var(--blanco);
+    background: var(--blanco);
+    color: var(--negro);
     padding: 11px 14px;
     position: sticky;
     top: 0;
@@ -96,13 +95,37 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 3px solid var(--amarillo);
-    gap: 6px;
+    border-bottom: 1px solid var(--borde);
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
   }
 
-  .brand-title { font-weight: 900; font-size: 15px; line-height: 1.15; }
-  .brand-title span { color: var(--amarillo); }
-  .rol-tag { display: block; font-size: 10px; color: var(--amarillo); font-weight: 800; }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--negro);
+    color: var(--blanco);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amarillo);
+  }
+
+  .rol-tag {
+    display: block;
+    font-size: 11px;
+    color: var(--gris);
+    font-weight: 700;
+    margin-top: 4px;
+  }
 
   .tasas-pill {
     display: flex;
@@ -115,23 +138,28 @@
   }
 
   .pill-moneda {
-    background: rgba(255, 214, 0, 0.14);
-    color: var(--amarillo);
-    padding: 4px 7px;
+    background: var(--fondo);
+    color: var(--negro);
+    padding: 5px 8px;
     border-radius: 20px;
     cursor: pointer;
-    border: 1px solid rgba(255, 214, 0, 0.45);
+    border: 1px solid var(--borde);
+  }
+
+  .pill-moneda.destacada {
+    background: var(--amarillo-suave);
+    border-color: var(--amarillo);
   }
 
   .status-bar {
     display: none;
-    background: var(--amarillo);
+    background: var(--amarillo-suave);
     color: var(--negro);
     text-align: center;
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 800;
     padding: 6px 10px;
-    border-bottom: 1.5px solid var(--negro);
+    border-bottom: 1px solid var(--borde);
   }
 
   .status-bar.offline {
@@ -145,12 +173,13 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background: var(--negro);
+    background: var(--blanco);
     display: flex;
     justify-content: space-around;
-    border-top: 2px solid var(--amarillo);
-    padding: 6px 3px;
+    border-top: 1px solid var(--borde);
+    padding: 6px 4px;
     z-index: 850;
+    box-shadow: 0 -4px 16px rgba(24, 24, 27, 0.04);
   }
 
   .nav-btn {
@@ -159,17 +188,31 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 10px;
-    font-weight: 800;
-    color: #A1A1AA;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gris);
     cursor: pointer;
     padding: 5px 4px;
-    border-radius: 9px;
+    border-radius: 10px;
     flex: 1;
+    position: relative;
   }
 
   .nav-btn span.ico { font-size: 17px; margin-bottom: 2px; }
-  .nav-btn.activo { color: var(--negro); background: var(--amarillo); }
+  .nav-btn.activo {
+    color: var(--negro);
+    font-weight: 900;
+    background: var(--amarillo-suave);
+  }
+  .nav-btn.activo::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    width: 28px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--amarillo);
+  }
 
   .container { max-width: 980px; margin: 0 auto; padding: 12px; }
   .seccion { display: none; }
@@ -177,18 +220,17 @@
 
   .card {
     background: var(--blanco);
-    border-radius: 14px;
-    padding: 14px;
+    border-radius: 16px;
+    padding: 15px;
     margin-bottom: 12px;
-    border: 1.5px solid var(--negro);
-    border-top: 4px solid var(--amarillo);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--borde);
+    box-shadow: 0 4px 14px rgba(24, 24, 27, 0.03);
   }
 
   .card-title {
     margin: 0 0 10px 0;
     font-size: 15px;
-    font-weight: 900;
+    font-weight: 800;
     color: var(--negro);
     display: flex;
     justify-content: space-between;
@@ -199,17 +241,17 @@
   label {
     display: block;
     font-size: 11.5px;
-    font-weight: 800;
-    color: var(--negro);
+    font-weight: 700;
+    color: var(--gris);
     margin-bottom: 4px;
     margin-top: 8px;
   }
 
   input, select, textarea {
     width: 100%;
-    padding: 10px 11px;
-    border: 1.5px solid #A1A1AA;
-    border-radius: 9px;
+    padding: 10px 12px;
+    border: 1px solid #D4D4D8;
+    border-radius: 10px;
     font-size: 14px;
     outline: none;
     background: var(--blanco);
@@ -218,7 +260,7 @@
 
   input:focus, select:focus, textarea:focus {
     border-color: var(--negro);
-    box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.45);
+    box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.35);
   }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -226,10 +268,10 @@
 
   .btn {
     border: none;
-    border-radius: 10px;
-    padding: 11px 13px;
+    border-radius: 11px;
+    padding: 11px 14px;
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -239,12 +281,13 @@
     margin-top: 10px;
   }
 
-  .btn-negro { background: var(--negro); color: var(--amarillo); border: 1.5px solid var(--negro); }
-  .btn-amarillo { background: var(--amarillo); color: var(--negro); border: 1.5px solid var(--negro); box-shadow: 2px 2px 0 var(--negro); }
+  .btn-negro { background: var(--negro); color: var(--blanco); }
+  .btn-amarillo { background: var(--amarillo); color: var(--negro); }
+  .btn-amarillo:hover { background: var(--amarillo-hover); }
   .btn-verde { background: var(--verde); color: var(--blanco); }
   .btn-rojo { background: var(--rojo); color: var(--blanco); }
-  .btn-outline { background: var(--blanco); color: var(--negro); border: 1.5px solid var(--negro); }
-  .btn-sm { padding: 6px 10px; font-size: 11.5px; width: auto; margin-top: 0; }
+  .btn-outline { background: var(--blanco); color: var(--negro); border: 1px solid #D4D4D8; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; margin-top: 0; }
 
   .kpi-grid {
     display: grid;
@@ -259,34 +302,34 @@
 
   .kpi-box {
     background: var(--blanco);
-    padding: 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--negro);
-    border-left: 6px solid var(--negro);
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--negro);
   }
 
   .kpi-box.verde { border-left-color: var(--verde); }
   .kpi-box.rojo { border-left-color: var(--rojo); }
-  .kpi-box.amarillo { border-left-color: var(--amarillo); background: #FFFDF0; }
+  .kpi-box.amarillo { border-left-color: var(--amarillo); }
 
   .kpi-label { font-size: 11px; font-weight: 800; color: var(--gris); text-transform: uppercase; }
   .kpi-val { font-size: 17px; font-weight: 900; margin-top: 4px; color: var(--negro); }
-  .kpi-sub { font-size: 10.5px; color: var(--gris); margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--gris); margin-top: 2px; }
 
   .valor-inv-banner {
-    background: var(--negro);
-    color: var(--blanco);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-    border: 1.5px solid var(--amarillo);
+    background: var(--blanco);
+    color: var(--negro);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
+    border: 1px solid var(--borde);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
 
-  .valor-inv-banner strong { color: var(--amarillo); font-size: 15px; display: block; margin-top: 2px; }
-  .valor-inv-banner small { color: #D4D4D8; font-size: 11px; font-weight: 700; }
+  .valor-inv-banner strong { color: var(--negro); font-size: 15px; display: block; margin-top: 2px; }
+  .valor-inv-banner small { color: var(--gris); font-size: 11px; font-weight: 700; }
 
   .item-row {
     display: flex;
@@ -300,12 +343,12 @@
   .item-row:last-child { border-bottom: none; }
 
   .thumb-prod {
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
     object-fit: cover;
-    border-radius: 8px;
-    border: 1.5px solid var(--negro);
-    background: var(--negro);
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+    background: var(--fondo);
     flex-shrink: 0;
   }
 
@@ -315,8 +358,8 @@
     gap: 10px;
     background: var(--fondo);
     border: 1px solid var(--borde);
-    border-radius: 10px;
-    padding: 8px;
+    border-radius: 12px;
+    padding: 9px;
     margin-top: 8px;
   }
 
@@ -334,39 +377,50 @@
   .badge-privado { background: var(--negro); color: var(--amarillo); }
 
   .totales-panel {
-    background: var(--negro);
-    color: var(--blanco);
+    background: var(--fondo);
+    color: var(--negro);
     padding: 14px;
-    border-radius: 12px;
+    border-radius: 14px;
     margin-top: 12px;
+    border: 1px solid var(--borde);
   }
 
-  .totales-linea { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .totales-linea { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; color: var(--gris); }
+  .totales-linea span:last-child { color: var(--negro); font-weight: 700; }
+
+  .totales-destacado {
+    background: var(--amarillo-suave);
+    border: 1px solid rgba(255, 214, 0, 0.55);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
   .totales-final {
     font-size: 18px;
     font-weight: 900;
-    color: var(--amarillo);
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    padding-top: 8px;
-    margin-top: 6px;
+    color: var(--negro);
   }
 
   .ganancia-tag {
     display: inline-block;
-    background: rgba(22, 163, 74, 0.22);
-    color: #86EFAC;
-    padding: 2px 8px;
-    border-radius: 6px;
+    background: var(--verde-claro);
+    color: var(--verde);
+    padding: 3px 8px;
+    border-radius: 7px;
     font-size: 11.5px;
     font-weight: 800;
     margin-top: 4px;
   }
 
   .pago-dividido-box {
-    background: #FFFDF0;
-    border: 1.5px solid var(--amarillo);
-    border-radius: 10px;
-    padding: 10px;
+    background: var(--amarillo-suave);
+    border: 1px solid rgba(255, 214, 0, 0.65);
+    border-radius: 12px;
+    padding: 11px;
     margin-top: 8px;
   }
 
@@ -374,7 +428,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(11, 11, 13, 0.85);
+    background: rgba(24, 24, 27, 0.55);
     z-index: 3000;
     padding: 12px;
     overflow-y: auto;
@@ -386,8 +440,7 @@
     margin: 10px auto 30px auto;
     padding: 16px;
     border-radius: 16px;
-    border: 2px solid var(--negro);
-    border-top: 7px solid var(--amarillo);
+    border: 1px solid var(--borde);
     max-height: 88vh;
     overflow-y: auto;
   }
@@ -425,15 +478,15 @@
 </div>
 
 <div class="topbar">
-  <div class="brand-title">
-    BELLOI<span>.SHOP</span> CRM
+  <div>
+    <div class="brand-badge"><span class="brand-dot"></span>BELLOI.SHOP CRM</div>
     <span class="rol-tag" id="badge-usuario">Usuario</span>
   </div>
   <div class="tasas-pill">
-    <span class="pill-moneda" id="badge-cop" onclick="cambiarTasaManual('COP')">1 USD: $4.200 COP</span>
-    <span class="pill-moneda" id="badge-bcv" onclick="cambiarTasaManual('BCV')">BCV $: Bs.--</span>
-    <span class="pill-moneda" id="badge-eur" onclick="cambiarTasaManual('EUR')">BCV €: Bs.--</span>
-    <span class="pill-moneda" id="badge-cola" onclick="subirPendientesOffline()" style="display:none;">☁️ 0</span>
+    <span class="pill-moneda destacada" id="badge-cop" onclick="cambiarTasaManual('COP')">COP $4.200</span>
+    <span class="pill-moneda" id="badge-bcv" onclick="cambiarTasaManual('BCV')">Bs. BCV --</span>
+    <span class="pill-moneda" id="badge-eur" onclick="cambiarTasaManual('EUR')">€ EUR --</span>
+    <span class="pill-moneda destacada" id="badge-cola" onclick="subirPendientesOffline()" style="display:none;">☁️ 0</span>
     <span class="pill-moneda" onclick="sincronizarTodo()" title="Sincronizar">🔄</span>
     <span class="pill-moneda" onclick="cerrarSesion()" title="Cambiar usuario">🔒</span>
   </div>
@@ -484,8 +537,8 @@
 
       <button class="btn btn-negro" onclick="agregarItemFactura()">+ Añadir Ítem a la Factura</button>
 
-      <details class="solo-admin" style="margin-top:10px; background:var(--amarillo-suave); border:1px solid var(--amarillo); padding:8px 10px; border-radius:9px;">
-        <summary style="font-size:12px; font-weight:900; color:var(--negro); cursor:pointer;">⚡ Agregar Concepto Libre en COP (Solo Admin)</summary>
+      <details class="solo-admin" style="margin-top:10px; background:var(--amarillo-suave); border:1px solid rgba(255,214,0,0.55); padding:8px 10px; border-radius:10px;">
+        <summary style="font-size:12px; font-weight:800; color:var(--negro); cursor:pointer;">⚡ Agregar Concepto Libre en COP (Solo Admin)</summary>
         <div class="grid-3">
           <div><label>Descripción</label><input type="text" id="libre-nombre" placeholder="Diseño"></div>
           <div><label>Costo (COP)</label><input type="number" id="libre-costo" step="100" placeholder="5000"></div>
@@ -553,7 +606,7 @@
       </div>
 
       <div id="box-pago-dividido" class="pago-dividido-box" style="display:none;">
-        <div style="font-size:12px; font-weight:900; margin-bottom:4px;">🔀 Dividir Pago en Dos Métodos (COP)</div>
+        <div style="font-size:12px; font-weight:800; margin-bottom:4px;">🔀 Dividir Pago en Dos Métodos (COP)</div>
         <div class="grid-2">
           <div>
             <label style="margin-top:2px;">Método 1</label>
@@ -591,22 +644,25 @@
         <div class="totales-linea"><span>Subtotal:</span><span id="fac-subtotal">$ 0 COP</span></div>
         <div class="totales-linea solo-admin"><span>Costo Mercancía:</span><span id="fac-costo-total">$ 0 COP</span></div>
         <div class="totales-linea"><span>Descuento:</span><span id="fac-descuento">-$ 0 COP</span></div>
-        <div class="totales-linea totales-final"><span>TOTAL PESOS:</span><span id="fac-total-cop">$ 0 COP</span></div>
+        <div class="totales-destacado">
+          <span style="font-weight:800;">TOTAL PESOS:</span>
+          <span class="totales-final" id="fac-total-cop">$ 0 COP</span>
+        </div>
         <div class="totales-linea"><span>Equiv. Euro (€ EUR):</span><span id="fac-total-eur">€0,00 EUR</span></div>
-        <div class="totales-linea" style="color:#FDE047; font-weight:800;"><span>Bolívares (Tasa Euro BCV):</span><span id="fac-total-bs-eur">Bs. 0,00</span></div>
+        <div class="totales-linea"><span>Bolívares (Tasa Euro BCV):</span><span id="fac-total-bs-eur">Bs. 0,00</span></div>
         <div class="totales-linea"><span>Bolívares (Tasa Dólar BCV):</span><span id="fac-total-bs-usd">Bs. 0,00</span></div>
         <div class="solo-admin" style="text-align:right;">
           <span class="ganancia-tag" id="fac-ganancia-neta">Ganancia Neta Est.: $ 0 COP</span>
         </div>
-        <div class="totales-linea" id="linea-saldo-fac" style="display:none; color:#FCA5A5; font-weight:800; margin-top:6px;">
+        <div class="totales-linea" id="linea-saldo-fac" style="display:none; color:var(--rojo); font-weight:800; margin-top:6px;">
           <span>Saldo Pendiente:</span><span id="fac-saldo-cop">$ 0 COP</span>
         </div>
       </div>
 
-      <div class="grid-3">
-        <button class="btn btn-negro" onclick="guardarFactura({ enviarWA: false, imprimir: false })">💾 Guardar</button>
-        <button class="btn btn-amarillo" onclick="guardarFactura({ enviarWA: true, imprimir: false })">📲 WhatsApp</button>
-        <button class="btn btn-outline" onclick="guardarFactura({ enviarWA: false, imprimir: true })">🖨️ Ticket</button>
+      <button class="btn btn-amarillo" onclick="guardarFactura({ enviarWA: false, imprimir: false })">💾 Registrar y Guardar Venta</button>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="guardarFactura({ enviarWA: true, imprimir: false })">📲 Enviar WhatsApp</button>
+        <button class="btn btn-outline" onclick="guardarFactura({ enviarWA: false, imprimir: true })">🖨️ Ticket de Venta</button>
       </div>
     </div>
   </div>
@@ -1191,9 +1247,9 @@
   }
 
   function actualizarBadgesTasas() {
-    document.getElementById("badge-cop").innerText = `1 USD: $${tasaCOP} COP`;
-    document.getElementById("badge-bcv").innerText = `BCV $: Bs.${tasaBCV.toFixed(2)}`;
-    document.getElementById("badge-eur").innerText = `BCV €: Bs.${tasaEUR.toFixed(2)}`;
+    document.getElementById("badge-cop").innerText = `COP $${tasaCOP}`;
+    document.getElementById("badge-bcv").innerText = `Bs. BCV ${tasaBCV.toFixed(2)}`;
+    document.getElementById("badge-eur").innerText = `€ EUR ${tasaEUR.toFixed(2)}`;
   }
 
   async function obtenerTasas() {
