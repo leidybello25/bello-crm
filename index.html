@@ -353,6 +353,16 @@
     flex-shrink: 0;
   }
 
+  .thumb-color-mini {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--borde);
+    background: var(--blanco);
+    flex-shrink: 0;
+  }
+
   .preview-factura {
     display: flex;
     align-items: center;
@@ -385,6 +395,7 @@
     font-size: 12px;
     font-weight: 800;
     margin-bottom: 6px;
+    gap: 8px;
   }
 
   .swatch-dot {
@@ -441,19 +452,30 @@
     border: 1px solid var(--borde);
     border-radius: 12px;
     padding: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .bloque-color-top {
     display: flex;
     gap: 8px;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
 
   .bloque-color-top input {
     margin-top: 0;
     flex: 1;
+  }
+
+  .color-foto-panel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 7px;
+    margin-bottom: 8px;
   }
 
   .badge {
@@ -1013,18 +1035,18 @@
     <label>Descripción / Tipo de tela</label>
     <input type="text" id="prod-detalle" placeholder="Ej: Piqué algodón / Manga corta">
 
-    <label>Foto del Producto (Cámara, Galería o Enlace)</label>
+    <label>Foto Principal / General (Cámara, Galería o Enlace)</label>
     <div class="grid-2" style="margin-bottom:6px;">
       <button type="button" class="btn btn-negro btn-sm" style="width:100%;" onclick="document.getElementById('inp-foto-camara').click()">📷 Tomar Foto</button>
       <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="document.getElementById('inp-foto-galeria').click()">🖼️ Galería / Equipo</button>
     </div>
-    <input type="file" id="inp-foto-camara" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoFoto(this)">
-    <input type="file" id="inp-foto-galeria" accept="image/*" style="display:none;" onchange="procesarArchivoFoto(this)">
+    <input type="file" id="inp-foto-camara" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoFoto(this, null)">
+    <input type="file" id="inp-foto-galeria" accept="image/*" style="display:none;" onchange="procesarArchivoFoto(this, null)">
 
     <input type="text" id="prod-imagen" placeholder="O pega enlace de Google Drive / URL..." oninput="previsualizarImagenModal()">
     <div class="preview-factura">
       <img id="img-preview-modal" class="thumb-prod" src="" alt="Vista previa" onerror="this.style.opacity='0.25'">
-      <small id="estado-subida-foto" style="color:var(--gris);">Puedes tomar foto directa, elegirla de tu teléfono/PC o pegar un enlace.</small>
+      <small id="estado-subida-foto" style="color:var(--gris);">Foto general si no asignas una foto distinta por color.</small>
     </div>
 
     <div class="grid-2">
@@ -1042,7 +1064,7 @@
 
     <div id="box-prod-colores-tallas" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-        <label style="margin:0;">Colores y Tallas (S, M, L, XL) — Misma referencia y precio</label>
+        <label style="margin:0;">Colores, Foto por Color y Tallas (S, M, L, XL)</label>
         <button type="button" class="btn btn-outline btn-sm" onclick="agregarBloqueColor()">+ Color</button>
       </div>
       <div id="contenedor-bloques-color" style="margin-top:8px;"></div>
@@ -1079,8 +1101,8 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbweoZVNNFGGKV9sjvgm7GDVW_IxugRZ2WIha2QZmrk5cVBQPnHGjR5ErZcaZqa4cz7o/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v2";
-  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v2";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v3";
+  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v3";
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
 
   const PALETA_COLORES = {
@@ -1105,7 +1127,9 @@
   let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || 1016.86;
 
   let usuarioActual = { Nombre: "Lady (Admin)", Rol: "admin" };
-  let fotoPendienteBase64 = null;
+  let fotoPrincipalBase64 = null;
+  const fotosColoresBase64 = {};
+  let contadorBloqueColor = 0;
 
   let db = {
     productos: [],
@@ -1139,6 +1163,21 @@
       return `https://lh3.googleusercontent.com/d/${match[1]}=w400`;
     }
     return limpio;
+  }
+
+  function obtenerImagenProducto(prod, colorNombre = "") {
+    if (colorNombre && Array.isArray(prod.coloresVariantes)) {
+      const cObj = prod.coloresVariantes.find(c =>
+        String(c.color || "").trim().toLowerCase() === String(colorNombre).trim().toLowerCase()
+      );
+      if (cObj && cObj.imagen) return convertirUrlDrive(cObj.imagen);
+    }
+    if (prod.imagen) return convertirUrlDrive(prod.imagen);
+    if (Array.isArray(prod.coloresVariantes)) {
+      const conFoto = prod.coloresVariantes.find(c => c.imagen);
+      if (conFoto) return convertirUrlDrive(conFoto.imagen);
+    }
+    return "";
   }
 
   function cargarCacheLocal() {
@@ -1467,7 +1506,11 @@
         coloresVariantes = p.coloresVariantes.map(c => {
           const tMap = {};
           TALLAS_ADULTO.forEach(t => { tMap[t] = Number(c.tallas?.[t]) || 0; });
-          return { color: String(c.color || "Estándar").trim(), tallas: tMap };
+          return {
+            color: String(c.color || "Estándar").trim(),
+            imagen: String(c.imagen || "").trim(),
+            tallas: tMap
+          };
         });
         stockTotal = coloresVariantes.reduce((s, c) =>
           s + TALLAS_ADULTO.reduce((ts, t) => ts + (Number(c.tallas[t]) || 0), 0), 0
@@ -1668,6 +1711,13 @@
       const cant = Number(cObj.tallas?.[t]) || 0;
       return `<option value="${t}">Talla ${t} (Disp: ${cant})</option>`;
     }).join("");
+
+    if (prefix === "fac") {
+      const imgRef = document.getElementById("img-ref-factura");
+      const srcImg = obtenerImagenProducto(prod, cObj.color);
+      imgRef.src = srcImg;
+      imgRef.style.opacity = srcImg ? "1" : "0.25";
+    }
   }
 
   function actualizarSelectorTallaFactura() {
@@ -1679,7 +1729,8 @@
     const txtTit = document.getElementById("txt-ref-titulo");
     const txtStk = document.getElementById("txt-ref-stock");
     if (prod) {
-      const srcImg = convertirUrlDrive(prod.imagen);
+      const primerColor = prod.coloresVariantes?.[0]?.color || "";
+      const srcImg = obtenerImagenProducto(prod, primerColor);
       imgRef.src = srcImg;
       imgRef.style.opacity = srcImg ? "1" : "0.25";
       txtTit.innerText = `${prod.nombre} — ${fmtCOP(prod.precio)} (${fmtEUR(prod.precio)})`;
@@ -2313,6 +2364,7 @@
     return `<div class="matriz-colores">` + prod.coloresVariantes.map(c => {
       const totColor = TALLAS_ADULTO.reduce((s, t) => s + (Number(c.tallas?.[t]) || 0), 0);
       const dotBg = colorHexPorNombre(c.color);
+      const srcColor = convertirUrlDrive(c.imagen) || convertirUrlDrive(prod.imagen);
       const cajas = TALLAS_ADULTO.map(t => {
         const cant = Number(c.tallas?.[t]) || 0;
         const agot = cant <= 0;
@@ -2327,7 +2379,10 @@
       return `
         <div class="fila-color-stock">
           <div class="fila-color-header">
-            <span><span class="swatch-dot" style="background:${dotBg};"></span>${c.color}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${srcColor ? `<img class="thumb-color-mini" src="${srcColor}" alt="${c.color}">` : ""}
+              <span><span class="swatch-dot" style="background:${dotBg};"></span>${c.color}</span>
+            </div>
             <span>Total: ${totColor} und</span>
           </div>
           <div class="tallas-cajas">${cajas}</div>
@@ -2356,7 +2411,7 @@
     );
 
     document.getElementById("lista-inventario").innerHTML = filtrados.map(p => {
-      const srcImg = convertirUrlDrive(p.imagen);
+      const srcImg = obtenerImagenProducto(p);
       const badgePriv = (esAdmin && p.esPrivado) ? `<span class="badge badge-privado">PRIVADO</span> ` : "";
       const detalleFinanciero = esAdmin
         ? `<small>Costo: ${fmtCOP(p.costo)} | <span style="color:var(--verde); font-weight:800;">Gan: ${fmtCOP(p.precio - p.costo)}</span></small><br>`
@@ -2385,48 +2440,67 @@
     }).join("");
   }
 
-  function procesarArchivoFoto(input) {
+  function comprimirImagenDataUrl(dataUrl, maxSide = 900, calidad = 0.78, callback) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      let w = img.width;
+      let h = img.height;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+        else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const outUrl = canvas.toDataURL("image/jpeg", calidad);
+      callback(outUrl, outUrl.split(",")[1]);
+    };
+    img.src = dataUrl;
+  }
+
+  function procesarArchivoFoto(input, colorKey = null) {
     const file = input.files && input.files[0];
     if (!file) return;
 
-    const estadoEl = document.getElementById("estado-subida-foto");
-    estadoEl.innerText = "Procesando imagen...";
-
     const reader = new FileReader();
     reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const maxSide = 900;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
-          else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+      comprimirImagenDataUrl(ev.target.result, 900, 0.78, (outUrl, base64) => {
+        if (!colorKey) {
+          fotoPrincipalBase64 = base64;
+          document.getElementById("img-preview-modal").src = outUrl;
+          document.getElementById("img-preview-modal").style.opacity = "1";
+          document.getElementById("estado-subida-foto").innerText = "Foto general lista para subirse a Drive.";
+        } else {
+          fotosColoresBase64[colorKey] = base64;
+          const imgEl = document.getElementById(`img-color-${colorKey}`);
+          const inpEl = document.getElementById(`inp-url-color-${colorKey}`);
+          if (imgEl) { imgEl.src = outUrl; imgEl.style.opacity = "1"; }
+          if (inpEl) inpEl.value = "";
         }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-        fotoPendienteBase64 = dataUrl.split(",")[1];
-        document.getElementById("img-preview-modal").src = dataUrl;
-        document.getElementById("img-preview-modal").style.opacity = "1";
-        estadoEl.innerText = "Foto lista. Se subirá automáticamente a Google Drive al presionar Guardar.";
-      };
-      img.src = ev.target.result;
+      });
     };
     reader.readAsDataURL(file);
   }
 
   function previsualizarImagenModal() {
-    fotoPendienteBase64 = null;
+    fotoPrincipalBase64 = null;
     const raw = document.getElementById("prod-imagen").value;
     const img = document.getElementById("img-preview-modal");
     const src = convertirUrlDrive(raw);
     img.src = src;
     img.style.opacity = src ? "1" : "0.25";
+  }
+
+  function previsualizarFotoColor(colorKey) {
+    delete fotosColoresBase64[colorKey];
+    const inpEl = document.getElementById(`inp-url-color-${colorKey}`);
+    const imgEl = document.getElementById(`img-color-${colorKey}`);
+    if (!inpEl || !imgEl) return;
+    const src = convertirUrlDrive(inpEl.value);
+    imgEl.src = src;
+    imgEl.style.opacity = src ? "1" : "0.25";
   }
 
   function actualizarConversionPrecioModal() {
@@ -2435,11 +2509,16 @@
       `Equiv.: ${fmtEUR(cop)} | ${fmtBSDesdeCOP(cop, tasaEUR)} (Euro BCV) | ${fmtBSDesdeCOP(cop, tasaBCV)} (Dólar BCV)`;
   }
 
-  function agregarBloqueColor(colorInicial = "", tallasIniciales = null) {
+  function agregarBloqueColor(colorInicial = "", tallasIniciales = null, imagenInicial = "") {
+    contadorBloqueColor += 1;
+    const cKey = `c${contadorBloqueColor}`;
     const cont = document.getElementById("contenedor-bloques-color");
     const tMap = tallasIniciales || { S: 0, M: 0, L: 0, XL: 0 };
+    const srcPrev = convertirUrlDrive(imagenInicial);
+
     const div = document.createElement("div");
     div.className = "bloque-color-editor";
+    div.setAttribute("data-ckey", cKey);
 
     const inputsTallas = TALLAS_ADULTO.map(t => `
       <div>
@@ -2451,7 +2530,19 @@
     div.innerHTML = `
       <div class="bloque-color-top">
         <input type="text" class="inp-nombre-color" placeholder="Color (Ej: Rojo, Negro, Azul)" value="${colorInicial}">
-        <button type="button" class="btn btn-outline btn-sm" style="color:var(--rojo); border-color:var(--rojo);" onclick="this.parentElement.parentElement.remove()">×</button>
+        <button type="button" class="btn btn-outline btn-sm" style="color:var(--rojo); border-color:var(--rojo);" onclick="delete fotosColoresBase64['${cKey}']; this.parentElement.parentElement.remove()">×</button>
+      </div>
+      <div class="color-foto-panel">
+        <img id="img-color-${cKey}" class="thumb-color-mini" src="${srcPrev}" alt="Color" style="opacity:${srcPrev ? '1' : '0.25'}">
+        <div style="flex:1;">
+          <div style="display:flex; gap:5px; margin-bottom:5px;">
+            <button type="button" class="btn btn-negro btn-sm" style="padding:5px 8px; font-size:11px;" onclick="document.getElementById('cam-color-${cKey}').click()">📷 Foto</button>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:5px 8px; font-size:11px;" onclick="document.getElementById('gal-color-${cKey}').click()">🖼️ Subir</button>
+          </div>
+          <input type="file" id="cam-color-${cKey}" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoFoto(this, '${cKey}')">
+          <input type="file" id="gal-color-${cKey}" accept="image/*" style="display:none;" onchange="procesarArchivoFoto(this, '${cKey}')">
+          <input type="text" id="inp-url-color-${cKey}" class="inp-url-color" placeholder="O enlace de imagen de este color..." value="${imagenInicial}" oninput="previsualizarFotoColor('${cKey}')" style="padding:6px 8px; font-size:12px;">
+        </div>
       </div>
       <div class="grid-4">${inputsTallas}</div>
     `;
@@ -2463,12 +2554,13 @@
     document.getElementById("box-prod-colores-tallas").style.display = "block";
     const cont = document.getElementById("contenedor-bloques-color");
     cont.innerHTML = "";
+    Object.keys(fotosColoresBase64).forEach(k => delete fotosColoresBase64[k]);
 
     if (Array.isArray(variantes) && variantes.length > 0) {
-      variantes.forEach(v => agregarBloqueColor(v.color, v.tallas));
+      variantes.forEach(v => agregarBloqueColor(v.color, v.tallas, v.imagen || ""));
     } else {
-      agregarBloqueColor("Rojo", { S: 0, M: 0, L: 0, XL: 0 });
-      agregarBloqueColor("Negro", { S: 0, M: 0, L: 0, XL: 0 });
+      agregarBloqueColor("Rojo", { S: 0, M: 0, L: 0, XL: 0 }, "");
+      agregarBloqueColor("Negro", { S: 0, M: 0, L: 0, XL: 0 }, "");
     }
   }
 
@@ -2485,7 +2577,7 @@
   }
 
   function abrirModalNuevoProducto() {
-    fotoPendienteBase64 = null;
+    fotoPrincipalBase64 = null;
     document.getElementById("titulo-modal-producto").innerText = "📦 Nuevo Producto / Camisa";
     document.getElementById("prod-edit-uid").value = "";
     document.getElementById("prod-edit-fila").value = "";
@@ -2500,7 +2592,7 @@
     document.getElementById("prod-precio").value = "0";
     document.getElementById("prod-stock").value = "0";
     renderizarEditorColoresYTallas([]);
-    document.getElementById("estado-subida-foto").innerText = "Puedes tomar foto directa, elegirla de tu teléfono/PC o pegar un enlace.";
+    document.getElementById("estado-subida-foto").innerText = "Foto general si no asignas una foto distinta por color.";
     previsualizarImagenModal();
     actualizarConversionPrecioModal();
     document.getElementById("modal-producto").style.display = "block";
@@ -2510,7 +2602,7 @@
     const prod = db.productos.find(p => p.uid === uid);
     if (!prod) return;
 
-    fotoPendienteBase64 = null;
+    fotoPrincipalBase64 = null;
     document.getElementById("titulo-modal-producto").innerText = "✏️ Editar Producto / Colores y Tallas";
     document.getElementById("prod-edit-uid").value = prod.uid;
     document.getElementById("prod-edit-fila").value = prod.fila;
@@ -2541,17 +2633,28 @@
       TALLAS_ADULTO.forEach(t => {
         tMap[t] = prod.tallasObj && prod.tallasObj[t] ? (Number(prod.tallasObj[t].stock) || 0) : 0;
       });
-      renderizarEditorColoresYTallas([{ color: prod.detalle || "Estándar", tallas: tMap }]);
+      renderizarEditorColoresYTallas([{ color: prod.detalle || "Estándar", tallas: tMap, imagen: prod.imagen || "" }]);
     } else {
       document.getElementById("box-prod-stock-general").style.display = "block";
       document.getElementById("box-prod-colores-tallas").style.display = "none";
       document.getElementById("prod-stock").value = prod.stock || 0;
     }
 
-    document.getElementById("estado-subida-foto").innerText = "Puedes cambiar la foto desde cámara/galería o editar el enlace.";
+    document.getElementById("estado-subida-foto").innerText = "Puedes cambiar la foto general o la foto de cada color.";
     previsualizarImagenModal();
     actualizarConversionPrecioModal();
     document.getElementById("modal-producto").style.display = "block";
+  }
+
+  async function subirBase64ADrive(base64, sufijoNombre) {
+    const resImg = await postScript({
+      action: "subirImagenDrive",
+      base64,
+      mimeType: "image/jpeg",
+      nombre: sufijoNombre.replace(/[^a-zA-Z0-9_-]/g, "_")
+    });
+    if (resImg && resImg.ok && resImg.url) return resImg.url;
+    return null;
   }
 
   async function guardarProductoModal() {
@@ -2573,26 +2676,20 @@
     try {
       let imagenFinal = document.getElementById("prod-imagen").value.trim();
 
-      if (fotoPendienteBase64) {
+      if (fotoPrincipalBase64) {
         if (!navigator.onLine) {
-          alert("Sin internet no se pueden subir fotos nuevas a Drive; guarda el texto o conecta a internet.");
+          alert("Sin internet no se pueden subir fotos nuevas a Drive.");
           return;
         }
-        mostrarEstado("Subiendo foto a Google Drive...", false);
-        const resImg = await postScript({
-          action: "subirImagenDrive",
-          base64: fotoPendienteBase64,
-          mimeType: "image/jpeg",
-          nombre: nombreProd.replace(/[^a-zA-Z0-9_-]/g, "_")
-        });
-        if (resImg && resImg.ok && resImg.url) {
-          imagenFinal = resImg.url;
-          document.getElementById("prod-imagen").value = imagenFinal;
-          fotoPendienteBase64 = null;
-        } else {
-          alert("No se pudo subir la foto a Drive. Verifica permisos en Apps Script.");
+        mostrarEstado("Subiendo foto principal a Google Drive...", false);
+        const urlSubida = await subirBase64ADrive(fotoPrincipalBase64, `${nombreProd}_principal`);
+        if (!urlSubida) {
+          alert("No se pudo subir la foto principal a Drive.");
           return;
         }
+        imagenFinal = urlSubida;
+        document.getElementById("prod-imagen").value = imagenFinal;
+        fotoPrincipalBase64 = null;
       }
 
       const payload = {
@@ -2613,16 +2710,39 @@
       if (coloresVisibles && bloquesColor.length > 0) {
         const variantes = [];
         let stockSuma = 0;
-        bloquesColor.forEach(bl => {
+
+        for (const bl of bloquesColor) {
+          const cKey = bl.getAttribute("data-ckey");
           const nomColor = bl.querySelector(".inp-nombre-color").value.trim() || "Estándar";
+          let urlColor = bl.querySelector(".inp-url-color").value.trim();
+
+          if (cKey && fotosColoresBase64[cKey]) {
+            if (!navigator.onLine) {
+              alert("Sin internet no se pueden subir fotos por color a Drive.");
+              return;
+            }
+            mostrarEstado(`Subiendo foto de color ${nomColor}...`, false);
+            const urlC = await subirBase64ADrive(fotosColoresBase64[cKey], `${nombreProd}_${nomColor}`);
+            if (!urlC) {
+              alert(`No se pudo subir la foto del color ${nomColor}.`);
+              return;
+            }
+            urlColor = urlC;
+            delete fotosColoresBase64[cKey];
+          }
+
           const tMap = {};
           bl.querySelectorAll(".inp-color-talla").forEach(inp => {
             const c = parseInt(inp.value, 10) || 0;
             tMap[inp.getAttribute("data-talla")] = c;
             stockSuma += c;
           });
-          variantes.push({ color: nomColor, tallas: tMap });
-        });
+          variantes.push({ color: nomColor, imagen: urlColor, tallas: tMap });
+        }
+
+        if (!payload.imagen && variantes.length > 0 && variantes[0].imagen) {
+          payload.imagen = variantes[0].imagen;
+        }
         payload.coloresVariantes = variantes;
         payload.stock = stockSuma;
       } else {
@@ -2634,14 +2754,14 @@
         const res = await postScript({ action: "actualizarProducto", producto: payload });
         if (res && (res.ok || res.status === "ok")) {
           cerrarModales();
-          alert("Producto actualizado y sincronizado.");
+          alert("Producto y fotos por color actualizados.");
           if (navigator.onLine && !res.offline) await sincronizarTodo();
         }
       } else {
         const res = await postScript({ action: "agregarProducto", producto: payload });
         if (res && (res.ok || res.status === "ok")) {
           cerrarModales();
-          alert("Producto creado y sincronizado.");
+          alert("Producto y fotos por color guardados.");
           if (navigator.onLine && !res.offline) await sincronizarTodo();
         }
       }
