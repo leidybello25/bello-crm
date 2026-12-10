@@ -1861,7 +1861,7 @@
 
     variantesDraft = Array.from(cards).map(card => {
       const idx = Number(card.getAttribute("data-vidx"));
-      const prev = variantesDraft[idx] || { tallas: {}, imagen: "" };
+      const prev = variantesDraft[idx] || { tallas: {}, imagen: "", fotoBase64: null, previewDataUrl: null };
       const color = (card.querySelector(".var-color")?.value || "").trim();
       const imagen = (card.querySelector(".var-imagen")?.value || prev.imagen || "").trim();
       const precioRaw = card.querySelector(".var-precio")?.value;
@@ -1877,12 +1877,53 @@
       });
 
       const stockVar = Object.values(tallas).reduce((s, n) => s + (Number(n) || 0), 0);
-      return { color, imagen, precio, costo, tallas, stock: stockVar };
+      return {
+        color,
+        imagen,
+        precio,
+        costo,
+        tallas,
+        stock: stockVar,
+        fotoBase64: prev.fotoBase64 || null,
+        previewDataUrl: prev.previewDataUrl || null
+      };
     });
 
     if (variantesDraft.length > 0) {
       document.getElementById("prod-stock").value = variantesDraft.reduce((s, v) => s + (Number(v.stock) || 0), 0);
     }
+  }
+
+  function procesarFotoVariante(input, idx) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    sincronizarVariantesDesdeDOM();
+    const estadoEl = document.getElementById(`estado-foto-var-${idx}`);
+    if (estadoEl) estadoEl.innerText = "Procesando imagen del color...";
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxSide = 900;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+          else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        if (!variantesDraft[idx]) return;
+        variantesDraft[idx].fotoBase64 = dataUrl.split(",")[1];
+        variantesDraft[idx].previewDataUrl = dataUrl;
+        if (estadoEl) estadoEl.innerText = "Foto del color lista para subir a Drive al guardar.";
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function renderVariantesEditor() {
@@ -1900,6 +1941,9 @@
       const tallasActuales = v.tallas || {};
       const keysExtra = Object.keys(tallasActuales).filter(k => !TALLAS_ADULTO.includes(k) && !TALLAS_NINO.includes(k));
       const todasLasTallas = [...TALLAS_ADULTO, ...TALLAS_NINO, ...keysExtra];
+      const msgFotoVar = v.fotoBase64
+        ? "Foto del color lista para subir a Drive al guardar."
+        : (v.imagen ? "Imagen configurada para este color." : "Elige desde galería o pega un enlace.");
 
       return `
         <div class="variante-box" data-vidx="${idx}">
@@ -1912,8 +1956,13 @@
             <div><label style="margin-top:2px;">Precio ($ COP)</label><input type="number" class="var-precio" step="100" value="${v.precio ?? 0}" oninput="sincronizarVariantesDesdeDOM()"></div>
             <div><label style="margin-top:2px;">Costo ($ COP)</label><input type="number" class="var-costo" step="100" value="${v.costo ?? 0}" oninput="sincronizarVariantesDesdeDOM()"></div>
           </div>
-          <label style="margin-top:6px;">Imagen de este color (opcional)</label>
-          <input type="text" class="var-imagen" value="${v.imagen || ""}" placeholder="Enlace Drive o URL..." oninput="sincronizarVariantesDesdeDOM()">
+          <label style="margin-top:6px;">Imagen de este color (Galería o Enlace)</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" class="var-imagen" value="${v.imagen || ""}" placeholder="Enlace Drive o URL..." oninput="sincronizarVariantesDesdeDOM()">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('inp-foto-var-${idx}').click()">🖼️ Galería</button>
+            <input type="file" id="inp-foto-var-${idx}" accept="image/*" style="display:none;" onchange="procesarFotoVariante(this, ${idx})">
+          </div>
+          <small id="estado-foto-var-${idx}" style="color:var(--gris); display:block; margin-top:3px;">${msgFotoVar}</small>
           <label style="margin-top:8px;">Cantidades por Talla</label>
           <div class="grid-tallas">
             ${todasLasTallas.map(t => `
@@ -1946,7 +1995,7 @@
     const imgBase = document.getElementById("prod-imagen").value.trim();
     const hoja = document.getElementById("prod-hoja").value;
     const tallasBase = hoja === "BASICA NIÑO" ? { "04": 0, "06": 0, "08": 0, "10": 0 } : { "S": 0, "M": 0, "L": 0, "XL": 0 };
-    variantesDraft.push(datosIniciales || { color: "", imagen: imgBase, precio: precioBase, costo: costoBase, tallas: tallasBase, stock: 0 });
+    variantesDraft.push(datosIniciales || { color: "", imagen: imgBase, precio: precioBase, costo: costoBase, tallas: tallasBase, stock: 0, fotoBase64: null, previewDataUrl: null });
     renderVariantesEditor();
   }
 
@@ -2050,7 +2099,8 @@
       ? prod.variantes.map(v => ({
           color: v.color || "", imagen: v.imagen || prod.imagen || "",
           precio: v.precio ?? prod.precio ?? 0, costo: v.costo ?? prod.costo ?? 0,
-          tallas: { ...(v.tallas || {}) }, stock: v.stock || 0
+          tallas: { ...(v.tallas || {}) }, stock: v.stock || 0,
+          fotoBase64: null, previewDataUrl: null
         }))
       : [];
 
@@ -2121,6 +2171,27 @@
           document.getElementById("prod-imagen").value = imagenFinal;
           fotoPendienteBase64 = null;
         } else { alert("No se pudo subir la foto a Drive."); return; }
+      }
+
+      for (let i = 0; i < variantesDraft.length; i++) {
+        const v = variantesDraft[i];
+        if (v && v.fotoBase64) {
+          const nomVar = `${nombreProd}_${v.color || "Color_" + (i + 1)}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+          const resVarImg = await postScript({
+            action: "subirImagenDrive",
+            base64: v.fotoBase64,
+            mimeType: "image/jpeg",
+            nombre: nomVar
+          });
+          if (resVarImg && resVarImg.ok && resVarImg.url) {
+            v.imagen = resVarImg.url;
+            delete v.fotoBase64;
+            delete v.previewDataUrl;
+          } else {
+            alert(`No se pudo subir la foto del color ${v.color || "#" + (i + 1)} a Drive.`);
+            return;
+          }
+        }
       }
 
       const ordenVal = document.getElementById("prod-orden-destacado").value.trim();
