@@ -1512,9 +1512,10 @@
             tallas: tMap
           };
         });
-        stockTotal = coloresVariantes.reduce((s, c) =>
+        const sumaVariantes = coloresVariantes.reduce((s, c) =>
           s + TALLAS_ADULTO.reduce((ts, t) => ts + (Number(c.tallas[t]) || 0), 0), 0
         );
+        stockTotal = sumaVariantes > 0 ? sumaVariantes : (Number(p.stock) || 0);
         resumenTallas = coloresVariantes.map(c => {
           const tStr = TALLAS_ADULTO.map(t => `${t}:${c.tallas[t]}`).join(" ");
           return `${c.color} (${tStr})`;
@@ -1522,8 +1523,15 @@
       } else if (p.tallas && typeof p.tallas === "object" && !Array.isArray(p.tallas)) {
         tallasObj = p.tallas;
         const entradas = Object.entries(p.tallas);
-        stockTotal = entradas.reduce((acc, [_, info]) => acc + (Number(info.stock) || 0), 0);
-        resumenTallas = entradas.map(([t, info]) => `${t}:${info.stock}`).join(" | ");
+        const sumaTallas = entradas.reduce((acc, [_, info]) => {
+          const val = (info && typeof info === "object") ? info.stock : info;
+          return acc + (Number(val) || 0);
+        }, 0);
+        stockTotal = sumaTallas > 0 ? sumaTallas : (Number(p.stock) || 0);
+        resumenTallas = entradas.map(([t, info]) => {
+          const val = (info && typeof info === "object") ? info.stock : info;
+          return `${t}:${Number(val) || 0}`;
+        }).join(" | ");
       } else {
         stockTotal = Number(p.stock) || 0;
         resumenTallas = typeof p.tallas === "string" ? p.tallas : "";
@@ -1568,14 +1576,14 @@
       if (data.ok || data.status === "ok") {
         db = {
           productos: normalizarProductos(data),
-          clientes: data.clientes || [],
-          ventas: data.ventas || [],
-          abonos: data.abonos || [],
-          compras: data.compras || [],
-          gastos: data.gastos || [],
-          usuarios: (data.usuarios && data.usuarios.length > 0) ? data.usuarios : db.usuarios,
-          devoluciones: data.devoluciones || [],
-          defectuosos: data.defectuosos || []
+          clientes: Array.isArray(data.clientes) ? data.clientes : [],
+          ventas: Array.isArray(data.ventas) ? data.ventas : [],
+          abonos: Array.isArray(data.abonos) ? data.abonos : [],
+          compras: Array.isArray(data.compras) ? data.compras : [],
+          gastos: Array.isArray(data.gastos) ? data.gastos : [],
+          usuarios: (Array.isArray(data.usuarios) && data.usuarios.length > 0) ? data.usuarios : db.usuarios,
+          devoluciones: Array.isArray(data.devoluciones) ? data.devoluciones : [],
+          defectuosos: Array.isArray(data.defectuosos) ? data.defectuosos : []
         };
         guardarCacheLocal();
         renderizarTodoDesdeDB();
@@ -2938,10 +2946,6 @@
   function cerrarModales() {
     cerrarEscaner();
     document.querySelectorAll(".modal-bg").forEach(m => m.style.display = "none");
-  }
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
   }
 
   cargarCacheLocal();
