@@ -498,7 +498,7 @@
         <div id="box-color-factura"></div>
         <div id="box-talla-factura">
           <label>Talla / Nota</label>
-          <input type="text" id="inp-detalle-item" placeholder="Ej: Talla M / Logo pecho">
+          <input type="text" id="fac-detalle" placeholder="Ej: Talla M / Logo pecho">
         </div>
       </div>
 
@@ -878,7 +878,7 @@
     <label>Detalle / Material / Gramaje</label>
     <input type="text" id="prod-detalle" placeholder="Ej: 100% Algodón / 180g">
 
-    <label>Foto del Producto (Cámara, Galería o Enlace)</label>
+    <label>Foto Principal del Producto (Cámara, Galería o Enlace)</label>
     <div class="grid-2" style="margin-bottom:6px;">
       <button type="button" class="btn btn-negro btn-sm" style="width:100%;" onclick="document.getElementById('inp-foto-camara').click()">📷 Tomar Foto</button>
       <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="document.getElementById('inp-foto-galeria').click()">🖼️ Galería / Equipo</button>
@@ -893,8 +893,8 @@
     </div>
 
     <div class="grid-2">
-      <div><label>Costo Base ($ COP)</label><input type="number" id="prod-costo" step="100" value="0"></div>
-      <div><label>Precio Venta Base ($ COP)</label><input type="number" id="prod-precio" step="100" value="0" oninput="actualizarConversionPrecioModal()"></div>
+      <div><label>Costo Base ($ COP)</label><input type="number" id="prod-costo" step="100" value="0" oninput="sincronizarVariantesDesdeDOM()"></div>
+      <div><label>Precio Venta Base ($ COP)</label><input type="number" id="prod-precio" step="100" value="0" oninput="sincronizarVariantesDesdeDOM(); actualizarConversionPrecioModal()"></div>
     </div>
     <div id="equivalencias-modal-prod" style="font-size:11.5px; color:var(--gris); font-weight:700; margin-top:4px;">
       Equiv.: €0,00 EUR | Bs. 0,00 (Euro BCV) | Bs. 0,00 (Dólar BCV)
@@ -909,7 +909,7 @@
         </div>
       </div>
       <small style="color:var(--gris); display:block; margin-top:3px;">
-        Agrega varios colores de la misma camisa, define el precio de cada color y escribe las cantidades por talla.
+        Agrega varios colores de la misma camisa, define el precio, imagen opcional y tallas de cada color. En la tienda cada color se mostrará como tarjeta separada.
       </small>
       <div id="lista-variantes-color"></div>
     </div>
@@ -956,14 +956,19 @@
 <div id="ticket-impresion"></div>
 
 <script>
-  const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbweoZVNNFGGKV9sjvgm7GDVW_IxugRZ2WIha2QZmrk5cVBQPnHGjR5ErZcaZqa4cz7o/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v2";
-  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v2";
+  const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v3";
+  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v3";
 
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
   const TALLAS_NINO = ["02", "04", "06", "08", "10", "12", "14", "16"];
 
   let SCRIPT_URL = localStorage.getItem("belloi_script_url") || URL_APPS_SCRIPT_FIJA;
+  if (!SCRIPT_URL || SCRIPT_URL.includes("AKfycbweoZVNNFGGKV9sjvgm7GDVW_IxugRZ2WIha2QZmrk5cVBQPnHGjR5ErZcaZqa4cz7o")) {
+    SCRIPT_URL = URL_APPS_SCRIPT_FIJA;
+    localStorage.setItem("belloi_script_url", SCRIPT_URL);
+  }
+
   let tasaCOP = parseFloat(localStorage.getItem("tasa_cop_belloi")) || 4200;
   let tasaBCV = parseFloat(localStorage.getItem("tasa_bcv_belloi")) || 926.36;
   let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || 1016.86;
@@ -1216,13 +1221,14 @@
     }
   }
 
-  function normalizarVariantes(rawVariantes, precioBase, costoBase, detalleBase) {
+  function normalizarVariantes(rawVariantes, precioBase, costoBase, detalleBase, imagenBase) {
     if (Array.isArray(rawVariantes) && rawVariantes.length > 0) {
       return rawVariantes.map(v => {
         const tallas = v.tallas && typeof v.tallas === "object" ? v.tallas : {};
         const totalVar = Object.values(tallas).reduce((s, n) => s + (Number(n) || 0), 0);
         return {
           color: String(v.color || detalleBase || "Único").trim(),
+          imagen: String(v.imagen || imagenBase || "").trim(),
           precio: Number(v.precio ?? precioBase) || 0,
           costo: Number(v.costo ?? costoBase) || 0,
           tallas,
@@ -1232,7 +1238,7 @@
     }
     if (typeof rawVariantes === "string" && rawVariantes.trim().startsWith("[")) {
       try {
-        return normalizarVariantes(JSON.parse(rawVariantes), precioBase, costoBase, detalleBase);
+        return normalizarVariantes(JSON.parse(rawVariantes), precioBase, costoBase, detalleBase, imagenBase);
       } catch (e) {}
     }
     return [];
@@ -1248,11 +1254,13 @@
       const precioBase = Number(p.precio) || 0;
       const costoBase = Number(p.costo) || 0;
       const detalleBase = p.detalle || "";
+      const imagenBase = String(p.imagen || "").trim();
       const variantes = normalizarVariantes(
         p.coloresVariantes || p.variantes || p.COLORES_VARIANTES,
         precioBase,
         costoBase,
-        detalleBase
+        detalleBase,
+        imagenBase
       );
 
       if (variantes.length > 0) {
@@ -1270,8 +1278,8 @@
       } else if (p.tallas && typeof p.tallas === "object" && !Array.isArray(p.tallas)) {
         tallasObj = p.tallas;
         const entradas = Object.entries(p.tallas);
-        stockTotal = entradas.reduce((acc, [_, info]) => acc + (Number(info.stock) || 0), 0);
-        resumenTallas = entradas.map(([t, info]) => `${t}:${info.stock}`).join(" | ");
+        stockTotal = entradas.reduce((acc, [_, info]) => acc + (Number(info.stock ?? info) || 0), 0);
+        resumenTallas = entradas.map(([t, info]) => `${t}:${info.stock ?? info}`).join(" | ");
       } else {
         stockTotal = Number(p.stock) || 0;
         resumenTallas = typeof p.tallas === "string" ? p.tallas : "";
@@ -1290,7 +1298,7 @@
         detalle: detalleBase,
         costo: costoBase,
         precio: precioBase,
-        imagen: String(p.imagen || "").trim(),
+        imagen: imagenBase,
         etiqueta: etiquetaNorm,
         orden_destacado: ordenNorm,
         stock: stockTotal,
@@ -1445,9 +1453,11 @@
 
     boxColor.innerHTML = "";
     if (prod && prod.tallasObj) {
-      const opts = Object.entries(prod.tallasObj).map(([talla, info]) =>
-        `<option value="${talla}" data-col="${info.colIndex}">Talla ${talla} (Disp: ${info.stock})</option>`
-      ).join("");
+      const opts = Object.entries(prod.tallasObj).map(([talla, info]) => {
+        const cantT = typeof info === "object" ? (info.stock ?? 0) : (info ?? 0);
+        const colIdx = typeof info === "object" && info.colIndex !== undefined ? ` data-col="${info.colIndex}"` : "";
+        return `<option value="${talla}"${colIdx}>Talla ${talla} (Disp: ${cantT})</option>`;
+      }).join("");
       boxTalla.innerHTML = `<label>Talla</label><select id="${prefix}-sel-talla">${opts}</select>`;
     } else {
       boxTalla.innerHTML = `<label>Talla / Detalle</label><input type="text" id="${prefix}-detalle" placeholder="Ej: Talla M / Logo pecho">`;
@@ -1466,15 +1476,17 @@
     if (prod) {
       let precioMostrar = prod.precio;
       let stockMostrar = prod.stock;
+      let imgMostrar = prod.imagen;
       if (prod.variantes && prod.variantes.length > 0) {
         const idxVar = Number(document.getElementById("fac-sel-color")?.value || 0);
         const vSel = prod.variantes[idxVar] || prod.variantes[0];
         precioMostrar = vSel.precio || prod.precio;
+        if (vSel.imagen) imgMostrar = vSel.imagen;
         const sumT = Object.values(vSel.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
         stockMostrar = sumT > 0 ? sumT : (Number(vSel.stock) || 0);
       }
 
-      const srcImg = convertirUrlDrive(prod.imagen);
+      const srcImg = convertirUrlDrive(imgMostrar);
       imgRef.src = srcImg;
       imgRef.style.opacity = srcImg ? "1" : "0.25";
       txtTit.innerText = `${prod.nombre} — ${fmtCOP(precioMostrar)} (${fmtEUR(precioMostrar)})`;
@@ -1608,7 +1620,7 @@
       const selTalla = document.getElementById("fac-sel-talla");
       if (selTalla) {
         const opt = selTalla.options[selTalla.selectedIndex];
-        tallaColIndex = opt ? Number(opt.getAttribute("data-col")) : null;
+        tallaColIndex = opt && opt.getAttribute("data-col") !== null ? Number(opt.getAttribute("data-col")) : null;
         tallaElegida = selTalla.value;
         detalleItem = `${prod.detalle ? prod.detalle + ' • ' : ''}Talla ${tallaElegida}`;
       } else {
@@ -1623,7 +1635,9 @@
       hoja: prod.hoja,
       fila: prod.fila,
       color: colorElegido,
+      colorSeleccionado: colorElegido,
       talla: tallaElegida,
+      tallaSeleccionada: tallaElegida,
       tallaColIndex,
       nombre: prod.nombre,
       detalle: detalleItem,
@@ -1974,7 +1988,7 @@
       const selTalla = document.getElementById("dev-sel-talla");
       if (selTalla) {
         const opt = selTalla.options[selTalla.selectedIndex];
-        tallaColIndex = opt ? Number(opt.getAttribute("data-col")) : null;
+        tallaColIndex = opt && opt.getAttribute("data-col") !== null ? Number(opt.getAttribute("data-col")) : null;
         talla = selTalla.value;
         detalle = `Talla ${talla}`;
       } else {
@@ -1990,7 +2004,9 @@
       hoja: prod.hoja,
       fila: prod.fila,
       color,
+      colorSeleccionado: color,
       talla,
+      tallaSeleccionada: talla,
       tallaColIndex,
       productoNombre: prod.nombre,
       detalle,
@@ -2036,7 +2052,7 @@
       const selTalla = document.getElementById("def-sel-talla");
       if (selTalla) {
         const opt = selTalla.options[selTalla.selectedIndex];
-        tallaColIndex = opt ? Number(opt.getAttribute("data-col")) : null;
+        tallaColIndex = opt && opt.getAttribute("data-col") !== null ? Number(opt.getAttribute("data-col")) : null;
         talla = selTalla.value;
         detalle = `Talla ${talla}`;
       } else {
@@ -2050,7 +2066,9 @@
       hoja: prod.hoja,
       fila: prod.fila,
       color,
+      colorSeleccionado: color,
       talla,
+      tallaSeleccionada: talla,
       tallaColIndex,
       productoNombre: prod.nombre,
       detalle,
@@ -2162,10 +2180,13 @@
 
     variantesDraft = Array.from(cards).map(card => {
       const idx = Number(card.getAttribute("data-vidx"));
-      const prev = variantesDraft[idx] || { tallas: {} };
+      const prev = variantesDraft[idx] || { tallas: {}, imagen: "" };
       const color = (card.querySelector(".var-color")?.value || "").trim();
-      const precio = parseFloat(card.querySelector(".var-precio")?.value) || precioBase;
-      const costo = parseFloat(card.querySelector(".var-costo")?.value) || costoBase;
+      const imagen = (card.querySelector(".var-imagen")?.value || prev.imagen || "").trim();
+      const precioRaw = card.querySelector(".var-precio")?.value;
+      const costoRaw = card.querySelector(".var-costo")?.value;
+      const precio = (precioRaw !== undefined && precioRaw !== "") ? (parseFloat(precioRaw) || 0) : precioBase;
+      const costo = (costoRaw !== undefined && costoRaw !== "") ? (parseFloat(costoRaw) || 0) : costoBase;
 
       const tallas = {};
       card.querySelectorAll(".var-talla-inp").forEach(inp => {
@@ -2176,8 +2197,8 @@
         }
       });
 
-      const stockVar = Object.values(tallas).reduce((a, b) => a + (Number(b) || 0), 0);
-      return { color, precio, costo, tallas, stock: stockVar };
+      const stockVar = Object.values(tallas).reduce((s, n) => s + (Number(n) || 0), 0);
+      return { color, imagen, precio, costo, tallas, stock: stockVar };
     });
 
     const totalGeneral = variantesDraft.reduce((s, v) => s + (Number(v.stock) || 0), 0);
@@ -2230,6 +2251,9 @@
             </div>
           </div>
 
+          <label style="margin-top:6px;">Imagen de este color (opcional, si no usa la foto principal)</label>
+          <input type="text" class="var-imagen" value="${v.imagen || ""}" placeholder="Enlace Drive o URL de este color..." oninput="sincronizarVariantesDesdeDOM()">
+
           <label style="margin-top:8px;">Cantidades por Talla (Adulto S–XL y Niño 02–16)</label>
           <div class="grid-tallas">
             ${todasLasTallas.map(t => `
@@ -2263,11 +2287,13 @@
     sincronizarVariantesDesdeDOM();
     const precioBase = parseFloat(document.getElementById("prod-precio").value) || 0;
     const costoBase = parseFloat(document.getElementById("prod-costo").value) || 0;
+    const imgBase = document.getElementById("prod-imagen").value.trim();
     const hoja = document.getElementById("prod-hoja").value;
     const tallasBase = hoja === "BASICA NIÑO" ? { "04": 0, "06": 0, "08": 0, "10": 0 } : { "S": 0, "M": 0, "L": 0, "XL": 0 };
 
     variantesDraft.push(datosIniciales || {
       color: "",
+      imagen: imgBase,
       precio: precioBase,
       costo: costoBase,
       tallas: tallasBase,
@@ -2386,6 +2412,7 @@
     variantesDraft = (prod.variantes && prod.variantes.length > 0)
       ? prod.variantes.map(v => ({
           color: v.color || "",
+          imagen: v.imagen || prod.imagen || "",
           precio: v.precio ?? prod.precio ?? 0,
           costo: v.costo ?? prod.costo ?? 0,
           tallas: { ...(v.tallas || {}) },
@@ -2424,12 +2451,15 @@
     } else if (prod.tallasObj) {
       document.getElementById("box-prod-stock-general").style.display = "none";
       document.getElementById("box-prod-tallas").style.display = "block";
-      document.getElementById("grid-tallas-editar").innerHTML = Object.entries(prod.tallasObj).map(([talla, info]) => `
-        <div>
-          <label style="margin-top:2px;">Talla ${talla}</label>
-          <input type="number" class="inp-talla-edit" data-talla="${talla}" value="${Number(info.stock) || 0}">
-        </div>
-      `).join("");
+      document.getElementById("grid-tallas-editar").innerHTML = Object.entries(prod.tallasObj).map(([talla, info]) => {
+        const cantT = typeof info === "object" ? (info.stock ?? 0) : (info ?? 0);
+        return `
+          <div>
+            <label style="margin-top:2px;">Talla ${talla}</label>
+            <input type="number" class="inp-talla-edit" data-talla="${talla}" value="${Number(cantT) || 0}">
+          </div>
+        `;
+      }).join("");
       renderVariantesEditor();
     } else {
       document.getElementById("box-prod-stock-general").style.display = "block";
@@ -2492,6 +2522,7 @@
         .filter(v => (v.color && v.color.trim()) || (Number(v.stock) || 0) > 0)
         .map(v => ({
           color: (v.color || "Color").trim(),
+          imagen: (v.imagen || imagenFinal || "").trim(),
           precio: Number(v.precio) || precioBase,
           costo: Number(v.costo) || costoBase,
           tallas: v.tallas || {},
@@ -2502,6 +2533,7 @@
         stockFinal = variantesLimpias.reduce((s, v) => s + (Number(v.stock) || 0), 0);
         if (precioBase <= 0 && variantesLimpias[0].precio > 0) precioBase = variantesLimpias[0].precio;
         if (costoBase <= 0 && variantesLimpias[0].costo > 0) costoBase = variantesLimpias[0].costo;
+        if (!imagenFinal && variantesLimpias[0].imagen) imagenFinal = variantesLimpias[0].imagen;
         const coloresTxt = variantesLimpias.map(v => v.color).join(", ");
         detalleFinal = detalleFinal ? `${detalleFinal} • ${coloresTxt}` : coloresTxt;
       }
