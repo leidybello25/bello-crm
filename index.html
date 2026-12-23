@@ -805,7 +805,7 @@
   const QUEUE_KEY = "belloi_crm_cola_cop_eur_v4";
 
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
-  const TALLAS_NINO = ["02", "04", "06", "08", "10", "12", "14", "16"];
+  const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
   let SCRIPT_URL = localStorage.getItem("belloi_script_url") || URL_APPS_SCRIPT_FIJA;
   if (!SCRIPT_URL || SCRIPT_URL.includes("AKfycbweoZVNNFGGKV9sjvgm7GDVW_IxugRZ2WIha2QZmrk5cVBQPnHGjR5ErZcaZqa4cz7o")) {
@@ -1994,7 +1994,7 @@
     const costoBase = parseFloat(document.getElementById("prod-costo").value) || 0;
     const imgBase = document.getElementById("prod-imagen").value.trim();
     const hoja = document.getElementById("prod-hoja").value;
-    const tallasBase = hoja === "BASICA NIÑO" ? { "04": 0, "06": 0, "08": 0, "10": 0 } : { "S": 0, "M": 0, "L": 0, "XL": 0 };
+    const tallasBase = hoja === "BASICA NIÑO" ? { "02-04": 0, "06-08": 0, "10-12": 0, "14-16": 0 } : { "S": 0, "M": 0, "L": 0, "XL": 0 };
     variantesDraft.push(datosIniciales || { color: "", imagen: imgBase, precio: precioBase, costo: costoBase, tallas: tallasBase, stock: 0, fotoBase64: null, previewDataUrl: null });
     renderVariantesEditor();
   }
