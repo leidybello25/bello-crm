@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0B0B0D">
-<link rel="manifest" href="./manifest.json?v=7">
+<link rel="manifest" href="./manifest.json?v=8">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
@@ -54,6 +54,7 @@
   .btn-negro { background:var(--negro); color:var(--amarillo); }
   .btn-amarillo { background:var(--amarillo); color:var(--negro); border:1.5px solid var(--negro); }
   .btn-verde { background:var(--verde); color:var(--blanco); }
+  .btn-rojo { background:var(--rojo); color:var(--blanco); }
   .btn-outline { background:var(--blanco); color:var(--negro); border:1.5px solid var(--negro); }
   .btn-sm { padding:6px 10px; font-size:11.5px; width:auto; margin-top:0; }
   .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
@@ -67,6 +68,8 @@
   .valor-inv-banner { background:var(--negro); color:var(--blanco); border-radius:12px; padding:12px; margin-bottom:10px; border:1.5px solid var(--amarillo); display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .valor-inv-banner strong { color:var(--amarillo); font-size:15px; display:block; margin-top:2px; }
   .item-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--borde); gap:10px; }
+  .item-left { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+  .item-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; }
   .thumb-prod { width:54px; height:54px; object-fit:cover; border-radius:8px; border:1.5px solid var(--negro); background:var(--negro); flex-shrink:0; }
   .preview-factura { display:flex; align-items:center; gap:10px; background:var(--fondo); border:1px solid var(--borde); border-radius:10px; padding:8px; margin-top:8px; }
   .talla-pill-btn { padding:8px 6px; border-radius:8px; border:1.5px solid var(--negro); background:var(--blanco); color:var(--negro); font-size:11.5px; font-weight:900; cursor:pointer; text-align:center; }
@@ -76,7 +79,7 @@
   .totales-final { font-size:18px; font-weight:900; color:var(--amarillo); border-top:1px solid rgba(255,255,255,.2); padding-top:8px; margin-top:6px; }
   .modal-bg { display:none; position:fixed; inset:0; background:rgba(11,11,13,.85); z-index:5000; padding:12px; overflow-y:auto; }
   .modal-bg.abierto { display:block !important; }
-  .modal-box { background:var(--blanco); max-width:500px; margin:10px auto 30px; padding:16px; border-radius:16px; border:2px solid var(--negro); border-top:7px solid var(--amarillo); max-height:88vh; overflow-y:auto; }
+  .modal-box { background:var(--blanco); max-width:520px; margin:10px auto 30px; padding:16px; border-radius:16px; border:2px solid var(--negro); border-top:7px solid var(--amarillo); max-height:88vh; overflow-y:auto; }
   #reader { width:100%; border-radius:10px; overflow:hidden; margin-top:8px; }
   #ticket-impresion { display:none; }
 </style>
@@ -172,7 +175,7 @@
     <div class="card">
       <div class="card-title"><span>📦 Inventario (<span id="conteo-inv">0</span>)</span><button class="btn btn-amarillo btn-sm solo-admin" onclick="abrirModalNuevoProducto()">+ Nuevo</button></div>
       <div class="grid-2" style="margin-bottom:8px;">
-        <input type="text" id="buscar-inv" onkeyup="renderizarInventario()">
+        <input type="text" id="buscar-inv" placeholder="Buscar producto o código..." onkeyup="renderizarInventario()">
         <select id="filtro-hoja-inv" onchange="renderizarInventario()"><option value="TODAS">Todas</option><option value="BASICA">BASICA</option><option value="BASICA NIÑO">BASICA NIÑO</option><option value="PERSONALIZACION">PERSONALIZACION</option></select>
       </div>
       <div id="lista-inventario"></div>
@@ -222,12 +225,44 @@
 
 <div id="modal-escaner" class="modal-bg"><div class="modal-box"><div id="reader"></div><button class="btn btn-outline" onclick="cerrarEscaner()">Cerrar</button></div></div>
 <div id="modal-cliente" class="modal-bg"><div class="modal-box"><input id="cli-nombre"><input id="cli-tel"><button class="btn btn-amarillo" onclick="crearCliente()">Guardar</button></div></div>
-<div id="modal-producto" class="modal-bg"><div class="modal-box"><input id="prod-nombre"><button class="btn btn-amarillo" onclick="guardarProductoModal()">Guardar</button></div></div>
+
+<div id="modal-producto" class="modal-bg">
+  <div class="modal-box">
+    <div class="card-title"><span id="prod-modal-titulo">Producto</span><button type="button" class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
+    <input type="hidden" id="prod-edit-uid">
+    <input type="hidden" id="prod-edit-fila">
+    <label>Categoría / Hoja</label>
+    <select id="prod-hoja">
+      <option value="BASICA">BASICA</option>
+      <option value="BASICA NIÑO">BASICA NIÑO</option>
+      <option value="PERSONALIZACION">PERSONALIZACION</option>
+    </select>
+    <label>Código / SKU</label>
+    <input type="text" id="prod-codigo" placeholder="Opcional">
+    <label>Nombre</label>
+    <input type="text" id="prod-nombre" placeholder="Ej: Franela básica negra">
+    <label>Detalle / Color</label>
+    <input type="text" id="prod-detalle" placeholder="Ej: Negro, algodón">
+    <div class="grid-3">
+      <div><label>Costo (COP)</label><input type="number" id="prod-costo" value="0" min="0"></div>
+      <div><label>Precio (COP)</label><input type="number" id="prod-precio" value="0" min="0"></div>
+      <div><label>Stock</label><input type="number" id="prod-stock" value="0" min="0"></div>
+    </div>
+    <label>URL de imagen (Drive o enlace)</label>
+    <input type="text" id="prod-imagen" placeholder="https://..." oninput="actualizarPreviewProdModal()">
+    <div class="preview-factura">
+      <img id="prod-img-preview" class="thumb-prod" src="" alt="Vista previa" onerror="this.style.opacity='0.25'">
+      <div style="font-size:12px;">Vista previa de imagen</div>
+    </div>
+    <button type="button" class="btn btn-amarillo" onclick="guardarProductoModal()">💾 Guardar Producto</button>
+  </div>
+</div>
+
 <div id="ticket-impresion"></div>
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v7";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v8";
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
@@ -255,6 +290,13 @@
     abrirModalVariantePOS(idx);
   });
 
+  document.getElementById("lista-inventario").addEventListener("click", e => {
+    const btnEdit = e.target.closest("[data-edit-uid]");
+    if (btnEdit) return abrirModalEditarProducto(btnEdit.getAttribute("data-edit-uid"));
+    const btnDel = e.target.closest("[data-del-uid]");
+    if (btnDel) return eliminarProductoInv(btnDel.getAttribute("data-del-uid"));
+  });
+
   document.getElementById("var-pos-colores-box").addEventListener("click", e => {
     const btn = e.target.closest("[data-color-idx]");
     if (!btn) return;
@@ -280,6 +322,7 @@
   function cargarCacheLocal() {
     try { const p = JSON.parse(localStorage.getItem(CACHE_DB_KEY) || "null"); if (p && Array.isArray(p.productos)) db = { ...db, ...p }; } catch (e) {}
     renderizarCatalogoPOS();
+    renderizarInventario();
   }
 
   function mostrarEstado(txt, offline = false) {
@@ -301,7 +344,7 @@
 
   function cerrarSesion() { document.getElementById("login-screen").style.display = "flex"; }
   function guardarConfiguracion() { SCRIPT_URL = (document.getElementById("cfg-script-url")?.value || "").trim() || URL_APPS_SCRIPT_FIJA; localStorage.setItem("belloi_script_url", SCRIPT_URL); sincronizarTodo(true); }
-  function cambiarTab(id, btn) { document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa")); document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo")); document.getElementById(id)?.classList.add("activa"); if (btn) btn.classList.add("activo"); }
+  function cambiarTab(id, btn) { document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa")); document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo")); document.getElementById(id)?.classList.add("activa"); if (btn) btn.classList.add("activo"); if (id === "sec-inventario") renderizarInventario(); }
   function fmtCOP(n) { return "$ " + Math.round(parseFloat(n) || 0).toLocaleString("es-CO") + " COP"; }
   function fmtEUR(cop) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "€" + (((parseFloat(cop) || 0) / p) / (tasaEUR || 1016.86)).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EUR"; }
   function fmtBSDesdeCOP(cop, ref) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "Bs. " + (((parseFloat(cop) || 0) / p) * ((ref || tasaEUR) / (tasaBCV || 926.36))).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -420,7 +463,7 @@
 
   function eliminarItemFactura(i) { itemsFactura.splice(i, 1); renderizarItemsFactura(); }
   function renderizarItemsFactura() {
-    setHtml("lista-items-factura", itemsFactura.length ? itemsFactura.map((it, i) => `<div class="item-row"><div><strong>${it.nombre}</strong> x${it.cantidad}<br><small>${it.detalle}</small></div><div><strong>${fmtCOP(it.precio * it.cantidad)}</strong> <button class="btn btn-outline btn-sm" onclick="eliminarItemFactura(${i})">X</button></div></div>`).join("") : `<p style="font-size:12.5px; color:var(--gris);">Sin ítems.</p>`);
+    setHtml("lista-items-factura", itemsFactura.length ? itemsFactura.map((it, i) => `<div class="item-row"><div class="item-left"><div><strong>${it.nombre}</strong> x${it.cantidad}<br><small>${it.detalle}</small></div></div><div class="item-actions"><strong>${fmtCOP(it.precio * it.cantidad)}</strong> <button class="btn btn-outline btn-sm" onclick="eliminarItemFactura(${i})">X</button></div></div>`).join("") : `<p style="font-size:12.5px; color:var(--gris);">Sin ítems.</p>`);
     recalcularFactura();
   }
 
@@ -443,14 +486,91 @@
   }
 
   function renderizarInventario() {
-    const q = (document.getElementById("buscar-inv")?.value || "").toLowerCase();
+    const q = (document.getElementById("buscar-inv")?.value || "").toLowerCase().trim();
     const fHoja = document.getElementById("filtro-hoja-inv")?.value || "TODAS";
-    const list = db.productos.filter(p => (fHoja === "TODAS" || p.hoja === fHoja) && (!q || p.nombre.toLowerCase().includes(q)));
+    const list = db.productos.filter(p => (fHoja === "TODAS" || p.hoja === fHoja) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
     setText("conteo-inv", list.length);
-    setHtml("lista-inventario", list.map(p => `<div class="item-row"><div><strong>${p.nombre}</strong><br><small>${p.hoja} • Stock: ${p.stock}</small></div><strong>${fmtCOP(p.precio)}</strong></div>`).join(""));
+    setHtml("lista-inventario", list.map(p => {
+      const imgUrl = convertirUrlDrive(p.imagen);
+      return `<div class="item-row"><div class="item-left"><img class="thumb-prod" src="${imgUrl}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div><strong>${p.nombre}</strong><br><small>${p.hoja} • Stock: ${p.stock} • Costo: ${fmtCOP(p.costo)}</small></div></div><div class="item-actions"><strong>${fmtCOP(p.precio)}</strong><button type="button" class="btn btn-outline btn-sm solo-admin" data-edit-uid="${p.uid}">Editar</button><button type="button" class="btn btn-rojo btn-sm solo-admin" data-del-uid="${p.uid}">×</button></div></div>`;
+    }).join(""));
     const costoInv = db.productos.reduce((s, p) => s + (p.stock || 0) * (p.costo || 0), 0);
     const ventaInv = db.productos.reduce((s, p) => s + (p.stock || 0) * (p.precio || 0), 0);
     setText("inv-total-costo", fmtCOP(costoInv)); setText("inv-total-venta", fmtCOP(ventaInv)); setText("kpi-valor-inv", fmtCOP(costoInv));
+  }
+
+  function actualizarPreviewProdModal() {
+    const img = document.getElementById("prod-img-preview");
+    if (!img) return;
+    img.style.opacity = "1";
+    img.src = convertirUrlDrive(document.getElementById("prod-imagen")?.value || "");
+  }
+
+  function abrirModalNuevoProducto() {
+    setText("prod-modal-titulo", "Nuevo Producto");
+    document.getElementById("prod-edit-uid").value = "";
+    document.getElementById("prod-edit-fila").value = "";
+    document.getElementById("prod-hoja").value = "BASICA";
+    document.getElementById("prod-codigo").value = "";
+    document.getElementById("prod-nombre").value = "";
+    document.getElementById("prod-detalle").value = "";
+    document.getElementById("prod-costo").value = "0";
+    document.getElementById("prod-precio").value = "0";
+    document.getElementById("prod-stock").value = "0";
+    document.getElementById("prod-imagen").value = "";
+    actualizarPreviewProdModal();
+    const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block";
+  }
+
+  function abrirModalEditarProducto(uid) {
+    const p = db.productos.find(x => String(x.uid) === String(uid));
+    if (!p) return;
+    setText("prod-modal-titulo", "Editar Producto");
+    document.getElementById("prod-edit-uid").value = p.uid;
+    document.getElementById("prod-edit-fila").value = p.fila || "";
+    document.getElementById("prod-hoja").value = p.hoja || "BASICA";
+    document.getElementById("prod-codigo").value = p.codigo || "";
+    document.getElementById("prod-nombre").value = p.nombre || "";
+    document.getElementById("prod-detalle").value = p.detalle || "";
+    document.getElementById("prod-costo").value = p.costo || 0;
+    document.getElementById("prod-precio").value = p.precio || 0;
+    document.getElementById("prod-stock").value = p.stock || 0;
+    document.getElementById("prod-imagen").value = p.imagen || "";
+    actualizarPreviewProdModal();
+    const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block";
+  }
+
+  async function guardarProductoModal() {
+    const uid = (document.getElementById("prod-edit-uid")?.value || "").trim();
+    const fila = Number(document.getElementById("prod-edit-fila")?.value) || 0;
+    const producto = {
+      uid, fila,
+      hoja: document.getElementById("prod-hoja")?.value || "BASICA",
+      codigo: (document.getElementById("prod-codigo")?.value || "").trim(),
+      nombre: (document.getElementById("prod-nombre")?.value || "").trim(),
+      detalle: (document.getElementById("prod-detalle")?.value || "").trim(),
+      costo: Number(document.getElementById("prod-costo")?.value) || 0,
+      precio: Number(document.getElementById("prod-precio")?.value) || 0,
+      stock: Number(document.getElementById("prod-stock")?.value) || 0,
+      imagen: (document.getElementById("prod-imagen")?.value || "").trim()
+    };
+    if (!producto.nombre) return alert("Escribe el nombre del producto.");
+    const action = uid ? "actualizarProducto" : "agregarProducto";
+    const res = await postScript({ action, producto });
+    if (res && (res.ok || res.status === "ok")) {
+      cerrarModales();
+      await sincronizarTodo(true);
+    } else {
+      alert("No se pudo guardar en Sheets: " + (res?.error || "revisa el Apps Script"));
+    }
+  }
+
+  async function eliminarProductoInv(uid) {
+    const p = db.productos.find(x => String(x.uid) === String(uid));
+    if (!p || !confirm(`¿Eliminar "${p.nombre}"?`)) return;
+    const res = await postScript({ action: "eliminarProducto", producto: { uid: p.uid, hoja: p.hoja, fila: p.fila } });
+    if (res && (res.ok || res.status === "ok")) await sincronizarTodo(true);
+    else alert("No se pudo eliminar: " + (res?.error || "revisa el Apps Script"));
   }
 
   function renderizarBalance() {
@@ -462,8 +582,6 @@
   async function guardarGasto() { await postScript({ action: "registrarGasto", gasto: { montoCOP: Number(document.getElementById("gasto-monto")?.value) || 0, descripcion: document.getElementById("gasto-desc")?.value || "" } }); await sincronizarTodo(true); }
   function abrirModalCliente() { const m = document.getElementById("modal-cliente"); m?.classList.add("abierto"); if (m) m.style.display = "block"; }
   async function crearCliente() { await postScript({ action: "guardarCliente", cliente: { nombre: document.getElementById("cli-nombre")?.value || "", telefono: document.getElementById("cli-tel")?.value || "" } }); cerrarModales(); await sincronizarTodo(true); }
-  function abrirModalNuevoProducto() { const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block"; }
-  async function guardarProductoModal() { await postScript({ action: "agregarProducto", producto: { nombre: document.getElementById("prod-nombre")?.value || "" } }); cerrarModales(); await sincronizarTodo(true); }
   function abrirEscanerCodigo() { const m = document.getElementById("modal-escaner"); m?.classList.add("abierto"); if (m) m.style.display = "block"; }
   function cerrarEscaner() { const m = document.getElementById("modal-escaner"); m?.classList.remove("abierto"); if (m) m.style.display = "none"; }
   function cerrarModales() { document.querySelectorAll(".modal-bg").forEach(m => { m.classList.remove("abierto"); m.style.display = "none"; }); }
