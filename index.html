@@ -825,13 +825,18 @@
   document.getElementById("pos-grid-productos").addEventListener("click", function (e) {
     const card = e.target.closest(".pos-card");
     if (!card) return;
-    const idx = Number(card.getAttribute("data-idx"));
+    e.preventDefault();
+    e.stopPropagation();
+    const uid = card.getAttribute("data-uid");
+    const idx = uid
+      ? db.productos.findIndex(p => String(p.uid) === String(uid))
+      : Number(card.getAttribute("data-idx"));
+    if (idx < 0 || !db.productos[idx]) return;
     const prod = db.productos[idx];
-    if (!prod) return;
     document.getElementById("sel-producto-factura").value = prod.uid;
     actualizarSelectorVarianteFactura();
     abrirModalVariantePOS(idx);
-  });
+  }, true);
 
   document.getElementById("var-pos-colores-box").addEventListener("click", function (e) {
     const btn = e.target.closest("[data-color-idx]");
@@ -862,6 +867,7 @@
       if (parsed && Array.isArray(parsed.productos)) db = { ...db, ...parsed };
     } catch (e) {}
     actualizarContadorCola();
+    renderizarCatalogoPOS();
   }
 
   function guardarCacheLocal() {
@@ -1191,7 +1197,7 @@
     const lista = db.productos
       .map((p, idx) => ({ p, idx }))
       .filter(({ p }) => (usuarioActual.Rol === "admin" || !p.esPrivado) && (categoriaPOSActiva === "TODAS" || (p.hoja || "GENERAL") === categoriaPOSActiva) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
-    grid.innerHTML = lista.length ? lista.map(({ p, idx }) => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" data-idx="${idx}"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
+    grid.innerHTML = lista.length ? lista.map(({ p, idx }) => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" data-uid="${p.uid}" data-idx="${idx}"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
   }
 
   function abrirModalVariantePOS(prodIdx) {
@@ -1201,7 +1207,7 @@
     modalVarColorIdx = 0;
     modalVarTallaSel = "";
     document.getElementById("var-pos-titulo").innerText = prod.nombre;
-    document.getElementById("var-pos-cant").value = Math.max(1, parseInt(document.getElementById("inp-cant-item").value) || 1);
+    document.getElementById("var-pos-cant").value = Math.max(1, parseInt(document.getElementById("inp-cant-item").value, 10) || 1);
     document.getElementById("var-pos-nota").value = "";
     renderModalVariantePOS();
     const modal = document.getElementById("modal-variante-pos");
@@ -1242,9 +1248,10 @@
     if (!prod) return;
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const varAct = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
-    const cantidad = Math.max(1, parseInt(document.getElementById("var-pos-cant").value) || 1);
+    const cantidad = Math.max(1, parseInt(document.getElementById("var-pos-cant").value, 10) || 1);
     const nota = document.getElementById("var-pos-nota").value.trim();
-    const talla = modalVarTallaSel || "M";
+    const tallas = obtenerListaTallasProducto(prod, varAct);
+    const talla = modalVarTallaSel || (tallas[0] && tallas[0].talla) || "M";
     const color = varAct ? varAct.color : (prod.detalle || "Único");
     const precio = varAct ? varAct.precio : prod.precio;
     const costo = varAct ? varAct.costo : prod.costo;
@@ -1323,7 +1330,7 @@
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const idxVar = tieneVars ? Number(document.getElementById("fac-sel-color")?.value || 0) : -1;
     const varAct = tieneVars ? (prod.variantes[idxVar] || prod.variantes[0]) : null;
-    const cantidad = Math.max(1, parseInt(document.getElementById("inp-cant-item").value) || 1);
+    const cantidad = Math.max(1, parseInt(document.getElementById("inp-cant-item").value, 10) || 1);
     const talla = document.getElementById("fac-sel-talla")?.value || "";
     const nota = document.getElementById("fac-detalle")?.value?.trim() || "";
     const color = varAct ? varAct.color : (prod.detalle || "Único");
