@@ -136,9 +136,101 @@
   .nav-btn span.ico { font-size: 17px; margin-bottom: 2px; }
   .nav-btn.activo { color: var(--negro); background: var(--amarillo); }
 
-  .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 12px; }
   .seccion { display: none; }
   .seccion.activa { display: block; }
+
+  .pos-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .pos-layout {
+      grid-template-columns: 1.35fr 0.95fr;
+      align-items: start;
+    }
+    .pos-cart-sticky {
+      position: sticky;
+      top: 72px;
+    }
+  }
+
+  .cats-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 0 10px 0;
+    scrollbar-width: thin;
+  }
+  .cat-btn {
+    background: var(--blanco);
+    color: var(--negro);
+    border: 1.5px solid var(--negro);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cat-btn.activa {
+    background: var(--negro);
+    color: var(--amarillo);
+    border-color: var(--amarillo);
+  }
+
+  .pos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 9px;
+    margin-top: 6px;
+    max-height: 56vh;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .pos-card {
+    background: var(--blanco);
+    border: 1.5px solid var(--negro);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .pos-card:active { transform: scale(0.97); }
+  .pos-card.seleccionado {
+    border-color: var(--amarillo);
+    box-shadow: 0 0 0 2.5px var(--negro);
+    background: #FFFDF0;
+  }
+  .pos-card img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    background: var(--negro);
+  }
+  .pos-card-body {
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+  .pos-card-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--negro);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pos-card-price { font-size: 12.5px; font-weight: 900; color: var(--verde); margin-top: auto; }
+  .pos-card-stock { font-size: 10px; color: var(--gris); font-weight: 700; }
 
   .card {
     background: var(--blanco);
@@ -312,136 +404,154 @@
 <div class="container">
 
   <div id="sec-facturar" class="seccion activa">
-    <div class="card">
-      <div class="card-title">
-        <span>🧾 Nueva Factura / Venta (COP)</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-amarillo btn-sm" onclick="abrirEscanerCodigo()">📷 Escanear</button>
-          <button class="btn btn-outline btn-sm" onclick="abrirModalCliente()">+ Cliente</button>
+    <div class="pos-layout">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🧾 Catálogo POS</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-amarillo btn-sm" onclick="abrirEscanerCodigo()">📷 Escanear</button>
+              <button class="btn btn-outline btn-sm" onclick="abrirModalCliente()">+ Cliente</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Código / SKU (pistola o manual)</label>
+              <input type="text" id="inp-codigo-barra" placeholder="Escanea o busca..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); buscarPorCodigoBarra(this.value); }">
+            </div>
+            <div>
+              <label>Buscar por nombre</label>
+              <input type="text" id="buscar-pos" placeholder="Ej: Camisa, Taza..." oninput="renderizarCatalogoPOS()">
+            </div>
+          </div>
+
+          <div class="cats-bar" id="pos-categorias"></div>
+          <div class="pos-grid" id="pos-grid-productos"></div>
+
+          <select id="sel-producto-factura" style="display:none;" onchange="actualizarSelectorVarianteFactura()"></select>
+
+          <div class="preview-factura" id="preview-producto-factura" style="margin-top:10px;">
+            <img id="img-ref-factura" class="thumb-prod" src="" alt="Ref" onerror="this.style.opacity='0.25'">
+            <div style="font-size:12px; flex:1;">
+              <strong id="txt-ref-titulo">Toca un producto del cuadro</strong><br>
+              <span id="txt-ref-stock" style="color:var(--gris);">Stock disponible: --</span>
+            </div>
+          </div>
+
+          <div id="box-variantes-factura" class="grid-2" style="margin-top:8px;">
+            <div id="box-color-factura"></div>
+            <div id="box-talla-factura">
+              <label>Talla / Nota</label>
+              <input type="text" id="fac-detalle" placeholder="Ej: Talla M / Logo pecho">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px; align-items:end;">
+            <div>
+              <label>Cantidad</label>
+              <input type="number" id="inp-cant-item" value="1" min="1">
+            </div>
+            <button class="btn btn-negro" style="margin-top:0;" onclick="agregarItemFactura()">+ Añadir Ítem</button>
+          </div>
+
+          <details class="solo-admin" style="margin-top:10px; background:var(--amarillo-suave); border:1px solid var(--amarillo); padding:8px 10px; border-radius:9px;">
+            <summary style="font-size:12px; font-weight:900; color:var(--negro); cursor:pointer;">⚡ Agregar Concepto Libre en COP (Solo Admin)</summary>
+            <div class="grid-3">
+              <div><label>Descripción</label><input type="text" id="libre-nombre" placeholder="Diseño"></div>
+              <div><label>Costo (COP)</label><input type="number" id="libre-costo" step="100" placeholder="5000"></div>
+              <div><label>Precio (COP)</label><input type="number" id="libre-precio" step="100" placeholder="25000"></div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="agregarConceptoLibre()">+ Incluir Concepto</button>
+          </details>
         </div>
       </div>
 
-      <label>Código de barras / SKU (pistola lectora o manual)</label>
-      <input type="text" id="inp-codigo-barra" placeholder="Escanea o escribe código y presiona Enter..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); buscarPorCodigoBarra(this.value); }">
+      <div class="pos-cart-sticky">
+        <div class="card">
+          <div class="card-title">Detalle de Factura</div>
 
-      <label>Cliente (CRM)</label>
-      <select id="sel-cliente-factura">
-        <option value="CLI-GEN">Cliente General (Contado rápido)</option>
-      </select>
-
-      <label>Producto / Servicio</label>
-      <select id="sel-producto-factura" onchange="actualizarSelectorVarianteFactura()"></select>
-
-      <div class="preview-factura" id="preview-producto-factura">
-        <img id="img-ref-factura" class="thumb-prod" src="" alt="Ref" onerror="this.style.opacity='0.25'">
-        <div style="font-size:12px;">
-          <strong id="txt-ref-titulo">Selecciona un producto</strong><br>
-          <span id="txt-ref-stock" style="color:var(--gris);">Stock disponible: --</span>
-        </div>
-      </div>
-
-      <div id="box-variantes-factura" class="grid-2" style="margin-top:8px;">
-        <div id="box-color-factura"></div>
-        <div id="box-talla-factura">
-          <label>Talla / Nota</label>
-          <input type="text" id="fac-detalle" placeholder="Ej: Talla M / Logo pecho">
-        </div>
-      </div>
-
-      <div style="margin-top:8px;">
-        <label>Cantidad</label>
-        <input type="number" id="inp-cant-item" value="1" min="1">
-      </div>
-
-      <button class="btn btn-negro" onclick="agregarItemFactura()">+ Añadir Ítem a la Factura</button>
-
-      <details class="solo-admin" style="margin-top:10px; background:var(--amarillo-suave); border:1px solid var(--amarillo); padding:8px 10px; border-radius:9px;">
-        <summary style="font-size:12px; font-weight:900; color:var(--negro); cursor:pointer;">⚡ Agregar Concepto Libre en COP (Solo Admin)</summary>
-        <div class="grid-3">
-          <div><label>Descripción</label><input type="text" id="libre-nombre" placeholder="Diseño"></div>
-          <div><label>Costo (COP)</label><input type="number" id="libre-costo" step="100" placeholder="5000"></div>
-          <div><label>Precio (COP)</label><input type="number" id="libre-precio" step="100" placeholder="25000"></div>
-        </div>
-        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="agregarConceptoLibre()">+ Incluir Concepto</button>
-      </details>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Detalle de Factura</div>
-      <div id="lista-items-factura">
-        <p style="font-size:12.5px; color:var(--gris);">Aún no has agregado productos o servicios.</p>
-      </div>
-
-      <div class="grid-2" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--borde);">
-        <div>
-          <label>Tipo de Descuento</label>
-          <select id="tipo-descuento" onchange="recalcularFactura()">
-            <option value="monto">Monto fijo ($ COP)</option>
-            <option value="porcentaje">Porcentaje (%)</option>
+          <label style="margin-top:0;">Cliente (CRM)</label>
+          <select id="sel-cliente-factura" style="margin-bottom:8px;">
+            <option value="CLI-GEN">Cliente General (Contado rápido)</option>
           </select>
-        </div>
-        <div>
-          <label>Valor Descuento</label>
-          <input type="number" id="valor-descuento" value="0" min="0" step="100" oninput="recalcularFactura()">
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div>
-          <label>Modalidad de Pago</label>
-          <select id="modalidad-pago" onchange="toggleCamposAbono()">
-            <option value="Contado">Contado</option>
-            <option value="Abono">Con Abono</option>
-            <option value="Credito">Crédito</option>
-          </select>
-        </div>
-        <div id="box-monto-abono" style="display:none;">
-          <label>Monto Abonado ($ COP)</label>
-          <input type="number" id="monto-abono-inicial" value="0" min="0" step="100" oninput="recalcularFactura()">
-        </div>
-      </div>
+          <div id="lista-items-factura">
+            <p style="font-size:12.5px; color:var(--gris);">Aún no has agregado productos o servicios.</p>
+          </div>
 
-      <div class="grid-2">
-        <div>
-          <label>Moneda recibida</label>
-          <select id="moneda-pago-venta">
-            <option value="COP">Pesos (COP)</option>
-            <option value="VES">Bolívares (Bs. BCV)</option>
-            <option value="EUR">Euros (€ EUR)</option>
-            <option value="USD">Dólares ($ USD)</option>
-          </select>
-        </div>
-        <div>
-          <label>Método de pago</label>
-          <select id="metodo-pago-venta">
-            <option value="Efectivo">Efectivo</option>
-            <option value="Transferencia / Nequi">Transferencia / Nequi</option>
-            <option value="Pago Móvil">Pago Móvil</option>
-            <option value="Zelle / Binance">Zelle / Binance</option>
-          </select>
-        </div>
-      </div>
+          <div class="grid-2" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--borde);">
+            <div>
+              <label>Tipo de Descuento</label>
+              <select id="tipo-descuento" onchange="recalcularFactura()">
+                <option value="monto">Monto fijo ($ COP)</option>
+                <option value="porcentaje">Porcentaje (%)</option>
+              </select>
+            </div>
+            <div>
+              <label>Valor Descuento</label>
+              <input type="number" id="valor-descuento" value="0" min="0" step="100" oninput="recalcularFactura()">
+            </div>
+          </div>
 
-      <div class="totales-panel">
-        <div class="totales-linea"><span>Subtotal:</span><span id="fac-subtotal">$ 0 COP</span></div>
-        <div class="totales-linea solo-admin"><span>Costo Mercancía:</span><span id="fac-costo-total">$ 0 COP</span></div>
-        <div class="totales-linea"><span>Descuento:</span><span id="fac-descuento">-$ 0 COP</span></div>
-        <div class="totales-linea totales-final"><span>TOTAL PESOS:</span><span id="fac-total-cop">$ 0 COP</span></div>
-        <div class="totales-linea"><span>Equiv. Euro (€ EUR):</span><span id="fac-total-eur">€0,00 EUR</span></div>
-        <div class="totales-linea" style="color:#FDE047; font-weight:800;"><span>Bolívares (Tasa Euro BCV):</span><span id="fac-total-bs-eur">Bs. 0,00</span></div>
-        <div class="totales-linea"><span>Bolívares (Tasa Dólar BCV):</span><span id="fac-total-bs-usd">Bs. 0,00</span></div>
-        <div class="solo-admin" style="text-align:right;">
-          <span class="ganancia-tag" id="fac-ganancia-neta">Ganancia Neta Est.: $ 0 COP</span>
-        </div>
-        <div class="totales-linea" id="linea-saldo-fac" style="display:none; color:#FCA5A5; font-weight:800; margin-top:6px;">
-          <span>Saldo Pendiente:</span><span id="fac-saldo-cop">$ 0 COP</span>
-        </div>
-      </div>
+          <div class="grid-2">
+            <div>
+              <label>Modalidad de Pago</label>
+              <select id="modalidad-pago" onchange="toggleCamposAbono()">
+                <option value="Contado">Contado</option>
+                <option value="Abono">Con Abono</option>
+                <option value="Credito">Crédito</option>
+              </select>
+            </div>
+            <div id="box-monto-abono" style="display:none;">
+              <label>Monto Abonado ($ COP)</label>
+              <input type="number" id="monto-abono-inicial" value="0" min="0" step="100" oninput="recalcularFactura()">
+            </div>
+          </div>
 
-      <div class="grid-3">
-        <button class="btn btn-negro" onclick="guardarFactura({ enviarWA: false, imprimir: false })">💾 Guardar</button>
-        <button class="btn btn-amarillo" onclick="guardarFactura({ enviarWA: true, imprimir: false })">📲 WhatsApp</button>
-        <button class="btn btn-outline" onclick="guardarFactura({ enviarWA: false, imprimir: true })">🖨️ Ticket</button>
+          <div class="grid-2">
+            <div>
+              <label>Moneda recibida</label>
+              <select id="moneda-pago-venta">
+                <option value="COP">Pesos (COP)</option>
+                <option value="VES">Bolívares (Bs. BCV)</option>
+                <option value="EUR">Euros (€ EUR)</option>
+                <option value="USD">Dólares ($ USD)</option>
+              </select>
+            </div>
+            <div>
+              <label>Método de pago</label>
+              <select id="metodo-pago-venta">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia / Nequi">Transferencia / Nequi</option>
+                <option value="Pago Móvil">Pago Móvil</option>
+                <option value="Zelle / Binance">Zelle / Binance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="totales-panel">
+            <div class="totales-linea"><span>Subtotal:</span><span id="fac-subtotal">$ 0 COP</span></div>
+            <div class="totales-linea solo-admin"><span>Costo Mercancía:</span><span id="fac-costo-total">$ 0 COP</span></div>
+            <div class="totales-linea"><span>Descuento:</span><span id="fac-descuento">-$ 0 COP</span></div>
+            <div class="totales-linea totales-final"><span>TOTAL PESOS:</span><span id="fac-total-cop">$ 0 COP</span></div>
+            <div class="totales-linea"><span>Equiv. Euro (€ EUR):</span><span id="fac-total-eur">€0,00 EUR</span></div>
+            <div class="totales-linea" style="color:#FDE047; font-weight:800;"><span>Bolívares (Tasa Euro BCV):</span><span id="fac-total-bs-eur">Bs. 0,00</span></div>
+            <div class="totales-linea"><span>Bolívares (Tasa Dólar BCV):</span><span id="fac-total-bs-usd">Bs. 0,00</span></div>
+            <div class="solo-admin" style="text-align:right;">
+              <span class="ganancia-tag" id="fac-ganancia-neta">Ganancia Neta Est.: $ 0 COP</span>
+            </div>
+            <div class="totales-linea" id="linea-saldo-fac" style="display:none; color:#FCA5A5; font-weight:800; margin-top:6px;">
+              <span>Saldo Pendiente:</span><span id="fac-saldo-cop">$ 0 COP</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <button class="btn btn-negro" onclick="guardarFactura({ enviarWA: false, imprimir: false })">💾 Guardar</button>
+            <button class="btn btn-amarillo" onclick="guardarFactura({ enviarWA: true, imprimir: false })">📲 WhatsApp</button>
+            <button class="btn btn-outline" onclick="guardarFactura({ enviarWA: false, imprimir: true })">🖨️ Ticket</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -820,6 +930,7 @@
   let usuarioActual = { Nombre: "Lady (Admin)", Rol: "admin" };
   let fotoPendienteBase64 = null;
   let variantesDraft = [];
+  let categoriaPOSActiva = "TODAS";
 
   let db = {
     productos: [],
@@ -1262,9 +1373,81 @@
     selDev.innerHTML = optsSimple;
     selDef.innerHTML = optsSimple;
 
+    renderizarCategoriasPOS();
+    renderizarCatalogoPOS();
     actualizarSelectorVarianteFactura();
     actualizarVarianteDevolucion();
     actualizarVarianteDefectuoso();
+  }
+
+  function renderizarCategoriasPOS() {
+    const listaProd = productosVisiblesParaRol();
+    const catsUnicas = Array.from(new Set(listaProd.map(p => p.hoja || "GENERAL")));
+    const cont = document.getElementById("pos-categorias");
+    if (!cont) return;
+    if (categoriaPOSActiva !== "TODAS" && !catsUnicas.includes(categoriaPOSActiva)) {
+      categoriaPOSActiva = "TODAS";
+    }
+    const botones = [
+      `<button type="button" class="cat-btn ${categoriaPOSActiva === 'TODAS' ? 'activa' : ''}" onclick="filtrarCategoriaPOS('TODAS')">TODAS (${listaProd.length})</button>`
+    ];
+    catsUnicas.forEach(cat => {
+      const count = listaProd.filter(p => (p.hoja || "GENERAL") === cat).length;
+      botones.push(
+        `<button type="button" class="cat-btn ${categoriaPOSActiva === cat ? 'activa' : ''}" onclick="filtrarCategoriaPOS('${cat.replace(/'/g, "\\'")}')">${cat} (${count})</button>`
+      );
+    });
+    cont.innerHTML = botones.join("");
+  }
+
+  function filtrarCategoriaPOS(cat) {
+    categoriaPOSActiva = cat;
+    renderizarCategoriasPOS();
+    renderizarCatalogoPOS();
+  }
+
+  function renderizarCatalogoPOS() {
+    const grid = document.getElementById("pos-grid-productos");
+    if (!grid) return;
+    const q = (document.getElementById("buscar-pos")?.value || "").toLowerCase().trim();
+    const selUid = document.getElementById("sel-producto-factura").value;
+    const lista = productosVisiblesParaRol().filter(p => {
+      if (categoriaPOSActiva !== "TODAS" && (p.hoja || "GENERAL") !== categoriaPOSActiva) return false;
+      if (!q) return true;
+      return (
+        p.nombre.toLowerCase().includes(q) ||
+        String(p.codigo || "").toLowerCase().includes(q) ||
+        String(p.detalle || "").toLowerCase().includes(q) ||
+        String(p.hoja || "").toLowerCase().includes(q)
+      );
+    });
+
+    if (lista.length === 0) {
+      grid.innerHTML = `<p style="font-size:12px; color:var(--gris); grid-column:1/-1; margin:8px 0;">No hay productos en esta categoría o búsqueda.</p>`;
+      return;
+    }
+
+    grid.innerHTML = lista.map(p => {
+      const srcImg = convertirUrlDrive(p.imagen);
+      const selectedClass = p.uid === selUid ? "seleccionado" : "";
+      const badgePriv = (usuarioActual.Rol === "admin" && p.esPrivado) ? "🔒 " : "";
+      return `
+        <div class="pos-card ${selectedClass}" onclick="seleccionarProductoPOS('${p.uid}')">
+          <img src="${srcImg}" alt="${p.nombre}" onerror="this.style.opacity='0.25'">
+          <div class="pos-card-body">
+            <div class="pos-card-title">${badgePriv}${p.nombre}</div>
+            <div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div>
+            <div class="pos-card-price">${fmtCOP(p.precio)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function seleccionarProductoPOS(uid) {
+    document.getElementById("sel-producto-factura").value = uid;
+    actualizarSelectorVarianteFactura();
+    renderizarCatalogoPOS();
   }
 
   function renderControlesVariante(prod, prefix, onChangeFnName) {
@@ -1370,6 +1553,7 @@
     }
     document.getElementById("sel-producto-factura").value = encontrado.uid;
     actualizarSelectorVarianteFactura();
+    renderizarCatalogoPOS();
     document.getElementById("inp-cant-item").value = 1;
     agregarItemFactura();
     document.getElementById("inp-codigo-barra").value = "";
