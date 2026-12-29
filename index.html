@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="manifest" href="./manifest.json">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
@@ -402,7 +404,6 @@
 <div class="status-bar" id="status-bar">Sincronizando con Google Sheets...</div>
 
 <div class="container">
-
   <div id="sec-facturar" class="seccion activa">
     <div class="pos-layout">
       <div>
@@ -414,7 +415,6 @@
               <button class="btn btn-outline btn-sm" onclick="abrirModalCliente()">+ Cliente</button>
             </div>
           </div>
-
           <div class="grid-2">
             <div>
               <label>Código / SKU (pistola o manual)</label>
@@ -425,12 +425,9 @@
               <input type="text" id="buscar-pos" placeholder="Ej: Camisa, Taza..." oninput="renderizarCatalogoPOS()">
             </div>
           </div>
-
           <div class="cats-bar" id="pos-categorias"></div>
           <div class="pos-grid" id="pos-grid-productos"></div>
-
           <select id="sel-producto-factura" style="display:none;" onchange="actualizarSelectorVarianteFactura()"></select>
-
           <div class="preview-factura" id="preview-producto-factura" style="margin-top:10px;">
             <img id="img-ref-factura" class="thumb-prod" src="" alt="Ref" onerror="this.style.opacity='0.25'">
             <div style="font-size:12px; flex:1;">
@@ -438,7 +435,6 @@
               <span id="txt-ref-stock" style="color:var(--gris);">Stock disponible: --</span>
             </div>
           </div>
-
           <div id="box-variantes-factura" class="grid-2" style="margin-top:8px;">
             <div id="box-color-factura"></div>
             <div id="box-talla-factura">
@@ -446,7 +442,6 @@
               <input type="text" id="fac-detalle" placeholder="Ej: Talla M / Logo pecho">
             </div>
           </div>
-
           <div class="grid-2" style="margin-top:8px; align-items:end;">
             <div>
               <label>Cantidad</label>
@@ -454,7 +449,6 @@
             </div>
             <button class="btn btn-negro" style="margin-top:0;" onclick="agregarItemFactura()">+ Añadir Ítem</button>
           </div>
-
           <details class="solo-admin" style="margin-top:10px; background:var(--amarillo-suave); border:1px solid var(--amarillo); padding:8px 10px; border-radius:9px;">
             <summary style="font-size:12px; font-weight:900; color:var(--negro); cursor:pointer;">⚡ Agregar Concepto Libre en COP (Solo Admin)</summary>
             <div class="grid-3">
@@ -470,16 +464,13 @@
       <div class="pos-cart-sticky">
         <div class="card">
           <div class="card-title">Detalle de Factura</div>
-
           <label style="margin-top:0;">Cliente (CRM)</label>
           <select id="sel-cliente-factura" style="margin-bottom:8px;">
             <option value="CLI-GEN">Cliente General (Contado rápido)</option>
           </select>
-
           <div id="lista-items-factura">
             <p style="font-size:12.5px; color:var(--gris);">Aún no has agregado productos o servicios.</p>
           </div>
-
           <div class="grid-2" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--borde);">
             <div>
               <label>Tipo de Descuento</label>
@@ -493,7 +484,6 @@
               <input type="number" id="valor-descuento" value="0" min="0" step="100" oninput="recalcularFactura()">
             </div>
           </div>
-
           <div class="grid-2">
             <div>
               <label>Modalidad de Pago</label>
@@ -508,7 +498,6 @@
               <input type="number" id="monto-abono-inicial" value="0" min="0" step="100" oninput="recalcularFactura()">
             </div>
           </div>
-
           <div class="grid-2">
             <div>
               <label>Moneda recibida</label>
@@ -529,7 +518,6 @@
               </select>
             </div>
           </div>
-
           <div class="totales-panel">
             <div class="totales-linea"><span>Subtotal:</span><span id="fac-subtotal">$ 0 COP</span></div>
             <div class="totales-linea solo-admin"><span>Costo Mercancía:</span><span id="fac-costo-total">$ 0 COP</span></div>
@@ -545,7 +533,6 @@
               <span>Saldo Pendiente:</span><span id="fac-saldo-cop">$ 0 COP</span>
             </div>
           </div>
-
           <div class="grid-3">
             <button class="btn btn-negro" onclick="guardarFactura({ enviarWA: false, imprimir: false })">💾 Guardar</button>
             <button class="btn btn-amarillo" onclick="guardarFactura({ enviarWA: true, imprimir: false })">📲 WhatsApp</button>
@@ -557,51 +544,30 @@
   </div>
 
   <div id="sec-creditos" class="seccion">
-    <div class="card">
-      <div class="card-title">⏳ Cuentas por Cobrar (Créditos y Abonos)</div>
-      <div id="lista-creditos">Cargando...</div>
-    </div>
-
+    <div class="card"><div class="card-title">⏳ Cuentas por Cobrar (Créditos y Abonos)</div><div id="lista-creditos">Cargando...</div></div>
     <div class="card">
       <div class="card-title">↩️ Devolución de Productos (Reingresa Stock)</div>
       <div class="grid-3">
-        <div>
-          <label>Producto devuelto</label>
-          <select id="dev-producto" onchange="actualizarVarianteDevolucion()"></select>
-        </div>
+        <div><label>Producto devuelto</label><select id="dev-producto" onchange="actualizarVarianteDevolucion()"></select></div>
         <div id="box-dev-color"></div>
-        <div id="box-dev-talla">
-          <label>Talla / Detalle</label>
-          <input type="text" id="dev-detalle" placeholder="Ej: Talla M">
-        </div>
+        <div id="box-dev-talla"><label>Talla / Detalle</label><input type="text" id="dev-detalle" placeholder="Ej: Talla M"></div>
       </div>
       <div class="grid-3">
         <div><label>Cantidad</label><input type="number" id="dev-cant" value="1" min="1"></div>
         <div><label>Nº Factura</label><input type="text" id="dev-factura" placeholder="FAC-0001"></div>
         <div><label>Monto Devuelto (COP)</label><input type="number" id="dev-monto" value="0" step="100"></div>
       </div>
-      <label>Motivo de devolución</label>
-      <input type="text" id="dev-motivo" placeholder="Ej: Cambio de talla">
-      <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;">
-        <input type="checkbox" id="dev-reingresar" checked style="width:auto;">
-        <span>Reingresar automáticamente al inventario disponible</span>
-      </label>
+      <label>Motivo de devolución</label><input type="text" id="dev-motivo" placeholder="Ej: Cambio de talla">
+      <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;"><input type="checkbox" id="dev-reingresar" checked style="width:auto;"><span>Reingresar automáticamente al inventario disponible</span></label>
       <button class="btn btn-amarillo" onclick="guardarDevolucion()">Registrar Devolución</button>
       <div id="lista-devoluciones" style="margin-top:10px;"></div>
     </div>
-
     <div class="card">
       <div class="card-title">🛠️ Productos Defectuosos / Merma (Baja de Stock)</div>
       <div class="grid-3">
-        <div>
-          <label>Producto dañado</label>
-          <select id="def-producto" onchange="actualizarVarianteDefectuoso()"></select>
-        </div>
+        <div><label>Producto dañado</label><select id="def-producto" onchange="actualizarVarianteDefectuoso()"></select></div>
         <div id="box-def-color"></div>
-        <div id="box-def-talla">
-          <label>Talla / Detalle</label>
-          <input type="text" id="def-detalle" placeholder="Ej: Talla L">
-        </div>
+        <div id="box-def-talla"><label>Talla / Detalle</label><input type="text" id="def-detalle" placeholder="Ej: Talla L"></div>
       </div>
       <div class="grid-2">
         <div><label>Cantidad dañada</label><input type="number" id="def-cant" value="1" min="1"></div>
@@ -610,25 +576,14 @@
       <button class="btn btn-rojo" onclick="guardarDefectuoso()">Dar de Baja por Defecto</button>
       <div id="lista-defectuosos" style="margin-top:10px;"></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">📜 Ventas Recientes</div>
-      <div id="lista-ventas-historial"></div>
-    </div>
+    <div class="card"><div class="card-title">📜 Ventas Recientes</div><div id="lista-ventas-historial"></div></div>
   </div>
 
   <div id="sec-inventario" class="seccion">
     <div class="valor-inv-banner solo-admin">
-      <div>
-        <small>VALOR TOTAL INVENTARIO (COSTO)</small>
-        <strong id="inv-total-costo">$ 0 COP</strong>
-      </div>
-      <div>
-        <small>VALOR TOTAL INVENTARIO (VENTA)</small>
-        <strong id="inv-total-venta">$ 0 COP</strong>
-      </div>
+      <div><small>VALOR TOTAL INVENTARIO (COSTO)</small><strong id="inv-total-costo">$ 0 COP</strong></div>
+      <div><small>VALOR TOTAL INVENTARIO (VENTA)</small><strong id="inv-total-venta">$ 0 COP</strong></div>
     </div>
-
     <div class="card">
       <div class="card-title">
         <span>📦 Inventario (<span id="conteo-inv">0</span>)</span>
@@ -653,15 +608,14 @@
           <option value="SIN_ETIQUETA">Sin etiqueta</option>
         </select>
       </div>
-      <div id="lista-inventario" style="margin-top:10px;"></div>
+      <div id="lista-inventario" style="margin-top:10px;">Cargando inventario...</div>
     </div>
   </div>
 
   <div id="sec-compras" class="seccion">
     <div class="card solo-admin">
       <div class="card-title">📥 Registrar Compra a Proveedor</div>
-      <label>Proveedor</label>
-      <input type="text" id="comp-proveedor" placeholder="Nombre del proveedor">
+      <label>Proveedor</label><input type="text" id="comp-proveedor" placeholder="Nombre del proveedor">
       <div id="comp-items-container" style="margin-top:10px;"></div>
       <button class="btn btn-outline btn-sm" onclick="agregarFilaCompraManual()">+ Agregar Producto</button>
       <div class="grid-2" style="margin-top:10px;">
@@ -670,7 +624,6 @@
       </div>
       <button class="btn btn-verde" onclick="guardarCompraInventario()">Guardar Compra</button>
     </div>
-
     <div class="card">
       <div class="card-title">💸 Registrar Gasto Operativo</div>
       <div class="grid-2">
@@ -687,69 +640,38 @@
         </div>
         <div><label>Monto ($ COP)</label><input type="number" id="gasto-monto" step="100" placeholder="20000"></div>
       </div>
-      <label>Descripción</label>
-      <input type="text" id="gasto-desc" placeholder="Ej: Bobina DTF / Internet">
+      <label>Descripción</label><input type="text" id="gasto-desc" placeholder="Ej: Bobina DTF / Internet">
       <button class="btn btn-negro" onclick="guardarGasto()">Guardar Gasto</button>
     </div>
   </div>
 
   <div id="sec-balance" class="seccion solo-admin">
     <div class="kpi-grid">
-      <div class="kpi-box verde">
-        <div class="kpi-label">Ingresos Cobrados</div>
-        <div class="kpi-val" id="kpi-cobrado">$ 0 COP</div>
-        <div class="kpi-sub">Dinero recibido</div>
-      </div>
-      <div class="kpi-box amarillo">
-        <div class="kpi-label">Por Cobrar</div>
-        <div class="kpi-val" id="kpi-por-cobrar">$ 0 COP</div>
-        <div class="kpi-sub">Créditos pendientes</div>
-      </div>
-      <div class="kpi-box rojo">
-        <div class="kpi-label">Costos + Gastos + Merma</div>
-        <div class="kpi-val" id="kpi-egresos">$ 0 COP</div>
-        <div class="kpi-sub" id="kpi-merma-sub">Merma: $ 0 COP</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Valor Inventario (Costo)</div>
-        <div class="kpi-val" id="kpi-valor-inv">$ 0 COP</div>
-        <div class="kpi-sub" id="kpi-valor-inv-venta">Venta est.: $ 0 COP</div>
-      </div>
+      <div class="kpi-box verde"><div class="kpi-label">Ingresos Cobrados</div><div class="kpi-val" id="kpi-cobrado">$ 0 COP</div><div class="kpi-sub">Dinero recibido</div></div>
+      <div class="kpi-box amarillo"><div class="kpi-label">Por Cobrar</div><div class="kpi-val" id="kpi-por-cobrar">$ 0 COP</div><div class="kpi-sub">Créditos pendientes</div></div>
+      <div class="kpi-box rojo"><div class="kpi-label">Costos + Gastos + Merma</div><div class="kpi-val" id="kpi-egresos">$ 0 COP</div><div class="kpi-sub" id="kpi-merma-sub">Merma: $ 0 COP</div></div>
+      <div class="kpi-box"><div class="kpi-label">Valor Inventario (Costo)</div><div class="kpi-val" id="kpi-valor-inv">$ 0 COP</div><div class="kpi-sub" id="kpi-valor-inv-venta">Venta est.: $ 0 COP</div></div>
     </div>
-
     <div class="card">
       <div class="card-title"><span>🔐 Usuarios y Asesores</span></div>
       <div class="grid-3">
         <div><label>Nombre</label><input type="text" id="usr-nombre" placeholder="Ej: Carlos"></div>
-        <div>
-          <label>Rol</label>
-          <select id="usr-rol">
-            <option value="asesor">Asesor (Facturar, Gastos, Dev)</option>
-            <option value="admin">Administrador</option>
-          </select>
-        </div>
+        <div><label>Rol</label><select id="usr-rol"><option value="asesor">Asesor (Facturar, Gastos, Dev)</option><option value="admin">Administrador</option></select></div>
         <div><label>PIN</label><input type="text" id="usr-pin" placeholder="Ej: 5678"></div>
       </div>
       <button class="btn btn-amarillo btn-sm" style="margin-top:8px;" onclick="crearUsuario()">+ Crear Usuario</button>
       <div id="lista-usuarios" style="margin-top:10px;"></div>
     </div>
-
     <div class="card">
-      <div class="card-title">
-        <span>👥 Clientes (CRM)</span>
-        <button class="btn btn-negro btn-sm" onclick="abrirModalCliente()">+ Cliente</button>
-      </div>
+      <div class="card-title"><span>👥 Clientes (CRM)</span><button class="btn btn-negro btn-sm" onclick="abrirModalCliente()">+ Cliente</button></div>
       <div id="lista-clientes-crm"></div>
     </div>
-
     <div class="card">
       <div class="card-title">⚙️ Conexión</div>
-      <label>URL Google Apps Script</label>
-      <input type="text" id="cfg-script-url">
+      <label>URL Google Apps Script</label><input type="text" id="cfg-script-url">
       <button class="btn btn-amarillo" onclick="guardarConfiguracion()">Guardar URL</button>
     </div>
   </div>
-
 </div>
 
 <nav class="nav-bar">
@@ -762,10 +684,7 @@
 
 <div id="modal-escaner" class="modal-bg">
   <div class="modal-box">
-    <div class="card-title">
-      <span>📷 Escanear Código de Barras / QR</span>
-      <button class="btn btn-outline btn-sm" onclick="cerrarEscaner()">×</button>
-    </div>
+    <div class="card-title"><span>📷 Escanear Código de Barras / QR</span><button class="btn btn-outline btn-sm" onclick="cerrarEscaner()">×</button></div>
     <p style="font-size:12px; color:var(--gris); margin:0;">Apunta la cámara al código de barras o QR del producto.</p>
     <div id="reader"></div>
     <div id="escaner-resultado" style="font-size:12.5px; font-weight:800; margin-top:8px;"></div>
@@ -774,32 +693,19 @@
 
 <div id="modal-cliente" class="modal-bg">
   <div class="modal-box">
-    <div class="card-title">
-      <span>👤 Nuevo Cliente</span>
-      <button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button>
-    </div>
-    <label>Nombre completo</label>
-    <input type="text" id="cli-nombre">
-    <label>WhatsApp / Teléfono</label>
-    <input type="text" id="cli-tel">
-    <label>Ciudad</label>
-    <input type="text" id="cli-ciudad" placeholder="Arauca / Guasdualito">
-    <label>Notas</label>
-    <textarea id="cli-notas" rows="2"></textarea>
+    <div class="card-title"><span>👤 Nuevo Cliente</span><button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
+    <label>Nombre completo</label><input type="text" id="cli-nombre">
+    <label>WhatsApp / Teléfono</label><input type="text" id="cli-tel">
+    <label>Ciudad</label><input type="text" id="cli-ciudad" placeholder="Arauca / Guasdualito">
+    <label>Notas</label><textarea id="cli-notas" rows="2"></textarea>
     <button class="btn btn-amarillo" onclick="crearCliente()">Guardar Cliente</button>
   </div>
 </div>
 
 <div id="modal-producto" class="modal-bg">
   <div class="modal-box">
-    <div class="card-title">
-      <span id="titulo-modal-producto">📦 Nuevo Producto con Foto</span>
-      <button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button>
-    </div>
-    <input type="hidden" id="prod-edit-uid">
-    <input type="hidden" id="prod-edit-fila">
-    <input type="hidden" id="prod-hoja-origen">
-
+    <div class="card-title"><span id="titulo-modal-producto">📦 Nuevo Producto con Foto</span><button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
+    <input type="hidden" id="prod-edit-uid"><input type="hidden" id="prod-edit-fila"><input type="hidden" id="prod-hoja-origen">
     <label>Hoja / Visibilidad (Público en Tienda o Privado en CRM)</label>
     <select id="prod-hoja" onchange="onCambiarHojaModal()">
       <option value="PERSONALIZACION">Personalización (Tienda Pública)</option>
@@ -809,100 +715,48 @@
       <option value="DISEÑO Y IMPRESION">Diseño e Impresión (Tienda Pública)</option>
       <option value="PRIVADO">Privado (Solo CRM - No sale en Tienda)</option>
     </select>
-
     <div class="grid-2">
-      <div>
-        <label>Etiqueta Web (Tienda)</label>
-        <select id="prod-etiqueta">
-          <option value="">Normal (Sin etiqueta)</option>
-          <option value="NUEVO">🆕 Nuevo</option>
-          <option value="MAS_VENDIDO">🔥 Más Vendido</option>
-          <option value="DESTACADO">⭐ Destacado</option>
-        </select>
-      </div>
-      <div>
-        <label>Orden Destacado (1 = Primero)</label>
-        <input type="number" id="prod-orden-destacado" min="0" step="1" placeholder="Ej: 1, 2, 3...">
-      </div>
+      <div><label>Etiqueta Web (Tienda)</label><select id="prod-etiqueta"><option value="">Normal (Sin etiqueta)</option><option value="NUEVO">🆕 Nuevo</option><option value="MAS_VENDIDO">🔥 Más Vendido</option><option value="DESTACADO">⭐ Destacado</option></select></div>
+      <div><label>Orden Destacado (1 = Primero)</label><input type="number" id="prod-orden-destacado" min="0" step="1" placeholder="Ej: 1, 2, 3..."></div>
     </div>
-
-    <label>Código de Barras / SKU Base</label>
-    <input type="text" id="prod-codigo" placeholder="Ej: CAM-BAS-01">
-
-    <label>Nombre del Producto / Referencia</label>
-    <input type="text" id="prod-nombre" placeholder="Ej: Camisa Básica Algodón">
-
-    <label>Detalle / Material / Gramaje</label>
-    <input type="text" id="prod-detalle" placeholder="Ej: 100% Algodón / 180g">
-
-    <label>Foto Principal del Producto (Cámara, Galería o Enlace)</label>
+    <label>Código de Barras / SKU Base</label><input type="text" id="prod-codigo" placeholder="Ej: CAM-BAS-01">
+    <label>Nombre del Producto / Referencia</label><input type="text" id="prod-nombre" placeholder="Ej: Camisa Básica Algodón">
+    <label>Detalle / Material / Gramaje</label><input type="text" id="prod-detalle" placeholder="Ej: 100% Algodón / 180g">
+    <label>Foto Principal del Producto</label>
     <div class="grid-2" style="margin-bottom:6px;">
       <button type="button" class="btn btn-negro btn-sm" style="width:100%;" onclick="document.getElementById('inp-foto-camara').click()">📷 Tomar Foto</button>
       <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="document.getElementById('inp-foto-galeria').click()">🖼️ Galería / Equipo</button>
     </div>
     <input type="file" id="inp-foto-camara" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoFoto(this)">
     <input type="file" id="inp-foto-galeria" accept="image/*" style="display:none;" onchange="procesarArchivoFoto(this)">
-
     <input type="text" id="prod-imagen" placeholder="O pega enlace de Google Drive / URL..." oninput="previsualizarImagenModal()">
-    <div class="preview-factura">
-      <img id="img-preview-modal" class="thumb-prod" src="" alt="Vista previa" onerror="this.style.opacity='0.25'">
-      <small id="estado-subida-foto" style="color:var(--gris);">Puedes tomar foto directa, elegirla de tu teléfono/PC o pegar un enlace.</small>
-    </div>
-
+    <div class="preview-factura"><img id="img-preview-modal" class="thumb-prod" src="" alt="Vista previa" onerror="this.style.opacity='0.25'"><small id="estado-subida-foto" style="color:var(--gris);">Puedes tomar foto directa, elegirla o pegar un enlace.</small></div>
     <div class="grid-2">
       <div><label>Costo Base ($ COP)</label><input type="number" id="prod-costo" step="100" value="0" oninput="sincronizarVariantesDesdeDOM()"></div>
       <div><label>Precio Venta Base ($ COP)</label><input type="number" id="prod-precio" step="100" value="0" oninput="sincronizarVariantesDesdeDOM(); actualizarConversionPrecioModal()"></div>
     </div>
-    <div id="equivalencias-modal-prod" style="font-size:11.5px; color:var(--gris); font-weight:700; margin-top:4px;">
-      Equiv.: €0,00 EUR | Bs. 0,00 (Euro BCV) | Bs. 0,00 (Dólar BCV)
-    </div>
-
+    <div id="equivalencias-modal-prod" style="font-size:11.5px; color:var(--gris); font-weight:700; margin-top:4px;">Equiv.: €0,00 EUR | Bs. 0,00 (Euro BCV) | Bs. 0,00 (Dólar BCV)</div>
     <div id="box-variantes-editor" style="margin-top:12px; padding-top:10px; border-top:1.5px dashed var(--negro);">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
         <strong style="font-size:13px;">🎨 Colores, Precios y Tallas</strong>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-amarillo btn-sm" onclick="agregarVarianteColor()">+ Agregar Color</button>
-        </div>
+        <button type="button" class="btn btn-amarillo btn-sm" onclick="agregarVarianteColor()">+ Agregar Color</button>
       </div>
-      <small style="color:var(--gris); display:block; margin-top:3px;">
-        Agrega varios colores del mismo ítem, define precio, imagen opcional y tallas de cada color. En la tienda cada color se mostrará como tarjeta separada.
-      </small>
       <div id="lista-variantes-color"></div>
     </div>
-
-    <div id="box-prod-stock-general" style="margin-top:8px;">
-      <label>Cantidad / Stock Total</label>
-      <input type="number" id="prod-stock" value="10">
-    </div>
-
-    <div id="box-prod-tallas" style="display:none; margin-top:8px;">
-      <label>Cantidades por Talla (Producto simple por tallas)</label>
-      <div id="grid-tallas-editar" class="grid-3"></div>
-    </div>
-
+    <div id="box-prod-stock-general" style="margin-top:8px;"><label>Cantidad / Stock Total</label><input type="number" id="prod-stock" value="10"></div>
+    <div id="box-prod-tallas" style="display:none; margin-top:8px;"><label>Cantidades por Talla</label><div id="grid-tallas-editar" class="grid-3"></div></div>
     <button id="btn-guardar-prod" class="btn btn-amarillo" onclick="guardarProductoModal()">💾 Guardar y Sincronizar</button>
   </div>
 </div>
 
 <div id="modal-abono" class="modal-bg">
   <div class="modal-box">
-    <div class="card-title">
-      <span>💵 Registrar Abono</span>
-      <button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button>
-    </div>
+    <div class="card-title"><span>💵 Registrar Abono</span><button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
     <p id="abono-info-factura" style="font-size:13px; font-weight:700;"></p>
-    <input type="hidden" id="abono-id-factura">
-    <input type="hidden" id="abono-cliente-nombre">
-    <label>Monto del Abono ($ COP)</label>
-    <input type="number" id="abono-monto-cop" step="100">
-    <label>Moneda</label>
-    <select id="abono-moneda">
-      <option value="COP">Pesos (COP)</option>
-      <option value="VES">Bolívares (Bs.)</option>
-      <option value="EUR">Euros (€ EUR)</option>
-    </select>
-    <label>Método de pago</label>
-    <input type="text" id="abono-metodo" placeholder="Efectivo / Nequi / Pago Móvil">
+    <input type="hidden" id="abono-id-factura"><input type="hidden" id="abono-cliente-nombre">
+    <label>Monto del Abono ($ COP)</label><input type="number" id="abono-monto-cop" step="100">
+    <label>Moneda</label><select id="abono-moneda"><option value="COP">Pesos (COP)</option><option value="VES">Bolívares (Bs.)</option><option value="EUR">Euros (€ EUR)</option></select>
+    <label>Método de pago</label><input type="text" id="abono-metodo" placeholder="Efectivo / Nequi / Pago Móvil">
     <button class="btn btn-verde" onclick="confirmarAbono()">Registrar Abono</button>
   </div>
 </div>
@@ -911,74 +765,36 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v4";
-  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v4";
-
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v5";
+  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v5";
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
   let SCRIPT_URL = localStorage.getItem("belloi_script_url") || URL_APPS_SCRIPT_FIJA;
-  if (!SCRIPT_URL || SCRIPT_URL.includes("AKfycbweoZVNNFGGKV9sjvgm7GDVW_IxugRZ2WIha2QZmrk5cVBQPnHGjR5ErZcaZqa4cz7o")) {
-    SCRIPT_URL = URL_APPS_SCRIPT_FIJA;
-    localStorage.setItem("belloi_script_url", SCRIPT_URL);
-  }
-
   let tasaCOP = parseFloat(localStorage.getItem("tasa_cop_belloi")) || 4200;
   let tasaBCV = parseFloat(localStorage.getItem("tasa_bcv_belloi")) || 926.36;
   let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || 1016.86;
-
   let usuarioActual = { Nombre: "Lady (Admin)", Rol: "admin" };
   let fotoPendienteBase64 = null;
   let variantesDraft = [];
   let categoriaPOSActiva = "TODAS";
-
-  let db = {
-    productos: [],
-    clientes: [],
-    ventas: [],
-    abonos: [],
-    compras: [],
-    gastos: [],
-    usuarios: [{ ID_Usuario: "USR-01", Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }],
-    devoluciones: [],
-    defectuosos: []
-  };
-
-  let itemsFactura = [];
-  let itemsCompra = [];
-  let html5QrCode = null;
+  let db = { productos: [], clientes: [], ventas: [], abonos: [], compras: [], gastos: [], usuarios: [{ ID_Usuario: "USR-01", Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }], devoluciones: [], defectuosos: [] };
+  let itemsFactura = [], itemsCompra = [], html5QrCode = null;
 
   document.getElementById("cfg-script-url").value = SCRIPT_URL;
-
-  function limpiarCachesAntiguas() {
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith("belloi_crm_cache_") && k !== CACHE_DB_KEY) {
-        localStorage.removeItem(k);
-      }
-    });
-  }
-  limpiarCachesAntiguas();
 
   function convertirUrlDrive(url) {
     const limpio = String(url || "").trim();
     if (!limpio) return "";
     if (limpio.startsWith("data:image")) return limpio;
     const match = limpio.match(/\/d\/([a-zA-Z0-9_-]+)/) || limpio.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (match && match[1]) {
-      return `https://lh3.googleusercontent.com/d/${match[1]}=w400`;
-    }
-    return limpio;
+    return match && match[1] ? `https://lh3.googleusercontent.com/d/${match[1]}=w400` : limpio;
   }
 
   function cargarCacheLocal() {
     try {
-      const raw = localStorage.getItem(CACHE_DB_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.productos)) {
-          db = { ...db, ...parsed };
-        }
-      }
+      const parsed = JSON.parse(localStorage.getItem(CACHE_DB_KEY) || "null");
+      if (parsed && Array.isArray(parsed.productos)) db = { ...db, ...parsed };
     } catch (e) {}
     actualizarContadorCola();
   }
@@ -1000,18 +816,13 @@
     const cola = obtenerColaOffline();
     cola.push({ id: "OFF-" + Date.now(), payload });
     guardarColaOffline(cola);
-    mostrarEstado("Sin internet: guardado en cola local para sincronizar luego.", true);
   }
 
   function actualizarContadorCola() {
     const cola = obtenerColaOffline();
     const badge = document.getElementById("badge-cola");
-    if (cola.length > 0) {
-      badge.style.display = "inline-block";
-      badge.innerText = `☁️ ${cola.length}`;
-    } else {
-      badge.style.display = "none";
-    }
+    badge.style.display = cola.length > 0 ? "inline-block" : "none";
+    if (cola.length > 0) badge.innerText = `☁️ ${cola.length}`;
   }
 
   function mostrarEstado(texto, offline = false) {
@@ -1024,7 +835,7 @@
   function ocultarEstado() {
     const bar = document.getElementById("status-bar");
     if (!navigator.onLine) {
-      bar.innerText = "Modo sin conexión: trabajando con datos locales";
+      bar.innerText = "Modo sin conexión";
       bar.style.display = "block";
       bar.classList.add("offline");
     } else {
@@ -1033,29 +844,12 @@
     }
   }
 
-  window.addEventListener("online", () => { ocultarEstado(); subirPendientesOffline(); });
-  window.addEventListener("offline", () => { mostrarEstado("Conexión perdida: modo offline activado", true); });
-
   function verificarPin() {
     const pinIngresado = String(document.getElementById("input-pin").value || "").trim();
-    const listaUsuarios = (db.usuarios && db.usuarios.length > 0)
-      ? db.usuarios
-      : [{ Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }];
-
-    const encontrado = listaUsuarios.find(u =>
-      String(u.Pin).trim() === pinIngresado && String(u.Activo || "SI").toUpperCase() !== "NO"
-    );
-
-    if (!encontrado) {
-      alert("PIN incorrecto.");
-      return;
-    }
-
-    usuarioActual = {
-      Nombre: encontrado.Nombre || "Usuario",
-      Rol: String(encontrado.Rol || "asesor").toLowerCase()
-    };
-
+    const listaUsuarios = (db.usuarios && db.usuarios.length > 0) ? db.usuarios : [{ Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }];
+    const encontrado = listaUsuarios.find(u => String(u.Pin).trim() === pinIngresado && String(u.Activo || "SI").toUpperCase() !== "NO");
+    if (!encontrado) { alert("PIN incorrecto."); return; }
+    usuarioActual = { Nombre: encontrado.Nombre || "Usuario", Rol: String(encontrado.Rol || "asesor").toLowerCase() };
     aplicarPermisosRol();
     document.getElementById("login-screen").style.display = "none";
     iniciarApp();
@@ -1064,12 +858,8 @@
   function aplicarPermisosRol() {
     const esAdmin = usuarioActual.Rol === "admin";
     document.body.classList.toggle("modo-asesor", !esAdmin);
-    document.getElementById("badge-usuario").innerText =
-      `${usuarioActual.Nombre} (${esAdmin ? "Admin" : "Asesor"})`;
-
-    if (!esAdmin) {
-      cambiarTab("sec-facturar", document.querySelector(".nav-btn"));
-    }
+    document.getElementById("badge-usuario").innerText = `${usuarioActual.Nombre} (${esAdmin ? "Admin" : "Asesor"})`;
+    if (!esAdmin) cambiarTab("sec-facturar", document.querySelector(".nav-btn"));
   }
 
   function cerrarSesion() {
@@ -1080,7 +870,6 @@
   function guardarConfiguracion() {
     SCRIPT_URL = document.getElementById("cfg-script-url").value.trim() || URL_APPS_SCRIPT_FIJA;
     localStorage.setItem("belloi_script_url", SCRIPT_URL);
-    alert("URL guardada.");
     sincronizarTodo(true);
   }
 
@@ -1092,25 +881,15 @@
     if (btn) btn.classList.add("activo");
   }
 
-  function fmtCOP(cop) {
-    return "$ " + Math.round(parseFloat(cop) || 0).toLocaleString("es-CO") + " COP";
-  }
-
+  function fmtCOP(cop) { return "$ " + Math.round(parseFloat(cop) || 0).toLocaleString("es-CO") + " COP"; }
   function copToEURDirecto(cop) {
     const pesoPorBolivar = (tasaCOP && tasaBCV) ? (tasaCOP / tasaBCV) : 4.53;
-    const bolivarPorPeso = pesoPorBolivar > 0 ? (1 / pesoPorBolivar) : 0.22;
-    const bolivaresEquiv = (parseFloat(cop) || 0) * bolivarPorPeso;
-    return bolivaresEquiv / (tasaEUR || 1016.86);
+    return ((parseFloat(cop) || 0) * (1 / pesoPorBolivar)) / (tasaEUR || 1016.86);
   }
-
-  function fmtEUR(cop) {
-    return "€" + copToEURDirecto(cop).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EUR";
-  }
-
+  function fmtEUR(cop) { return "€" + copToEURDirecto(cop).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EUR"; }
   function fmtBSDesdeCOP(cop, tasaRef) {
     const pesoPorBolivar = (tasaCOP && tasaBCV) ? (tasaCOP / tasaBCV) : 4.53;
-    const bolivarPorPeso = pesoPorBolivar > 0 ? (1 / pesoPorBolivar) : 0.22;
-    const bs = (parseFloat(cop) || 0) * bolivarPorPeso * ((tasaRef || tasaEUR) / (tasaBCV || 926.36));
+    const bs = (parseFloat(cop) || 0) * (1 / pesoPorBolivar) * ((tasaRef || tasaEUR) / (tasaBCV || 926.36));
     return "Bs. " + bs.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
@@ -1125,18 +904,13 @@
     if (!navigator.onLine) return;
     try {
       const r1 = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
-      if (r1.ok) {
-        const d1 = await r1.json();
-        const v1 = parseFloat(d1.promedio || d1.venta);
-        if (v1 > 0) { tasaBCV = v1; localStorage.setItem("tasa_bcv_belloi", tasaBCV); }
-      }
+      if (r1.ok) { const d1 = await r1.json(); const v1 = parseFloat(d1.promedio || d1.venta); if (v1 > 0) { tasaBCV = v1; localStorage.setItem("tasa_bcv_belloi", tasaBCV); } }
     } catch (e) {}
     try {
       const r2 = await fetch("https://open.er-api.com/v6/latest/USD");
       if (r2.ok) {
         const d2 = await r2.json();
-        const vCop = parseFloat(d2?.rates?.COP);
-        const vEur = parseFloat(d2?.rates?.EUR);
+        const vCop = parseFloat(d2?.rates?.COP), vEur = parseFloat(d2?.rates?.EUR);
         if (vCop > 1000) { tasaCOP = Math.round(vCop); localStorage.setItem("tasa_cop_belloi", tasaCOP); }
         if (vEur > 0 && tasaBCV > 0) { tasaEUR = parseFloat((tasaBCV / vEur).toFixed(2)); localStorage.setItem("tasa_eur_belloi", tasaEUR); }
       }
@@ -1148,20 +922,10 @@
   }
 
   function cambiarTasaManual(tipo) {
-    if (tipo === "COP") {
-      const n = prompt("¿Cuántos Pesos (COP) equivale $1 USD hoy?", tasaCOP);
-      if (n && parseFloat(n) > 0) { tasaCOP = parseFloat(n); localStorage.setItem("tasa_cop_belloi", tasaCOP); }
-    } else if (tipo === "BCV") {
-      const n = prompt("Nueva tasa Dólar BCV (Bs.):", tasaBCV);
-      if (n && parseFloat(n) > 0) { tasaBCV = parseFloat(n.replace(",", ".")); localStorage.setItem("tasa_bcv_belloi", tasaBCV); }
-    } else if (tipo === "EUR") {
-      const n = prompt("Nueva tasa Euro BCV (Bs.):", tasaEUR);
-      if (n && parseFloat(n) > 0) { tasaEUR = parseFloat(n.replace(",", ".")); localStorage.setItem("tasa_eur_belloi", tasaEUR); }
-    }
-    actualizarBadgesTasas();
-    recalcularFactura();
-    actualizarConversionPrecioModal();
-    renderizarInventario();
+    if (tipo === "COP") { const n = prompt("COP por $1 USD:", tasaCOP); if (n && parseFloat(n) > 0) { tasaCOP = parseFloat(n); localStorage.setItem("tasa_cop_belloi", tasaCOP); } }
+    else if (tipo === "BCV") { const n = prompt("Tasa Dólar BCV:", tasaBCV); if (n && parseFloat(n) > 0) { tasaBCV = parseFloat(n.replace(",", ".")); localStorage.setItem("tasa_bcv_belloi", tasaBCV); } }
+    else if (tipo === "EUR") { const n = prompt("Tasa Euro BCV:", tasaEUR); if (n && parseFloat(n) > 0) { tasaEUR = parseFloat(n.replace(",", ".")); localStorage.setItem("tasa_eur_belloi", tasaEUR); } }
+    actualizarBadgesTasas(); recalcularFactura(); actualizarConversionPrecioModal(); renderizarInventario();
   }
 
   async function iniciarApp() {
@@ -1171,95 +935,64 @@
     if (navigator.onLine) {
       await subirPendientesOffline();
       await sincronizarTodo(true);
-    } else {
-      mostrarEstado("Sin internet: usando datos guardados en el dispositivo", true);
     }
   }
 
   function normalizarVariantes(rawVariantes, precioBase, costoBase, detalleBase, imagenBase) {
-    if (Array.isArray(rawVariantes) && rawVariantes.length > 0) {
-      return rawVariantes.map(v => {
-        const tallas = v.tallas && typeof v.tallas === "object" ? v.tallas : {};
-        const totalVar = Object.values(tallas).reduce((s, n) => s + (Number(n) || 0), 0);
-        return {
-          color: String(v.color || detalleBase || "Único").trim(),
-          imagen: String(v.imagen || imagenBase || "").trim(),
-          precio: Number(v.precio ?? precioBase) || 0,
-          costo: Number(v.costo ?? costoBase) || 0,
-          tallas,
-          stock: totalVar > 0 ? totalVar : (Number(v.stock) || 0)
-        };
-      });
+    let arr = Array.isArray(rawVariantes) ? rawVariantes : [];
+    if (!arr.length && typeof rawVariantes === "string" && rawVariantes.trim().startsWith("[")) {
+      try { arr = JSON.parse(rawVariantes); } catch (e) { arr = []; }
     }
-    if (typeof rawVariantes === "string" && rawVariantes.trim().startsWith("[")) {
-      try {
-        return normalizarVariantes(JSON.parse(rawVariantes), precioBase, costoBase, detalleBase, imagenBase);
-      } catch (e) {}
-    }
-    return [];
+    return arr.map(v => {
+      const tallas = v && v.tallas && typeof v.tallas === "object" ? v.tallas : {};
+      const totalVar = Object.values(tallas).reduce((s, n) => s + (Number(n) || 0), 0);
+      return {
+        color: String((v && v.color) || detalleBase || "Único").trim(),
+        imagen: String((v && v.imagen) || imagenBase || "").trim(),
+        precio: Number((v && v.precio) ?? precioBase) || 0,
+        costo: Number((v && v.costo) ?? costoBase) || 0,
+        tallas,
+        stock: totalVar > 0 ? totalVar : (Number(v && v.stock) || 0)
+      };
+    });
   }
 
   function normalizarProductos(data) {
     const lista = data.productos || data.inventario || [];
     return lista.map((p, idx) => {
-      let stockTotal = 0;
-      let resumenTallas = "";
-      let tallasObj = null;
-
-      const precioBase = Number(p.precio) || 0;
-      const costoBase = Number(p.costo) || 0;
-      const detalleBase = p.detalle || "";
-      const imagenBase = String(p.imagen || "").trim();
-      const variantes = normalizarVariantes(
-        p.coloresVariantes || p.variantes || p.COLORES_VARIANTES,
-        precioBase,
-        costoBase,
-        detalleBase,
-        imagenBase
-      );
+      const precioBase = Number(p.precio) || 0, costoBase = Number(p.costo) || 0;
+      const detalleBase = p.detalle || "", imagenBase = String(p.imagen || "").trim();
+      const variantes = normalizarVariantes(p.coloresVariantes || p.variantes || p.COLORES_VARIANTES, precioBase, costoBase, detalleBase, imagenBase);
+      let stockTotal = Number(p.stock) || 0, resumenTallas = "", tallasObj = null;
 
       if (variantes.length > 0) {
-        stockTotal = variantes.reduce((acc, v) => {
+        const sumV = variantes.reduce((acc, v) => {
           const sumT = Object.values(v.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
           return acc + (sumT > 0 ? sumT : (Number(v.stock) || 0));
         }, 0);
-        resumenTallas = variantes.map(v => {
-          const tStr = Object.entries(v.tallas || {})
-            .filter(([_, c]) => (Number(c) || 0) > 0)
-            .map(([t, c]) => `${t}:${c}`)
-            .join(", ");
-          return `${v.color} (${fmtCOP(v.precio)})${tStr ? " [" + tStr + "]" : " [Stock:" + v.stock + "]"}`;
-        }).join(" • ");
+        if (sumV > 0) stockTotal = sumV;
+        resumenTallas = variantes.map(v => `${v.color} (${fmtCOP(v.precio)}) [Stock:${v.stock}]`).join(" • ");
       } else if (p.tallas && typeof p.tallas === "object" && !Array.isArray(p.tallas)) {
         tallasObj = p.tallas;
         const entradas = Object.entries(p.tallas);
-        stockTotal = entradas.reduce((acc, [_, info]) => acc + (Number(info.stock ?? info) || 0), 0);
+        const sumT = entradas.reduce((acc, [_, info]) => acc + (Number(info.stock ?? info) || 0), 0);
+        if (sumT > 0) stockTotal = sumT;
         resumenTallas = entradas.filter(([_, info]) => (Number(info.stock ?? info) || 0) > 0).map(([t, info]) => `${t}:${info.stock ?? info}`).join(" | ");
-      } else {
-        stockTotal = Number(p.stock) || 0;
-        resumenTallas = typeof p.tallas === "string" ? p.tallas : "";
+      } else if (typeof p.tallas === "string") {
+        resumenTallas = p.tallas;
       }
 
-      const etiquetaNorm = String(p.etiqueta || p.ETIQUETA || "").trim().toUpperCase();
       const ordenRaw = p.orden_destacado ?? p.ORDEN_DESTACADO ?? "";
-      const ordenNorm = (ordenRaw !== "" && ordenRaw !== null && !isNaN(Number(ordenRaw))) ? Number(ordenRaw) : 9999;
-
       return {
         uid: p.uid || `${p.hoja}_${p.fila}_${idx}`,
         codigo: String(p.codigo || "").trim(),
         hoja: p.hoja || "GENERAL",
         fila: p.fila || 0,
         nombre: String(p.nombre || "Sin nombre").trim(),
-        detalle: detalleBase,
-        costo: costoBase,
-        precio: precioBase,
-        imagen: imagenBase,
-        etiqueta: etiquetaNorm,
-        orden_destacado: ordenNorm,
-        stock: stockTotal,
-        variantes,
-        tallasObj,
-        tallasTexto: resumenTallas,
+        detalle: detalleBase, costo: costoBase, precio: precioBase, imagen: imagenBase,
+        etiqueta: String(p.etiqueta || p.ETIQUETA || "").trim().toUpperCase(),
+        orden_destacado: (ordenRaw !== "" && !isNaN(Number(ordenRaw))) ? Number(ordenRaw) : 9999,
+        stock: stockTotal, variantes, tallasObj, tallasTexto: resumenTallas,
         esPrivado: p.hoja === "PRIVADO" || Boolean(p.esPrivado)
       };
     });
@@ -1273,13 +1006,8 @@
   }
 
   async function sincronizarTodo(limpiarCache = false) {
-    if (!navigator.onLine) {
-      mostrarEstado("Sin conexión: no se puede sincronizar ahora", true);
-      return;
-    }
-    if (limpiarCache) {
-      localStorage.removeItem(CACHE_DB_KEY);
-    }
+    if (!navigator.onLine) { mostrarEstado("Sin conexión", true); return; }
+    if (limpiarCache) localStorage.removeItem(CACHE_DB_KEY);
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
     mostrarEstado("Sincronizando con Google Sheets...", false);
     try {
@@ -1288,22 +1016,16 @@
       if (data.ok || data.status === "ok") {
         db = {
           productos: normalizarProductos(data),
-          clientes: data.clientes || [],
-          ventas: data.ventas || [],
-          abonos: data.abonos || [],
-          compras: data.compras || [],
-          gastos: data.gastos || [],
+          clientes: data.clientes || [], ventas: data.ventas || [], abonos: data.abonos || [],
+          compras: data.compras || [], gastos: data.gastos || [],
           usuarios: (data.usuarios && data.usuarios.length > 0) ? data.usuarios : db.usuarios,
-          devoluciones: data.devoluciones || [],
-          defectuosos: data.defectuosos || []
+          devoluciones: data.devoluciones || [], defectuosos: data.defectuosos || []
         };
         guardarCacheLocal();
         renderizarTodoDesdeDB();
-      } else if (data.error) {
-        alert("Aviso de Google Sheets: " + data.error);
       }
     } catch (e) {
-      mostrarEstado("Error de red: trabajando con caché local", true);
+      mostrarEstado("Error de red: caché local", true);
     } finally {
       ocultarEstado();
     }
@@ -1311,7 +1033,7 @@
 
   async function subirPendientesOffline() {
     const cola = obtenerColaOffline();
-    if (cola.length === 0 || !navigator.onLine) return;
+    if (!cola.length || !navigator.onLine) return;
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
     const restantes = [];
     for (const item of cola) {
@@ -1319,397 +1041,131 @@
         const resp = await fetch(urlFinal, { method: "POST", body: JSON.stringify(item.payload) });
         const resJson = await resp.json();
         if (!resJson || (!resJson.ok && resJson.status !== "ok")) restantes.push(item);
-      } catch (e) {
-        restantes.push(item);
-      }
+      } catch (e) { restantes.push(item); }
     }
     guardarColaOffline(restantes);
-    if (restantes.length === 0) await sincronizarTodo(true);
+    if (!restantes.length) await sincronizarTodo(true);
   }
 
   async function postScript(payload) {
-    if (!navigator.onLine) {
-      encolarAccionOffline(payload);
-      return { ok: true, offline: true, idFactura: "OFF-" + String(Date.now()).slice(-4) };
-    }
+    if (!navigator.onLine) { encolarAccionOffline(payload); return { ok: true, offline: true, idFactura: "OFF-" + String(Date.now()).slice(-4) }; }
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
-    mostrarEstado("Guardando en Google Sheets...", false);
+    mostrarEstado("Guardando...", false);
     try {
       const resp = await fetch(urlFinal, { method: "POST", body: JSON.stringify(payload) });
-      const data = await resp.json();
-      if (data && data.ok === false && data.error) {
-        alert("Error en Apps Script: " + data.error);
-      }
-      return data;
+      return await resp.json();
     } catch (e) {
-      alert("No se pudo conectar con Google Apps Script.");
       return { ok: false, error: e.message };
-    } finally {
-      ocultarEstado();
-    }
+    } finally { ocultarEstado(); }
   }
 
   function productosVisiblesParaRol() {
-    if (usuarioActual.Rol === "admin") return db.productos;
-    return db.productos.filter(p => !p.esPrivado);
+    return usuarioActual.Rol === "admin" ? db.productos : db.productos.filter(p => !p.esPrivado);
   }
 
   function poblarSelectores() {
     const listaProd = productosVisiblesParaRol();
-    const selCli = document.getElementById("sel-cliente-factura");
-    selCli.innerHTML = `<option value="CLI-GEN">Cliente General (Contado rápido)</option>` +
-      db.clientes.map(c => `<option value="${c.ID_Cliente}">${c.Nombre} (${c.Telefono || 'Sin tel'})</option>`).join("");
-
-    const selProd = document.getElementById("sel-producto-factura");
-    selProd.innerHTML = listaProd.map(p => {
-      const tagPriv = (usuarioActual.Rol === "admin" && p.esPrivado) ? "🔒 " : "";
-      const infoCosto = usuarioActual.Rol === "admin" ? ` | Costo: ${fmtCOP(p.costo)}` : "";
-      return `<option value="${p.uid}">${tagPriv}[${p.hoja}] ${p.nombre}${p.detalle ? ' (' + p.detalle + ')' : ''} — ${fmtCOP(p.precio)}${infoCosto} | Stock: ${p.stock}</option>`;
-    }).join("");
-
-    const selDev = document.getElementById("dev-producto");
-    const selDef = document.getElementById("def-producto");
+    document.getElementById("sel-cliente-factura").innerHTML = `<option value="CLI-GEN">Cliente General (Contado rápido)</option>` + db.clientes.map(c => `<option value="${c.ID_Cliente}">${c.Nombre} (${c.Telefono || 'Sin tel'})</option>`).join("");
+    document.getElementById("sel-producto-factura").innerHTML = listaProd.map(p => `<option value="${p.uid}">[${p.hoja}] ${p.nombre} — ${fmtCOP(p.precio)} | Stock: ${p.stock}</option>`).join("");
     const optsSimple = listaProd.map(p => `<option value="${p.uid}">[${p.hoja}] ${p.nombre}</option>`).join("");
-    selDev.innerHTML = optsSimple;
-    selDef.innerHTML = optsSimple;
-
-    renderizarCategoriasPOS();
-    renderizarCatalogoPOS();
-    actualizarSelectorVarianteFactura();
-    actualizarVarianteDevolucion();
-    actualizarVarianteDefectuoso();
+    document.getElementById("dev-producto").innerHTML = optsSimple;
+    document.getElementById("def-producto").innerHTML = optsSimple;
+    renderizarCategoriasPOS(); renderizarCatalogoPOS(); actualizarSelectorVarianteFactura(); actualizarVarianteDevolucion(); actualizarVarianteDefectuoso();
   }
 
   function renderizarCategoriasPOS() {
     const listaProd = productosVisiblesParaRol();
-    const catsUnicas = Array.from(new Set(listaProd.map(p => p.hoja || "GENERAL")));
-    const cont = document.getElementById("pos-categorias");
-    if (!cont) return;
-    if (categoriaPOSActiva !== "TODAS" && !catsUnicas.includes(categoriaPOSActiva)) {
-      categoriaPOSActiva = "TODAS";
-    }
-    const botones = [
-      `<button type="button" class="cat-btn ${categoriaPOSActiva === 'TODAS' ? 'activa' : ''}" onclick="filtrarCategoriaPOS('TODAS')">TODAS (${listaProd.length})</button>`
-    ];
-    catsUnicas.forEach(cat => {
-      const count = listaProd.filter(p => (p.hoja || "GENERAL") === cat).length;
-      botones.push(
-        `<button type="button" class="cat-btn ${categoriaPOSActiva === cat ? 'activa' : ''}" onclick="filtrarCategoriaPOS('${cat.replace(/'/g, "\\'")}')">${cat} (${count})</button>`
-      );
-    });
-    cont.innerHTML = botones.join("");
+    const cats = Array.from(new Set(listaProd.map(p => p.hoja || "GENERAL")));
+    if (categoriaPOSActiva !== "TODAS" && !cats.includes(categoriaPOSActiva)) categoriaPOSActiva = "TODAS";
+    document.getElementById("pos-categorias").innerHTML =
+      [`<button type="button" class="cat-btn ${categoriaPOSActiva === 'TODAS' ? 'activa' : ''}" onclick="filtrarCategoriaPOS('TODAS')">TODAS (${listaProd.length})</button>`]
+      .concat(cats.map(cat => `<button type="button" class="cat-btn ${categoriaPOSActiva === cat ? 'activa' : ''}" onclick="filtrarCategoriaPOS('${cat.replace(/'/g, "\\'")}')">${cat} (${listaProd.filter(p => (p.hoja || "GENERAL") === cat).length})</button>`)).join("");
   }
 
-  function filtrarCategoriaPOS(cat) {
-    categoriaPOSActiva = cat;
-    renderizarCategoriasPOS();
-    renderizarCatalogoPOS();
-  }
+  function filtrarCategoriaPOS(cat) { categoriaPOSActiva = cat; renderizarCategoriasPOS(); renderizarCatalogoPOS(); }
 
   function renderizarCatalogoPOS() {
     const grid = document.getElementById("pos-grid-productos");
-    if (!grid) return;
     const q = (document.getElementById("buscar-pos")?.value || "").toLowerCase().trim();
     const selUid = document.getElementById("sel-producto-factura").value;
-    const lista = productosVisiblesParaRol().filter(p => {
-      if (categoriaPOSActiva !== "TODAS" && (p.hoja || "GENERAL") !== categoriaPOSActiva) return false;
-      if (!q) return true;
-      return (
-        p.nombre.toLowerCase().includes(q) ||
-        String(p.codigo || "").toLowerCase().includes(q) ||
-        String(p.detalle || "").toLowerCase().includes(q) ||
-        String(p.hoja || "").toLowerCase().includes(q)
-      );
-    });
-
-    if (lista.length === 0) {
-      grid.innerHTML = `<p style="font-size:12px; color:var(--gris); grid-column:1/-1; margin:8px 0;">No hay productos en esta categoría o búsqueda.</p>`;
-      return;
-    }
-
-    grid.innerHTML = lista.map(p => {
-      const srcImg = convertirUrlDrive(p.imagen);
-      const selectedClass = p.uid === selUid ? "seleccionado" : "";
-      const badgePriv = (usuarioActual.Rol === "admin" && p.esPrivado) ? "🔒 " : "";
-      return `
-        <div class="pos-card ${selectedClass}" onclick="seleccionarProductoPOS('${p.uid}')">
-          <img src="${srcImg}" alt="${p.nombre}" onerror="this.style.opacity='0.25'">
-          <div class="pos-card-body">
-            <div class="pos-card-title">${badgePriv}${p.nombre}</div>
-            <div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div>
-            <div class="pos-card-price">${fmtCOP(p.precio)}</div>
-          </div>
-        </div>
-      `;
-    }).join("");
+    const lista = productosVisiblesParaRol().filter(p => (categoriaPOSActiva === "TODAS" || (p.hoja || "GENERAL") === categoriaPOSActiva) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
+    grid.innerHTML = lista.length ? lista.map(p => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" onclick="seleccionarProductoPOS('${p.uid}')"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
   }
 
-  function seleccionarProductoPOS(uid) {
-    document.getElementById("sel-producto-factura").value = uid;
-    actualizarSelectorVarianteFactura();
-    renderizarCatalogoPOS();
-  }
+  function seleccionarProductoPOS(uid) { document.getElementById("sel-producto-factura").value = uid; actualizarSelectorVarianteFactura(); renderizarCatalogoPOS(); }
 
   function renderControlesVariante(prod, prefix, onChangeFnName) {
-    const boxColor = document.getElementById(`box-${prefix}-color`);
-    const boxTalla = document.getElementById(`box-${prefix}-talla`);
-
+    const boxColor = document.getElementById(`box-${prefix}-color`), boxTalla = document.getElementById(`box-${prefix}-talla`);
     if (prod && prod.variantes && prod.variantes.length > 0) {
-      boxColor.innerHTML = `
-        <label>Color</label>
-        <select id="${prefix}-sel-color" onchange="${onChangeFnName}()">
-          ${prod.variantes.map((v, i) => `<option value="${i}">${v.color} — ${fmtCOP(v.precio)}</option>`).join("")}
-        </select>
-      `;
-      const idxVar = Number(document.getElementById(`${prefix}-sel-color`)?.value || 0);
-      const varActual = prod.variantes[idxVar] || prod.variantes[0];
-      const tallasEntries = Object.entries(varActual.tallas || {});
-
-      if (tallasEntries.length > 0) {
-        boxTalla.innerHTML = `
-          <label>Talla disponible</label>
-          <select id="${prefix}-sel-talla">
-            ${tallasEntries.map(([t, cant]) => `<option value="${t}">Talla ${t} (Disp: ${Number(cant) || 0})</option>`).join("")}
-          </select>
-        `;
-      } else {
-        boxTalla.innerHTML = `
-          <label>Talla / Detalle</label>
-          <input type="text" id="${prefix}-detalle" placeholder="Ej: Talla M (Stock: ${varActual.stock})">
-        `;
-      }
+      boxColor.innerHTML = `<label>Color</label><select id="${prefix}-sel-color" onchange="${onChangeFnName}()">${prod.variantes.map((v, i) => `<option value="${i}">${v.color} — ${fmtCOP(v.precio)}</option>`).join("")}</select>`;
+      const v = prod.variantes[Number(document.getElementById(`${prefix}-sel-color`)?.value || 0)] || prod.variantes[0];
+      const entries = Object.entries(v.tallas || {});
+      boxTalla.innerHTML = entries.length ? `<label>Talla</label><select id="${prefix}-sel-talla">${entries.map(([t, c]) => `<option value="${t}">Talla ${t} (Disp: ${Number(c) || 0})</option>`).join("")}</select>` : `<label>Talla / Detalle</label><input type="text" id="${prefix}-detalle" placeholder="Ej: Talla M">`;
       return;
     }
-
     boxColor.innerHTML = "";
-    if (prod && prod.tallasObj) {
-      const opts = Object.entries(prod.tallasObj).map(([talla, info]) => {
-        const cantT = typeof info === "object" ? (info.stock ?? 0) : (info ?? 0);
-        const colIdx = typeof info === "object" && info.colIndex !== undefined ? ` data-col="${info.colIndex}"` : "";
-        return `<option value="${talla}"${colIdx}>Talla ${talla} (Disp: ${cantT})</option>`;
-      }).join("");
-      boxTalla.innerHTML = `<label>Talla</label><select id="${prefix}-sel-talla">${opts}</select>`;
-    } else {
-      boxTalla.innerHTML = `<label>Talla / Detalle</label><input type="text" id="${prefix}-detalle" placeholder="Ej: Talla M / Logo pecho">`;
-    }
+    boxTalla.innerHTML = prod && prod.tallasObj ? `<label>Talla</label><select id="${prefix}-sel-talla">${Object.entries(prod.tallasObj).map(([t, info]) => `<option value="${t}">Talla ${t} (Disp: ${typeof info === "object" ? (info.stock ?? 0) : (info ?? 0)})</option>`).join("")}</select>` : `<label>Talla / Detalle</label><input type="text" id="${prefix}-detalle" placeholder="Ej: Talla M">`;
   }
 
   function actualizarSelectorVarianteFactura() {
-    const uid = document.getElementById("sel-producto-factura").value;
-    const prod = db.productos.find(p => p.uid === uid);
+    const prod = db.productos.find(p => p.uid === document.getElementById("sel-producto-factura").value);
     renderControlesVariante(prod, "fac", "actualizarSelectorVarianteFactura");
-
     const imgRef = document.getElementById("img-ref-factura");
-    const txtTit = document.getElementById("txt-ref-titulo");
-    const txtStk = document.getElementById("txt-ref-stock");
-
     if (prod) {
-      let precioMostrar = prod.precio;
-      let stockMostrar = prod.stock;
-      let imgMostrar = prod.imagen;
-      if (prod.variantes && prod.variantes.length > 0) {
-        const idxVar = Number(document.getElementById("fac-sel-color")?.value || 0);
-        const vSel = prod.variantes[idxVar] || prod.variantes[0];
-        precioMostrar = vSel.precio || prod.precio;
-        if (vSel.imagen) imgMostrar = vSel.imagen;
-        const sumT = Object.values(vSel.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-        stockMostrar = sumT > 0 ? sumT : (Number(vSel.stock) || 0);
-      }
-
-      const srcImg = convertirUrlDrive(imgMostrar);
-      imgRef.src = srcImg;
-      imgRef.style.opacity = srcImg ? "1" : "0.25";
-      txtTit.innerText = `${prod.nombre} — ${fmtCOP(precioMostrar)} (${fmtEUR(precioMostrar)})`;
-      txtStk.innerText = `Stock: ${stockMostrar}${prod.tallasTexto ? ' • ' + prod.tallasTexto : ''}`;
-    } else {
-      imgRef.src = "";
-      imgRef.style.opacity = "0.25";
-      txtTit.innerText = "Sin producto seleccionado";
-      txtStk.innerText = "Stock disponible: --";
+      const src = convertirUrlDrive(prod.imagen);
+      imgRef.src = src; imgRef.style.opacity = src ? "1" : "0.25";
+      document.getElementById("txt-ref-titulo").innerText = `${prod.nombre} — ${fmtCOP(prod.precio)}`;
+      document.getElementById("txt-ref-stock").innerText = `Stock: ${prod.stock}`;
     }
   }
-
-  function actualizarVarianteDevolucion() {
-    const uid = document.getElementById("dev-producto").value;
-    const prod = db.productos.find(p => p.uid === uid);
-    renderControlesVariante(prod, "dev", "actualizarVarianteDevolucion");
-  }
-
-  function actualizarVarianteDefectuoso() {
-    const uid = document.getElementById("def-producto").value;
-    const prod = db.productos.find(p => p.uid === uid);
-    renderControlesVariante(prod, "def", "actualizarVarianteDefectuoso");
-  }
+  function actualizarVarianteDevolucion() { renderControlesVariante(db.productos.find(p => p.uid === document.getElementById("dev-producto").value), "dev", "actualizarVarianteDevolucion"); }
+  function actualizarVarianteDefectuoso() { renderControlesVariante(db.productos.find(p => p.uid === document.getElementById("def-producto").value), "def", "actualizarVarianteDefectuoso"); }
 
   function buscarPorCodigoBarra(codigoRaw) {
     const codigo = String(codigoRaw || "").trim().toUpperCase();
-    if (!codigo) return;
-    const listaProd = productosVisiblesParaRol();
-    let encontrado = listaProd.find(p => p.codigo && p.codigo.toUpperCase() === codigo) ||
-                     listaProd.find(p => p.nombre.toUpperCase().includes(codigo));
-    if (!encontrado) {
-      alert(`No se encontró producto con el código: ${codigo}`);
-      return;
-    }
-    document.getElementById("sel-producto-factura").value = encontrado.uid;
-    actualizarSelectorVarianteFactura();
-    renderizarCatalogoPOS();
-    document.getElementById("inp-cant-item").value = 1;
-    agregarItemFactura();
-    document.getElementById("inp-codigo-barra").value = "";
+    const encontrado = productosVisiblesParaRol().find(p => (p.codigo && p.codigo.toUpperCase() === codigo) || p.nombre.toUpperCase().includes(codigo));
+    if (!encontrado) { alert("No encontrado: " + codigo); return; }
+    seleccionarProductoPOS(encontrado.uid); agregarItemFactura(); document.getElementById("inp-codigo-barra").value = "";
   }
 
   function abrirEscanerCodigo() {
     document.getElementById("modal-escaner").style.display = "block";
-    document.getElementById("escaner-resultado").innerText = "Iniciando cámara...";
-    if (!window.Html5Qrcode) {
-      document.getElementById("escaner-resultado").innerText = "Escáner no disponible sin internet; escribe el código arriba.";
-      return;
-    }
+    if (!window.Html5Qrcode) return;
     html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 240, height: 140 } },
-      (decodedText) => {
-        document.getElementById("escaner-resultado").innerText = `Leído: ${decodedText}`;
-        buscarPorCodigoBarra(decodedText);
-        cerrarEscaner();
-      },
-      () => {}
-    ).catch(() => {
-      document.getElementById("escaner-resultado").innerText = "Permite el acceso a la cámara o usa el campo de código.";
-    });
+    html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 140 } }, t => { buscarPorCodigoBarra(t); cerrarEscaner(); }, () => {}).catch(() => {});
   }
-
-  function cerrarEscaner() {
-    if (html5QrCode) {
-      html5QrCode.stop().then(() => { html5QrCode.clear(); html5QrCode = null; }).catch(() => {});
-    }
-    document.getElementById("modal-escaner").style.display = "none";
-  }
+  function cerrarEscaner() { if (html5QrCode) html5QrCode.stop().catch(() => {}); document.getElementById("modal-escaner").style.display = "none"; }
 
   function agregarItemFactura() {
-    const uid = document.getElementById("sel-producto-factura").value;
-    const prod = db.productos.find(p => p.uid === uid);
+    const prod = db.productos.find(p => p.uid === document.getElementById("sel-producto-factura").value);
     if (!prod) return;
-
     const cantidad = Math.max(1, parseInt(document.getElementById("inp-cant-item").value) || 1);
-    let detalleItem = prod.detalle || "";
-    let precioItem = prod.precio;
-    let costoItem = prod.costo;
-    let colorElegido = null;
-    let tallaElegida = null;
-
-    if (prod.variantes && prod.variantes.length > 0) {
-      const idxVar = Number(document.getElementById("fac-sel-color")?.value || 0);
-      const varSel = prod.variantes[idxVar] || prod.variantes[0];
-      colorElegido = varSel.color;
-      precioItem = varSel.precio || prod.precio;
-      costoItem = varSel.costo || prod.costo;
-      const selT = document.getElementById("fac-sel-talla");
-      if (selT) {
-        tallaElegida = selT.value;
-        detalleItem = `Color: ${colorElegido} • Talla ${tallaElegida}`;
-      } else {
-        const inpD = document.getElementById("fac-detalle");
-        tallaElegida = inpD && inpD.value.trim() ? inpD.value.trim() : "";
-        detalleItem = `Color: ${colorElegido}${tallaElegida ? ' • ' + tallaElegida : ''}`;
-      }
-    } else {
-      const selTalla = document.getElementById("fac-sel-talla");
-      if (selTalla) {
-        tallaElegida = selTalla.value;
-        detalleItem = `${prod.detalle ? prod.detalle + ' • ' : ''}Talla ${tallaElegida}`;
-      } else {
-        const inpNota = document.getElementById("fac-detalle");
-        if (inpNota && inpNota.value.trim()) detalleItem = inpNota.value.trim();
-        if (inpNota) inpNota.value = "";
-      }
-    }
-
-    itemsFactura.push({
-      uid: prod.uid, hoja: prod.hoja, fila: prod.fila,
-      color: colorElegido, colorSeleccionado: colorElegido,
-      talla: tallaElegida, tallaSeleccionada: tallaElegida,
-      nombre: prod.nombre, detalle: detalleItem,
-      costo: costoItem, precio: precioItem, cantidad, esConceptoLibre: false
-    });
-
-    document.getElementById("inp-cant-item").value = 1;
+    const talla = document.getElementById("fac-sel-talla")?.value || "";
+    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, talla, nombre: prod.nombre, detalle: talla ? `Talla ${talla}` : prod.detalle, costo: prod.costo, precio: prod.precio, cantidad, esConceptoLibre: false });
     renderizarItemsFactura();
   }
-
   function agregarConceptoLibre() {
-    const nombre = document.getElementById("libre-nombre").value.trim();
-    const costo = parseFloat(document.getElementById("libre-costo").value) || 0;
-    const precio = parseFloat(document.getElementById("libre-precio").value) || 0;
+    const nombre = document.getElementById("libre-nombre").value.trim(), costo = parseFloat(document.getElementById("libre-costo").value) || 0, precio = parseFloat(document.getElementById("libre-precio").value) || 0;
     if (!nombre || precio <= 0) return;
     itemsFactura.push({ nombre, detalle: "Servicio especial", costo, precio, cantidad: 1, esConceptoLibre: true });
-    document.getElementById("libre-nombre").value = "";
-    document.getElementById("libre-costo").value = "";
-    document.getElementById("libre-precio").value = "";
     renderizarItemsFactura();
   }
-
-  function eliminarItemFactura(idx) {
-    itemsFactura.splice(idx, 1);
-    renderizarItemsFactura();
-  }
-
+  function eliminarItemFactura(idx) { itemsFactura.splice(idx, 1); renderizarItemsFactura(); }
   function renderizarItemsFactura() {
     const box = document.getElementById("lista-items-factura");
-    if (itemsFactura.length === 0) {
-      box.innerHTML = `<p style="font-size:12.5px; color:var(--gris);">Aún no has agregado productos o servicios.</p>`;
-      recalcularFactura();
-      return;
-    }
-    box.innerHTML = itemsFactura.map((it, idx) => {
-      const subVenta = it.precio * it.cantidad;
-      const subCosto = (it.costo || 0) * it.cantidad;
-      const infoAdmin = usuarioActual.Rol === "admin"
-        ? `<br><small style="color:var(--verde); font-weight:700;">Costo: ${fmtCOP(subCosto)} | Gan: ${fmtCOP(subVenta - subCosto)}</small>`
-        : "";
-      return `
-        <div class="item-row">
-          <div style="flex:1;">
-            <strong>${it.nombre}</strong> x${it.cantidad}<br>
-            <small style="color:var(--gris);">${it.detalle || ''}</small>${infoAdmin}
-          </div>
-          <div style="text-align:right;">
-            <strong>${fmtCOP(subVenta)}</strong><br>
-            <button class="btn btn-outline btn-sm" style="padding:2px 7px; color:var(--rojo); border-color:var(--rojo);" onclick="eliminarItemFactura(${idx})">Quitar</button>
-          </div>
-        </div>
-      `;
-    }).join("");
+    box.innerHTML = itemsFactura.length ? itemsFactura.map((it, idx) => `<div class="item-row"><div><strong>${it.nombre}</strong> x${it.cantidad}<br><small>${it.detalle || ''}</small></div><div><strong>${fmtCOP(it.precio * it.cantidad)}</strong> <button class="btn btn-outline btn-sm" onclick="eliminarItemFactura(${idx})">Quitar</button></div></div>`).join("") : `<p style="font-size:12.5px; color:var(--gris);">Sin ítems.</p>`;
     recalcularFactura();
   }
-
-  function toggleCamposAbono() {
-    const mod = document.getElementById("modalidad-pago").value;
-    document.getElementById("box-monto-abono").style.display = (mod === "Abono") ? "block" : "none";
-    recalcularFactura();
-  }
-
+  function toggleCamposAbono() { document.getElementById("box-monto-abono").style.display = document.getElementById("modalidad-pago").value === "Abono" ? "block" : "none"; recalcularFactura(); }
   function recalcularFactura() {
-    const subtotal = itemsFactura.reduce((s, it) => s + (it.precio * it.cantidad), 0);
-    const costoTotal = itemsFactura.reduce((s, it) => s + ((it.costo || 0) * it.cantidad), 0);
-    const tipoDesc = document.getElementById("tipo-descuento").value;
+    const subtotal = itemsFactura.reduce((s, it) => s + it.precio * it.cantidad, 0);
+    const costoTotal = itemsFactura.reduce((s, it) => s + (it.costo || 0) * it.cantidad, 0);
     const valDesc = parseFloat(document.getElementById("valor-descuento").value) || 0;
-
-    let descuentoCOP = tipoDesc === "porcentaje" ? (subtotal * (valDesc / 100)) : valDesc;
-    descuentoCOP = Math.min(subtotal, Math.max(0, descuentoCOP));
-
+    const descuentoCOP = Math.min(subtotal, document.getElementById("tipo-descuento").value === "porcentaje" ? subtotal * (valDesc / 100) : valDesc);
     const totalCOP = Math.max(0, subtotal - descuentoCOP);
-    const gananciaNeta = totalCOP - costoTotal;
     const modalidad = document.getElementById("modalidad-pago").value;
-
-    let abonado = totalCOP;
-    if (modalidad === "Credito") abonado = 0;
-    if (modalidad === "Abono") abonado = Math.min(totalCOP, parseFloat(document.getElementById("monto-abono-inicial").value) || 0);
-
+    const abonado = modalidad === "Credito" ? 0 : (modalidad === "Abono" ? Math.min(totalCOP, parseFloat(document.getElementById("monto-abono-inicial").value) || 0) : totalCOP);
     const saldo = Math.max(0, totalCOP - abonado);
-
     document.getElementById("fac-subtotal").innerText = fmtCOP(subtotal);
     document.getElementById("fac-costo-total").innerText = fmtCOP(costoTotal);
     document.getElementById("fac-descuento").innerText = "-" + fmtCOP(descuentoCOP);
@@ -1717,260 +1173,66 @@
     document.getElementById("fac-total-eur").innerText = fmtEUR(totalCOP);
     document.getElementById("fac-total-bs-eur").innerText = fmtBSDesdeCOP(totalCOP, tasaEUR);
     document.getElementById("fac-total-bs-usd").innerText = fmtBSDesdeCOP(totalCOP, tasaBCV);
-    document.getElementById("fac-ganancia-neta").innerText = `Ganancia Neta Est.: ${fmtCOP(gananciaNeta)}`;
-
-    const lineaSaldo = document.getElementById("linea-saldo-fac");
-    if (saldo > 1) {
-      lineaSaldo.style.display = "flex";
-      document.getElementById("fac-saldo-cop").innerText = fmtCOP(saldo);
-    } else {
-      lineaSaldo.style.display = "none";
-    }
-    return { subtotal, costoTotal, descuentoCOP, totalCOP, gananciaNeta, modalidad, abonado, saldo };
-  }
-
-  function imprimirTicket(idFactura, clienteNombre, itemsSnapshot, calc) {
-    const fechaTxt = new Date().toLocaleString("es-VE");
-    const filasHtml = itemsSnapshot.map(it =>
-      `<div>${it.cantidad} x ${it.nombre} (${it.detalle || 'Est.'})<br><span style="float:right;">${fmtCOP(it.precio * it.cantidad)}</span><br clear="all"></div>`
-    ).join("");
-
-    document.getElementById("ticket-impresion").innerHTML = `
-      <div style="text-align:center; font-weight:bold;">BELLOI.SHOP<br>COMPROBANTE DE VENTA</div>
-      <hr>
-      <div>Factura: ${idFactura}</div>
-      <div>Fecha: ${fechaTxt}</div>
-      <div>Cliente: ${clienteNombre}</div>
-      <div>Atendido por: ${usuarioActual.Nombre}</div>
-      <hr>
-      ${filasHtml}
-      <hr>
-      <div>Subtotal: ${fmtCOP(calc.subtotal)}</div>
-      ${calc.descuentoCOP > 0 ? `<div>Descuento: -${fmtCOP(calc.descuentoCOP)}</div>` : ""}
-      <div style="font-weight:bold; font-size:13px;">TOTAL COP: ${fmtCOP(calc.totalCOP)}</div>
-      <div>Equiv. EUR: ${fmtEUR(calc.totalCOP)}</div>
-      <div>Bs. (Euro BCV): ${fmtBSDesdeCOP(calc.totalCOP, tasaEUR)}</div>
-      ${calc.saldo > 1 ? `<hr><div>Abonado: ${fmtCOP(calc.abonado)}</div><div>Saldo: ${fmtCOP(calc.saldo)}</div>` : ""}
-      <hr>
-      <div style="text-align:center;">¡Gracias por su compra!</div>
-    `;
-    window.print();
+    document.getElementById("fac-ganancia-neta").innerText = `Ganancia Neta Est.: ${fmtCOP(totalCOP - costoTotal)}`;
+    document.getElementById("linea-saldo-fac").style.display = saldo > 1 ? "flex" : "none";
+    document.getElementById("fac-saldo-cop").innerText = fmtCOP(saldo);
+    return { subtotal, costoTotal, descuentoCOP, totalCOP, modalidad, abonado, saldo };
   }
 
   async function guardarFactura({ enviarWA = false, imprimir = false }) {
-    if (itemsFactura.length === 0) { alert("Agrega al menos un producto o servicio."); return; }
+    if (!itemsFactura.length) return;
     const calc = recalcularFactura();
     const idCliente = document.getElementById("sel-cliente-factura").value;
-    const cliObj = db.clientes.find(c => c.ID_Cliente === idCliente);
-    const clienteNombre = cliObj ? cliObj.Nombre : "Cliente Contado";
-    const itemsSnapshot = [...itemsFactura];
-
-    const ventaPayload = {
-      idCliente, clienteNombre, vendedor: usuarioActual.Nombre,
-      items: itemsSnapshot, subtotalCOP: calc.subtotal, descuentoCOP: calc.descuentoCOP,
-      totalCOP: calc.totalCOP, modalidad: calc.modalidad, abonadoCOP: calc.abonado,
-      saldoCOP: calc.saldo, tasaBCV, tasaEUR, tasaCOP,
-      monedaPago: document.getElementById("moneda-pago-venta").value,
-      metodoPago: document.getElementById("metodo-pago-venta").value
-    };
-
-    const res = await postScript({ action: "registrarVenta", venta: ventaPayload });
+    const cli = db.clientes.find(c => c.ID_Cliente === idCliente);
+    const res = await postScript({ action: "registrarVenta", venta: { idCliente, clienteNombre: cli ? cli.Nombre : "Cliente Contado", vendedor: usuarioActual.Nombre, items: [...itemsFactura], subtotalCOP: calc.subtotal, descuentoCOP: calc.descuentoCOP, totalCOP: calc.totalCOP, modalidad: calc.modalidad, abonadoCOP: calc.abonado, saldoCOP: calc.saldo, monedaPago: document.getElementById("moneda-pago-venta").value, metodoPago: document.getElementById("metodo-pago-venta").value } });
     if (res && (res.ok || res.status === "ok")) {
-      const idFac = res.idFactura || "FAC-LOCAL";
-      if (imprimir) imprimirTicket(idFac, clienteNombre, itemsSnapshot, calc);
+      if (imprimir) window.print();
       if (enviarWA) {
-        let msg = `*BELLOI.SHOP — NOTA DE ENTREGA*\nFactura: *${idFac}*\nCliente: *${clienteNombre}*\n----------------------\n`;
-        itemsSnapshot.forEach(it => { msg += `• ${it.nombre} (${it.detalle || 'Estándar'}) x${it.cantidad}: *${fmtCOP(it.precio * it.cantidad)}*\n`; });
-        msg += `----------------------\n*TOTAL PESOS:* ${fmtCOP(calc.totalCOP)}\n*Equiv. Euro:* ${fmtEUR(calc.totalCOP)}\n*Total Bolívares (Euro BCV):* ${fmtBSDesdeCOP(calc.totalCOP, tasaEUR)}\n`;
-        if (calc.saldo > 1) msg += `\n*Abonado:* ${fmtCOP(calc.abonado)}\n*Saldo Pendiente:* ${fmtCOP(calc.saldo)}\n`;
-        const tel = cliObj && cliObj.Telefono ? String(cliObj.Telefono).replace(/\D/g, "") : "";
-        window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+        const msg = `*BELLOI.SHOP*\nFactura: ${res.idFactura || "FAC"}\nTotal: ${fmtCOP(calc.totalCOP)}`;
+        window.open(`https://wa.me/${(cli?.Telefono || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
       }
-      itemsFactura = [];
-      document.getElementById("valor-descuento").value = 0;
-      document.getElementById("monto-abono-inicial").value = 0;
-      renderizarItemsFactura();
-      alert(`Factura ${idFac} registrada.`);
-      await sincronizarTodo(true);
+      itemsFactura = []; renderizarItemsFactura(); await sincronizarTodo(true);
     }
   }
 
   function renderizarCreditosYDevoluciones() {
-    const pendientes = db.ventas.filter(v => {
-      const saldo = parseFloat(v.Saldo_COP ?? v.Saldo_USD) || 0;
-      return String(v.Estado) !== "Pagado" && String(v.Estado) !== "Pagada" && saldo > 1;
-    });
-
-    const boxCred = document.getElementById("lista-creditos");
-    boxCred.innerHTML = pendientes.length === 0
-      ? `<p style="font-size:12.5px; color:var(--gris);">Sin facturas pendientes por cobrar.</p>`
-      : pendientes.map(v => {
-          const tot = parseFloat(v.Total_COP ?? v.Total_USD) || 0;
-          const abo = parseFloat(v.Abonado_COP ?? v.Abonado_USD) || 0;
-          const sal = parseFloat(v.Saldo_COP ?? v.Saldo_USD) || 0;
-          return `
-            <div class="item-row">
-              <div>
-                <strong>${v.Cliente_Nombre}</strong> <span class="badge badge-pendiente">${v.ID_Factura}</span><br>
-                <small>Total: ${fmtCOP(tot)} | Abonado: ${fmtCOP(abo)}</small><br>
-                <strong style="color:var(--rojo);">Saldo: ${fmtCOP(sal)} (${fmtEUR(sal)})</strong>
-              </div>
-              <div><button class="btn btn-verde btn-sm" onclick="abrirModalAbono('${v.ID_Factura}', '${v.Cliente_Nombre}', ${sal})">+ Abonar</button></div>
-            </div>
-          `;
-        }).join("");
-
-    document.getElementById("lista-devoluciones").innerHTML = [...(db.devoluciones || [])].reverse().slice(0, 8).map(d => `
-      <div class="item-row">
-        <div><strong>${d.Producto}</strong> (${d.Cantidad} und • ${d.ID_Devolucion})<br><small style="color:var(--gris);">${d.Motivo || ''} • Stock: ${d.Reingreso_Stock || 'SI'}</small></div>
-        <div style="text-align:right;"><small>${d.Fecha || ''}</small></div>
-      </div>
-    `).join("");
-
-    document.getElementById("lista-defectuosos").innerHTML = [...(db.defectuosos || [])].reverse().slice(0, 8).map(m => {
-      const perd = parseFloat(m.Perdida_Total_COP ?? m.Perdida_Total_USD) || 0;
-      const perdTxt = usuarioActual.Rol === "admin" ? `<br><small style="color:var(--rojo); font-weight:800;">Pérdida: ${fmtCOP(perd)}</small>` : "";
-      return `
-        <div class="item-row">
-          <div><strong>${m.Producto}</strong> (${m.Cantidad} und • ${m.ID_Merma})<br><small style="color:var(--gris);">${m.Motivo || ''}</small>${perdTxt}</div>
-          <div style="text-align:right;"><small>${m.Fecha || ''}</small></div>
-        </div>
-      `;
-    }).join("");
-
-    document.getElementById("lista-ventas-historial").innerHTML = [...db.ventas].reverse().slice(0, 12).map(v => {
-      const est = String(v.Estado || "");
-      const cls = (est === "Pagado" || est === "Pagada") ? "badge-pagada" : (est === "Abonada" ? "badge-abonada" : "badge-pendiente");
-      const tot = parseFloat(v.Total_COP ?? v.Total_USD) || 0;
-      const gan = parseFloat(v.Ganancia_COP ?? v.Ganancia_USD);
-      const ganHtml = (usuarioActual.Rol === "admin" && !isNaN(gan)) ? `<br><small style="color:var(--verde); font-weight:700;">Ganancia: ${fmtCOP(gan)}</small>` : "";
-      return `
-        <div class="item-row">
-          <div><strong>${v.Cliente_Nombre}</strong> (${v.ID_Factura})<br><small style="color:var(--gris);">${v.Fecha} • ${v.Vendedor || ''}</small></div>
-          <div style="text-align:right;"><strong>${fmtCOP(tot)}</strong>${ganHtml}<br><span class="badge ${cls}">${est || 'Registrada'}</span></div>
-        </div>
-      `;
-    }).join("");
+    const pendientes = db.ventas.filter(v => (parseFloat(v.Saldo_COP ?? v.Saldo_USD) || 0) > 1);
+    document.getElementById("lista-creditos").innerHTML = pendientes.length ? pendientes.map(v => `<div class="item-row"><div><strong>${v.Cliente_Nombre}</strong> (${v.ID_Factura})<br><small>Saldo: ${fmtCOP(v.Saldo_COP)}</small></div><button class="btn btn-verde btn-sm" onclick="abrirModalAbono('${v.ID_Factura}','${v.Cliente_Nombre}',${v.Saldo_COP})">+ Abonar</button></div>`).join("") : `<p style="font-size:12.5px;color:var(--gris);">Sin pendientes.</p>`;
+    document.getElementById("lista-devoluciones").innerHTML = [...(db.devoluciones || [])].reverse().slice(0, 6).map(d => `<div class="item-row"><div><strong>${d.Producto}</strong> x${d.Cantidad}</div><small>${d.Fecha || ""}</small></div>`).join("");
+    document.getElementById("lista-defectuosos").innerHTML = [...(db.defectuosos || [])].reverse().slice(0, 6).map(m => `<div class="item-row"><div><strong>${m.Producto}</strong> x${m.Cantidad}</div><small>${m.Fecha || ""}</small></div>`).join("");
+    document.getElementById("lista-ventas-historial").innerHTML = [...db.ventas].reverse().slice(0, 10).map(v => `<div class="item-row"><div><strong>${v.Cliente_Nombre}</strong> (${v.ID_Factura})</div><strong>${fmtCOP(v.Total_COP)}</strong></div>`).join("");
   }
 
   function abrirModalAbono(idFactura, cliente, saldo) {
     document.getElementById("abono-id-factura").value = idFactura;
     document.getElementById("abono-cliente-nombre").value = cliente;
-    document.getElementById("abono-info-factura").innerText = `${idFactura} — ${cliente} | Saldo: ${fmtCOP(saldo)}`;
-    document.getElementById("abono-monto-cop").value = Math.round(parseFloat(saldo) || 0);
+    document.getElementById("abono-info-factura").innerText = `${idFactura} — ${cliente}`;
+    document.getElementById("abono-monto-cop").value = Math.round(saldo || 0);
     document.getElementById("modal-abono").style.display = "block";
   }
 
   async function confirmarAbono() {
-    const abonoPayload = {
-      idFactura: document.getElementById("abono-id-factura").value,
-      cliente: document.getElementById("abono-cliente-nombre").value,
-      vendedor: usuarioActual.Nombre,
-      montoCOP: parseFloat(document.getElementById("abono-monto-cop").value) || 0,
-      moneda: document.getElementById("abono-moneda").value,
-      montoOriginal: parseFloat(document.getElementById("abono-monto-cop").value) || 0,
-      metodo: document.getElementById("abono-metodo").value
-    };
-    if (abonoPayload.montoCOP <= 0) return;
-    const res = await postScript({ action: "registrarAbono", abono: abonoPayload });
-    if (res && (res.ok || res.status === "ok")) {
-      cerrarModales();
-      alert("Abono registrado.");
-      await sincronizarTodo(true);
-    }
+    const res = await postScript({ action: "registrarAbono", abono: { idFactura: document.getElementById("abono-id-factura").value, cliente: document.getElementById("abono-cliente-nombre").value, vendedor: usuarioActual.Nombre, montoCOP: parseFloat(document.getElementById("abono-monto-cop").value) || 0, moneda: document.getElementById("abono-moneda").value, metodo: document.getElementById("abono-metodo").value } });
+    if (res && res.ok) { cerrarModales(); await sincronizarTodo(true); }
   }
 
   async function guardarDevolucion() {
-    const uid = document.getElementById("dev-producto").value;
-    const prod = db.productos.find(p => p.uid === uid);
+    const prod = db.productos.find(p => p.uid === document.getElementById("dev-producto").value);
     if (!prod) return;
-    let detalle = prod.detalle || "", color = null, talla = null;
-    if (prod.variantes && prod.variantes.length > 0) {
-      const idxVar = Number(document.getElementById("dev-sel-color")?.value || 0);
-      const varSel = prod.variantes[idxVar] || prod.variantes[0];
-      color = varSel.color;
-      const selT = document.getElementById("dev-sel-talla");
-      if (selT) { talla = selT.value; detalle = `Color: ${color} • Talla ${talla}`; }
-      else { const inp = document.getElementById("dev-detalle"); talla = inp && inp.value.trim() ? inp.value.trim() : ""; detalle = `Color: ${color}${talla ? ' • ' + talla : ''}`; }
-    } else {
-      const selTalla = document.getElementById("dev-sel-talla");
-      if (selTalla) { talla = selTalla.value; detalle = `Talla ${talla}`; }
-      else { const inp = document.getElementById("dev-detalle"); if (inp && inp.value.trim()) detalle = inp.value.trim(); }
-    }
-
-    const res = await postScript({
-      action: "registrarDevolucion",
-      devolucion: {
-        idFactura: document.getElementById("dev-factura").value.trim(),
-        cliente: "Cliente", vendedor: usuarioActual.Nombre,
-        hoja: prod.hoja, fila: prod.fila, color, colorSeleccionado: color,
-        talla, tallaSeleccionada: talla, productoNombre: prod.nombre, detalle,
-        cantidad: Math.max(1, parseInt(document.getElementById("dev-cant").value) || 1),
-        montoDevueltoCOP: parseFloat(document.getElementById("dev-monto").value) || 0,
-        motivo: document.getElementById("dev-motivo").value.trim() || "Devolución",
-        reingresarStock: document.getElementById("dev-reingresar").checked
-      }
-    });
-    if (res && (res.ok || res.status === "ok")) {
-      document.getElementById("dev-motivo").value = "";
-      document.getElementById("dev-monto").value = 0;
-      alert("Devolución registrada.");
-      await sincronizarTodo(true);
-    }
+    const res = await postScript({ action: "registrarDevolucion", devolucion: { idFactura: document.getElementById("dev-factura").value.trim(), hoja: prod.hoja, fila: prod.fila, productoNombre: prod.nombre, cantidad: Number(document.getElementById("dev-cant").value) || 1, montoDevueltoCOP: Number(document.getElementById("dev-monto").value) || 0, motivo: document.getElementById("dev-motivo").value.trim(), reingresarStock: document.getElementById("dev-reingresar").checked } });
+    if (res && res.ok) await sincronizarTodo(true);
   }
 
   async function guardarDefectuoso() {
-    const uid = document.getElementById("def-producto").value;
-    const prod = db.productos.find(p => p.uid === uid);
+    const prod = db.productos.find(p => p.uid === document.getElementById("def-producto").value);
     if (!prod) return;
-    let detalle = prod.detalle || "", color = null, talla = null;
-    if (prod.variantes && prod.variantes.length > 0) {
-      const idxVar = Number(document.getElementById("def-sel-color")?.value || 0);
-      const varSel = prod.variantes[idxVar] || prod.variantes[0];
-      color = varSel.color;
-      const selT = document.getElementById("def-sel-talla");
-      if (selT) { talla = selT.value; detalle = `Color: ${color} • Talla ${talla}`; }
-      else { const inp = document.getElementById("def-detalle"); talla = inp && inp.value.trim() ? inp.value.trim() : ""; detalle = `Color: ${color}${talla ? ' • ' + talla : ''}`; }
-    } else {
-      const selTalla = document.getElementById("def-sel-talla");
-      if (selTalla) { talla = selTalla.value; detalle = `Talla ${talla}`; }
-      else { const inp = document.getElementById("def-detalle"); if (inp && inp.value.trim()) detalle = inp.value.trim(); }
-    }
-
-    const res = await postScript({
-      action: "registrarDefectuoso",
-      defectuoso: {
-        usuario: usuarioActual.Nombre, hoja: prod.hoja, fila: prod.fila,
-        color, colorSeleccionado: color, talla, tallaSeleccionada: talla,
-        productoNombre: prod.nombre, detalle,
-        cantidad: Math.max(1, parseInt(document.getElementById("def-cant").value) || 1),
-        costoUnitario: prod.costo,
-        motivo: document.getElementById("def-motivo").value.trim() || "Defectuoso"
-      }
-    });
-    if (res && (res.ok || res.status === "ok")) {
-      document.getElementById("def-motivo").value = "";
-      alert("Unidad dada de baja por defecto.");
-      await sincronizarTodo(true);
-    }
+    const res = await postScript({ action: "registrarDefectuoso", defectuoso: { usuario: usuarioActual.Nombre, hoja: prod.hoja, fila: prod.fila, productoNombre: prod.nombre, cantidad: Number(document.getElementById("def-cant").value) || 1, costoUnitario: prod.costo, motivo: document.getElementById("def-motivo").value.trim() } });
+    if (res && res.ok) await sincronizarTodo(true);
   }
 
   function calcularValorInventario() {
     let totalCosto = 0, totalVenta = 0;
-    db.productos.forEach(p => {
-      if (p.variantes && p.variantes.length > 0) {
-        p.variantes.forEach(v => {
-          const sumT = Object.values(v.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-          const cantV = sumT > 0 ? sumT : (Number(v.stock) || 0);
-          totalCosto += cantV * (Number(v.costo ?? p.costo) || 0);
-          totalVenta += cantV * (Number(v.precio ?? p.precio) || 0);
-        });
-      } else {
-        const cant = Number(p.stock) || 0;
-        totalCosto += cant * (Number(p.costo) || 0);
-        totalVenta += cant * (Number(p.precio) || 0);
-      }
-    });
+    db.productos.forEach(p => { totalCosto += (Number(p.stock) || 0) * (Number(p.costo) || 0); totalVenta += (Number(p.stock) || 0) * (Number(p.precio) || 0); });
     return { totalCosto, totalVenta };
   }
 
@@ -1980,535 +1242,83 @@
     const filtroEtiq = document.getElementById("filtro-etiqueta-inv")?.value || "TODAS";
     const esAdmin = usuarioActual.Rol === "admin";
     const valInv = calcularValorInventario();
-
     document.getElementById("inv-total-costo").innerText = fmtCOP(valInv.totalCosto);
     document.getElementById("inv-total-venta").innerText = fmtCOP(valInv.totalVenta);
     document.getElementById("kpi-valor-inv").innerText = fmtCOP(valInv.totalCosto);
     document.getElementById("kpi-valor-inv-venta").innerText = `Venta est.: ${fmtCOP(valInv.totalVenta)}`;
 
-    const base = productosVisiblesParaRol();
-    const filtrados = base.filter(p => {
-      if (filtroHoja !== "TODAS" && p.hoja !== filtroHoja) return false;
-      const coincideTexto =
-        p.nombre.toLowerCase().includes(q) ||
-        String(p.detalle || "").toLowerCase().includes(q) ||
-        String(p.hoja || "").toLowerCase().includes(q) ||
-        String(p.codigo || "").toLowerCase().includes(q) ||
-        String(p.tallasTexto || "").toLowerCase().includes(q);
-      if (!coincideTexto) return false;
-      if (filtroEtiq === "SIN_ETIQUETA") return !p.etiqueta;
-      if (filtroEtiq !== "TODAS") return p.etiqueta === filtroEtiq;
-      return true;
-    }).sort((a, b) => (a.orden_destacado || 9999) - (b.orden_destacado || 9999));
-
+    const filtrados = productosVisiblesParaRol().filter(p => (filtroHoja === "TODAS" || p.hoja === filtroHoja) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)) && (filtroEtiq === "TODAS" || (filtroEtiq === "SIN_ETIQUETA" ? !p.etiqueta : p.etiqueta === filtroEtiq)));
     document.getElementById("conteo-inv").innerText = filtrados.length;
-
-    const etiquetasLabel = { "NUEVO": "🆕 NUEVO", "MAS_VENDIDO": "🔥 MÁS VENDIDO", "DESTACADO": "⭐ DESTACADO" };
-
-    document.getElementById("lista-inventario").innerHTML = filtrados.map(p => {
-      const srcImg = convertirUrlDrive(p.imagen);
-      const badgePriv = (esAdmin && p.esPrivado) ? `<span class="badge badge-privado">PRIVADO</span> ` : "";
-      const badgeEtiq = p.etiqueta && etiquetasLabel[p.etiqueta]
-        ? `<span class="badge badge-etiqueta">${etiquetasLabel[p.etiqueta]}${p.orden_destacado < 9999 ? ' #' + p.orden_destacado : ''}</span> `
-        : (p.orden_destacado < 9999 ? `<span class="badge badge-abonada">#${p.orden_destacado}</span> ` : "");
-      const detalleFinanciero = esAdmin
-        ? `<small>Costo: ${fmtCOP(p.costo)} | <span style="color:var(--verde); font-weight:800;">Gan: ${fmtCOP(p.precio - p.costo)}</span></small><br>`
-        : "";
-      const btnEditar = esAdmin
-        ? `<button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="abrirModalEditarProducto('${p.uid}')">✏️ Editar</button>`
-        : "";
-
-      return `
-        <div class="item-row">
-          <img class="thumb-prod" src="${srcImg}" alt="${p.nombre}" style="opacity:${srcImg ? '1' : '0.25'}">
-          <div style="flex:1;">
-            ${badgePriv}${badgeEtiq}<strong>${p.nombre}</strong> ${p.codigo ? `<small>[${p.codigo}]</small>` : ""}<br>
-            <small style="color:var(--gris);">${p.hoja} (Fila ${p.fila})${p.detalle ? ' • ' + p.detalle : ''}</small><br>
-            <small style="color:var(--gris);">${fmtEUR(p.precio)} | ${fmtBSDesdeCOP(p.precio, tasaEUR)}</small>
-            ${p.tallasTexto ? `<br><small style="color:var(--negro); font-weight:700;">Disponibles: ${p.tallasTexto}</small>` : ''}
-          </div>
-          <div style="text-align:right;">
-            <strong>${fmtCOP(p.precio)}</strong><br>
-            ${detalleFinanciero}
-            <small><strong>Stock: ${p.stock}</strong></small><br>
-            ${btnEditar}
-          </div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("lista-inventario").innerHTML = filtrados.length ? filtrados.map(p => `<div class="item-row"><img class="thumb-prod" src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div style="flex:1;"><strong>${p.nombre}</strong><br><small>${p.hoja} • Stock: ${p.stock}</small></div><div style="text-align:right;"><strong>${fmtCOP(p.precio)}</strong>${esAdmin ? `<br><button class="btn btn-outline btn-sm" onclick="abrirModalEditarProducto('${p.uid}')">✏️ Editar</button>` : ""}</div></div>`).join("") : `<p style="font-size:12.5px;color:var(--gris);">Sin productos. Toca 🔄 para sincronizar.</p>`;
   }
 
-  function sincronizarVariantesDesdeDOM() {
-    const cards = document.querySelectorAll(".variante-box");
-    const precioBase = parseFloat(document.getElementById("prod-precio").value) || 0;
-    const costoBase = parseFloat(document.getElementById("prod-costo").value) || 0;
-
-    variantesDraft = Array.from(cards).map(card => {
-      const idx = Number(card.getAttribute("data-vidx"));
-      const prev = variantesDraft[idx] || { tallas: {}, imagen: "", fotoBase64: null, previewDataUrl: null };
-      const color = (card.querySelector(".var-color")?.value || "").trim();
-      const imagen = (card.querySelector(".var-imagen")?.value || prev.imagen || "").trim();
-      const precioRaw = card.querySelector(".var-precio")?.value;
-      const costoRaw = card.querySelector(".var-costo")?.value;
-      const precio = (precioRaw !== undefined && precioRaw !== "") ? (parseFloat(precioRaw) || 0) : precioBase;
-      const costo = (costoRaw !== undefined && costoRaw !== "") ? (parseFloat(costoRaw) || 0) : costoBase;
-
-      const tallas = {};
-      card.querySelectorAll(".var-talla-inp").forEach(inp => {
-        const tNom = inp.getAttribute("data-talla");
-        const val = parseInt(inp.value) || 0;
-        if (val > 0 || (prev.tallas && prev.tallas[tNom] !== undefined)) tallas[tNom] = val;
-      });
-
-      const stockVar = Object.values(tallas).reduce((s, n) => s + (Number(n) || 0), 0);
-      return {
-        color,
-        imagen,
-        precio,
-        costo,
-        tallas,
-        stock: stockVar,
-        fotoBase64: prev.fotoBase64 || null,
-        previewDataUrl: prev.previewDataUrl || null
-      };
-    });
-
-    if (variantesDraft.length > 0) {
-      document.getElementById("prod-stock").value = variantesDraft.reduce((s, v) => s + (Number(v.stock) || 0), 0);
-    }
-  }
-
-  function procesarFotoVariante(input, idx) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    sincronizarVariantesDesdeDOM();
-    const estadoEl = document.getElementById(`estado-foto-var-${idx}`);
-    if (estadoEl) estadoEl.innerText = "Procesando imagen del color...";
-
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const maxSide = 900;
-        let w = img.width, h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
-          else { w = Math.round(w * (maxSide / h)); h = maxSide; }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-        if (!variantesDraft[idx]) return;
-        variantesDraft[idx].fotoBase64 = dataUrl.split(",")[1];
-        variantesDraft[idx].previewDataUrl = dataUrl;
-        if (estadoEl) estadoEl.innerText = "Foto del color lista para subir a Drive al guardar.";
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function renderVariantesEditor() {
-    const cont = document.getElementById("lista-variantes-color");
-    const stockGenBox = document.getElementById("box-prod-stock-general");
-    if (!variantesDraft.length) { cont.innerHTML = ""; stockGenBox.style.display = "block"; return; }
-    stockGenBox.style.display = "none";
-    const totalGlobal = variantesDraft.reduce((s, v) => s + (Number(v.stock) || 0), 0);
-
-    cont.innerHTML = `
-      <div style="background:var(--amarillo-suave); border:1px solid var(--amarillo); border-radius:8px; padding:6px 10px; margin-top:8px; font-size:12px; font-weight:800;">
-        Total unidades en todos los colores y tallas: ${totalGlobal}
-      </div>
-    ` + variantesDraft.map((v, idx) => {
-      const tallasActuales = v.tallas || {};
-      const keysExtra = Object.keys(tallasActuales).filter(k => !TALLAS_ADULTO.includes(k) && !TALLAS_NINO.includes(k));
-      const todasLasTallas = [...TALLAS_ADULTO, ...TALLAS_NINO, ...keysExtra];
-      const msgFotoVar = v.fotoBase64
-        ? "Foto del color lista para subir a Drive al guardar."
-        : (v.imagen ? "Imagen configurada para este color." : "Elige desde galería o pega un enlace.");
-
-      return `
-        <div class="variante-box" data-vidx="${idx}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <strong style="font-size:12.5px;">Color #${idx + 1}: ${v.color || "Sin nombre"}</strong>
-            <button type="button" class="btn btn-outline btn-sm" style="color:var(--rojo); border-color:var(--rojo); padding:3px 8px;" onclick="quitarVarianteColor(${idx})">Quitar</button>
-          </div>
-          <div class="grid-3" style="margin-top:6px;">
-            <div><label style="margin-top:2px;">Color</label><input type="text" class="var-color" value="${v.color || ""}" placeholder="Ej: Negro, Blanco" oninput="sincronizarVariantesDesdeDOM(); this.closest('.variante-box').querySelector('strong').innerText='Color #${idx + 1}: ' + (this.value || 'Sin nombre')"></div>
-            <div><label style="margin-top:2px;">Precio ($ COP)</label><input type="number" class="var-precio" step="100" value="${v.precio ?? 0}" oninput="sincronizarVariantesDesdeDOM()"></div>
-            <div><label style="margin-top:2px;">Costo ($ COP)</label><input type="number" class="var-costo" step="100" value="${v.costo ?? 0}" oninput="sincronizarVariantesDesdeDOM()"></div>
-          </div>
-          <label style="margin-top:6px;">Imagen de este color (Galería o Enlace)</label>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" class="var-imagen" value="${v.imagen || ""}" placeholder="Enlace Drive o URL..." oninput="sincronizarVariantesDesdeDOM()">
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('inp-foto-var-${idx}').click()">🖼️ Galería</button>
-            <input type="file" id="inp-foto-var-${idx}" accept="image/*" style="display:none;" onchange="procesarFotoVariante(this, ${idx})">
-          </div>
-          <small id="estado-foto-var-${idx}" style="color:var(--gris); display:block; margin-top:3px;">${msgFotoVar}</small>
-          <label style="margin-top:8px;">Cantidades por Talla</label>
-          <div class="grid-tallas">
-            ${todasLasTallas.map(t => `
-              <div class="talla-celda">
-                <span>${t}</span>
-                <input type="number" min="0" class="var-talla-inp" data-talla="${t}" value="${Number(tallasActuales[t]) || 0}" oninput="sincronizarVariantesDesdeDOM(); actualizarResumenVariante(${idx})">
-              </div>
-            `).join("")}
-          </div>
-          <div style="display:flex; gap:6px; margin-top:8px; align-items:center;">
-            <input type="text" id="nueva-talla-extra-${idx}" placeholder="Otra talla (ej: XXL, Única)" style="padding:6px 8px; font-size:12px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="agregarTallaPersonalizada(${idx})">+ Talla</button>
-            <small id="sub-var-${idx}" style="margin-left:auto; font-weight:800;">Subtotal: ${v.stock || 0} und</small>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function actualizarResumenVariante(idx) {
-    const v = variantesDraft[idx];
-    const el = document.getElementById(`sub-var-${idx}`);
-    if (v && el) el.innerText = `Subtotal: ${v.stock || 0} und`;
-  }
-
-  function agregarVarianteColor(datosIniciales = null) {
-    sincronizarVariantesDesdeDOM();
-    const precioBase = parseFloat(document.getElementById("prod-precio").value) || 0;
-    const costoBase = parseFloat(document.getElementById("prod-costo").value) || 0;
-    const imgBase = document.getElementById("prod-imagen").value.trim();
-    const hoja = document.getElementById("prod-hoja").value;
-    const tallasBase = hoja === "BASICA NIÑO" ? { "02-04": 0, "06-08": 0, "10-12": 0, "14-16": 0 } : { "S": 0, "M": 0, "L": 0, "XL": 0 };
-    variantesDraft.push(datosIniciales || { color: "", imagen: imgBase, precio: precioBase, costo: costoBase, tallas: tallasBase, stock: 0, fotoBase64: null, previewDataUrl: null });
-    renderVariantesEditor();
-  }
-
-  function quitarVarianteColor(idx) {
-    sincronizarVariantesDesdeDOM();
-    variantesDraft.splice(idx, 1);
-    renderVariantesEditor();
-  }
-
-  function agregarTallaPersonalizada(idx) {
-    sincronizarVariantesDesdeDOM();
-    const inp = document.getElementById(`nueva-talla-extra-${idx}`);
-    const tName = (inp?.value || "").trim().toUpperCase();
-    if (!tName || !variantesDraft[idx]) return;
-    if (!variantesDraft[idx].tallas) variantesDraft[idx].tallas = {};
-    if (variantesDraft[idx].tallas[tName] === undefined) variantesDraft[idx].tallas[tName] = 0;
-    renderVariantesEditor();
-  }
-
-  function onCambiarHojaModal() {
-    const hoja = document.getElementById("prod-hoja").value;
-    const uidEdit = document.getElementById("prod-edit-uid").value;
-    if (!uidEdit && (hoja === "BASICA" || hoja === "BASICA NIÑO") && variantesDraft.length === 0) {
-      agregarVarianteColor();
-    }
-  }
-
+  function sincronizarVariantesDesdeDOM() {}
+  function renderVariantesEditor() { document.getElementById("lista-variantes-color").innerHTML = ""; }
+  function agregarVarianteColor() { variantesDraft.push({ color: "", imagen: "", precio: 0, costo: 0, tallas: {}, stock: 0 }); }
+  function onCambiarHojaModal() {}
   function procesarArchivoFoto(input) {
     const file = input.files && input.files[0];
     if (!file) return;
-    const estadoEl = document.getElementById("estado-subida-foto");
-    estadoEl.innerText = "Procesando imagen...";
     const reader = new FileReader();
-    reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const maxSide = 900;
-        let w = img.width, h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
-          else { w = Math.round(w * (maxSide / h)); h = maxSide; }
-        }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-        fotoPendienteBase64 = dataUrl.split(",")[1];
-        document.getElementById("img-preview-modal").src = dataUrl;
-        document.getElementById("img-preview-modal").style.opacity = "1";
-        estadoEl.innerText = "Foto lista para subir a Google Drive al guardar.";
-      };
-      img.src = ev.target.result;
-    };
+    reader.onload = ev => { fotoPendienteBase64 = String(ev.target.result).split(",")[1]; document.getElementById("img-preview-modal").src = ev.target.result; };
     reader.readAsDataURL(file);
   }
-
-  function previsualizarImagenModal() {
-    fotoPendienteBase64 = null;
-    const src = convertirUrlDrive(document.getElementById("prod-imagen").value);
-    const img = document.getElementById("img-preview-modal");
-    img.src = src;
-    img.style.opacity = src ? "1" : "0.25";
-  }
-
-  function actualizarConversionPrecioModal() {
-    const cop = parseFloat(document.getElementById("prod-precio").value) || 0;
-    document.getElementById("equivalencias-modal-prod").innerText =
-      `Equiv.: ${fmtEUR(cop)} | ${fmtBSDesdeCOP(cop, tasaEUR)} (Euro BCV) | ${fmtBSDesdeCOP(cop, tasaBCV)} (Dólar BCV)`;
-  }
+  function previsualizarImagenModal() { fotoPendienteBase64 = null; document.getElementById("img-preview-modal").src = convertirUrlDrive(document.getElementById("prod-imagen").value); }
+  function actualizarConversionPrecioModal() { const cop = parseFloat(document.getElementById("prod-precio").value) || 0; document.getElementById("equivalencias-modal-prod").innerText = `Equiv.: ${fmtEUR(cop)} | ${fmtBSDesdeCOP(cop, tasaEUR)}`; }
 
   function abrirModalNuevoProducto() {
-    fotoPendienteBase64 = null;
-    variantesDraft = [];
-    document.getElementById("titulo-modal-producto").innerText = "📦 Nuevo Producto con Foto";
-    document.getElementById("prod-edit-uid").value = "";
-    document.getElementById("prod-edit-fila").value = "";
-    document.getElementById("prod-hoja-origen").value = "";
-    document.getElementById("prod-hoja").value = "PERSONALIZACION";
-    document.getElementById("prod-etiqueta").value = "";
-    document.getElementById("prod-orden-destacado").value = "";
-    document.getElementById("prod-codigo").value = "";
-    document.getElementById("prod-nombre").value = "";
-    document.getElementById("prod-detalle").value = "";
-    document.getElementById("prod-imagen").value = "";
-    document.getElementById("prod-costo").value = "0";
-    document.getElementById("prod-precio").value = "0";
-    document.getElementById("prod-stock").value = "10";
-    document.getElementById("box-prod-stock-general").style.display = "block";
-    document.getElementById("box-prod-tallas").style.display = "none";
-    renderVariantesEditor();
-    previsualizarImagenModal();
-    actualizarConversionPrecioModal();
+    fotoPendienteBase64 = null; variantesDraft = [];
+    document.getElementById("prod-edit-uid").value = ""; document.getElementById("prod-edit-fila").value = ""; document.getElementById("prod-hoja-origen").value = "";
+    document.getElementById("prod-nombre").value = ""; document.getElementById("prod-codigo").value = ""; document.getElementById("prod-detalle").value = "";
+    document.getElementById("prod-imagen").value = ""; document.getElementById("prod-costo").value = "0"; document.getElementById("prod-precio").value = "0"; document.getElementById("prod-stock").value = "10";
     document.getElementById("modal-producto").style.display = "block";
   }
 
   function abrirModalEditarProducto(uid) {
     const prod = db.productos.find(p => p.uid === uid);
     if (!prod) return;
-    fotoPendienteBase64 = null;
-    variantesDraft = (prod.variantes && prod.variantes.length > 0)
-      ? prod.variantes.map(v => ({
-          color: v.color || "", imagen: v.imagen || prod.imagen || "",
-          precio: v.precio ?? prod.precio ?? 0, costo: v.costo ?? prod.costo ?? 0,
-          tallas: { ...(v.tallas || {}) }, stock: v.stock || 0,
-          fotoBase64: null, previewDataUrl: null
-        }))
-      : [];
-
-    document.getElementById("titulo-modal-producto").innerText = "✏️ Editar Producto / Colores / Tallas";
-    document.getElementById("prod-edit-uid").value = prod.uid;
-    document.getElementById("prod-edit-fila").value = prod.fila;
-    document.getElementById("prod-hoja-origen").value = prod.hoja;
-    const selHoja = document.getElementById("prod-hoja");
-    if (!Array.from(selHoja.options).some(o => o.value === prod.hoja) && prod.hoja) {
-      const optExtra = document.createElement("option");
-      optExtra.value = prod.hoja; optExtra.text = `${prod.hoja} (Tienda Pública)`;
-      selHoja.add(optExtra);
-    }
-    selHoja.value = prod.hoja;
-    document.getElementById("prod-etiqueta").value = prod.etiqueta || "";
-    document.getElementById("prod-orden-destacado").value = (prod.orden_destacado && prod.orden_destacado < 9999) ? prod.orden_destacado : "";
-    document.getElementById("prod-codigo").value = prod.codigo || "";
-    document.getElementById("prod-nombre").value = prod.nombre || "";
-    document.getElementById("prod-detalle").value = prod.detalle || "";
-    document.getElementById("prod-imagen").value = prod.imagen || "";
-    document.getElementById("prod-costo").value = prod.costo || 0;
-    document.getElementById("prod-precio").value = prod.precio || 0;
-
-    if (variantesDraft.length > 0) {
-      document.getElementById("box-prod-stock-general").style.display = "none";
-      document.getElementById("box-prod-tallas").style.display = "none";
-      renderVariantesEditor();
-    } else if (prod.tallasObj) {
-      document.getElementById("box-prod-stock-general").style.display = "none";
-      document.getElementById("box-prod-tallas").style.display = "block";
-      document.getElementById("grid-tallas-editar").innerHTML = Object.entries(prod.tallasObj).map(([talla, info]) => {
-        const cantT = typeof info === "object" ? (info.stock ?? 0) : (info ?? 0);
-        return `<div><label style="margin-top:2px;">Talla ${talla}</label><input type="number" class="inp-talla-edit" data-talla="${talla}" value="${Number(cantT) || 0}"></div>`;
-      }).join("");
-      renderVariantesEditor();
-    } else {
-      document.getElementById("box-prod-stock-general").style.display = "block";
-      document.getElementById("box-prod-tallas").style.display = "none";
-      document.getElementById("prod-stock").value = prod.stock || 0;
-      renderVariantesEditor();
-    }
-    previsualizarImagenModal();
-    actualizarConversionPrecioModal();
+    document.getElementById("prod-edit-uid").value = prod.uid; document.getElementById("prod-edit-fila").value = prod.fila; document.getElementById("prod-hoja-origen").value = prod.hoja;
+    document.getElementById("prod-hoja").value = prod.hoja; document.getElementById("prod-nombre").value = prod.nombre; document.getElementById("prod-codigo").value = prod.codigo || "";
+    document.getElementById("prod-detalle").value = prod.detalle || ""; document.getElementById("prod-imagen").value = prod.imagen || "";
+    document.getElementById("prod-costo").value = prod.costo || 0; document.getElementById("prod-precio").value = prod.precio || 0; document.getElementById("prod-stock").value = prod.stock || 0;
     document.getElementById("modal-producto").style.display = "block";
   }
 
   async function guardarProductoModal() {
-    sincronizarVariantesDesdeDOM();
-    const btnGuardar = document.getElementById("btn-guardar-prod");
-    const uidEdit = document.getElementById("prod-edit-uid").value;
-    const filaEdit = document.getElementById("prod-edit-fila").value;
-    const hojaOrigen = document.getElementById("prod-hoja-origen").value;
-    const hojaDestino = document.getElementById("prod-hoja").value;
-    const nombreProd = document.getElementById("prod-nombre").value.trim();
-    if (!nombreProd) { alert("Ingresa el nombre del producto."); return; }
-
-    btnGuardar.disabled = true;
-    btnGuardar.innerText = "⏳ Guardando...";
-    try {
-      let imagenFinal = document.getElementById("prod-imagen").value.trim();
-      if (fotoPendienteBase64) {
-        const resImg = await postScript({
-          action: "subirImagenDrive", base64: fotoPendienteBase64,
-          mimeType: "image/jpeg", nombre: nombreProd.replace(/[^a-zA-Z0-9_-]/g, "_")
-        });
-        if (resImg && resImg.ok && resImg.url) {
-          imagenFinal = resImg.url;
-          document.getElementById("prod-imagen").value = imagenFinal;
-          fotoPendienteBase64 = null;
-        } else { alert("No se pudo subir la foto a Drive."); return; }
-      }
-
-      for (let i = 0; i < variantesDraft.length; i++) {
-        const v = variantesDraft[i];
-        if (v && v.fotoBase64) {
-          const nomVar = `${nombreProd}_${v.color || "Color_" + (i + 1)}`.replace(/[^a-zA-Z0-9_-]/g, "_");
-          const resVarImg = await postScript({
-            action: "subirImagenDrive",
-            base64: v.fotoBase64,
-            mimeType: "image/jpeg",
-            nombre: nomVar
-          });
-          if (resVarImg && resVarImg.ok && resVarImg.url) {
-            v.imagen = resVarImg.url;
-            delete v.fotoBase64;
-            delete v.previewDataUrl;
-          } else {
-            alert(`No se pudo subir la foto del color ${v.color || "#" + (i + 1)} a Drive.`);
-            return;
-          }
-        }
-      }
-
-      const ordenVal = document.getElementById("prod-orden-destacado").value.trim();
-      let precioBase = parseFloat(document.getElementById("prod-precio").value) || 0;
-      let costoBase = parseFloat(document.getElementById("prod-costo").value) || 0;
-      let stockFinal = parseInt(document.getElementById("prod-stock").value) || 0;
-      let detalleFinal = document.getElementById("prod-detalle").value.trim();
-
-      const variantesLimpias = variantesDraft
-        .filter(v => (v.color && v.color.trim()) || (Number(v.stock) || 0) > 0)
-        .map(v => ({
-          color: (v.color || "Color").trim(), imagen: (v.imagen || imagenFinal || "").trim(),
-          precio: Number(v.precio) || precioBase, costo: Number(v.costo) || costoBase,
-          tallas: v.tallas || {}, stock: Number(v.stock) || 0
-        }));
-
-      if (variantesLimpias.length > 0) {
-        stockFinal = variantesLimpias.reduce((s, v) => s + (Number(v.stock) || 0), 0);
-        if (precioBase <= 0 && variantesLimpias[0].precio > 0) precioBase = variantesLimpias[0].precio;
-        if (costoBase <= 0 && variantesLimpias[0].costo > 0) costoBase = variantesLimpias[0].costo;
-        if (!imagenFinal && variantesLimpias[0].imagen) imagenFinal = variantesLimpias[0].imagen;
-        const coloresTxt = variantesLimpias.map(v => v.color).join(", ");
-        detalleFinal = detalleFinal ? `${detalleFinal} • ${coloresTxt}` : coloresTxt;
-      }
-
-      const payload = {
-        hoja: hojaDestino, hojaOrigen: hojaOrigen || hojaDestino, hojaDestino,
-        etiqueta: document.getElementById("prod-etiqueta").value,
-        orden_destacado: ordenVal !== "" ? Number(ordenVal) : "",
-        codigo: document.getElementById("prod-codigo").value.trim(),
-        nombre: nombreProd, detalle: detalleFinal, imagen: imagenFinal,
-        costo: costoBase, precio: precioBase, stock: stockFinal, coloresVariantes: variantesLimpias
-      };
-
-      if (uidEdit && filaEdit) {
-        payload.fila = Number(filaEdit);
-        const inputsTalla = document.querySelectorAll(".inp-talla-edit");
-        if (inputsTalla.length > 0 && variantesLimpias.length === 0) {
-          const tallasMap = {};
-          inputsTalla.forEach(inp => { tallasMap[inp.getAttribute("data-talla")] = parseInt(inp.value) || 0; });
-          payload.tallas = tallasMap;
-        }
-        const res = await postScript({ action: "actualizarProducto", producto: payload });
-        if (res && (res.ok || res.status === "ok")) { cerrarModales(); alert("Producto actualizado."); await sincronizarTodo(true); }
-      } else {
-        const res = await postScript({ action: "agregarProducto", producto: payload });
-        if (res && (res.ok || res.status === "ok")) { cerrarModales(); alert("Producto creado."); await sincronizarTodo(true); }
-      }
-    } finally {
-      btnGuardar.disabled = false;
-      btnGuardar.innerText = "💾 Guardar y Sincronizar";
+    const nombre = document.getElementById("prod-nombre").value.trim();
+    if (!nombre) return;
+    let imagenFinal = document.getElementById("prod-imagen").value.trim();
+    if (fotoPendienteBase64) {
+      const resImg = await postScript({ action: "subirImagenDrive", base64: fotoPendienteBase64, mimeType: "image/jpeg", nombre });
+      if (resImg && resImg.url) imagenFinal = resImg.url;
     }
+    const uidEdit = document.getElementById("prod-edit-uid").value, filaEdit = document.getElementById("prod-edit-fila").value;
+    const payload = { hoja: document.getElementById("prod-hoja").value, hojaOrigen: document.getElementById("prod-hoja-origen").value || document.getElementById("prod-hoja").value, hojaDestino: document.getElementById("prod-hoja").value, codigo: document.getElementById("prod-codigo").value.trim(), nombre, detalle: document.getElementById("prod-detalle").value.trim(), imagen: imagenFinal, costo: Number(document.getElementById("prod-costo").value) || 0, precio: Number(document.getElementById("prod-precio").value) || 0, stock: Number(document.getElementById("prod-stock").value) || 0, etiqueta: document.getElementById("prod-etiqueta").value, orden_destacado: document.getElementById("prod-orden-destacado").value };
+    if (uidEdit && filaEdit) { payload.fila = Number(filaEdit); await postScript({ action: "actualizarProducto", producto: payload }); }
+    else { await postScript({ action: "agregarProducto", producto: payload }); }
+    cerrarModales(); await sincronizarTodo(true);
   }
 
   function agregarFilaCompraManual() { itemsCompra.push({ nombre: "", cantidad: 1, costoUnitario: 0 }); renderizarItemsCompra(); }
-  function renderizarItemsCompra() {
-    document.getElementById("comp-items-container").innerHTML = itemsCompra.map((it, idx) => `
-      <div style="background:var(--fondo); padding:8px; border-radius:8px; margin-bottom:8px; border:1px solid var(--borde);">
-        <label>Producto</label><input type="text" value="${it.nombre}" oninput="itemsCompra[${idx}].nombre=this.value">
-        <div class="grid-2">
-          <div><label>Cantidad</label><input type="number" value="${it.cantidad}" oninput="itemsCompra[${idx}].cantidad=parseInt(this.value)||0; recalcularCompra()"></div>
-          <div><label>Costo Unit ($ COP)</label><input type="number" step="100" value="${it.costoUnitario}" oninput="itemsCompra[${idx}].costoUnitario=parseFloat(this.value)||0; recalcularCompra()"></div>
-        </div>
-      </div>
-    `).join("");
-    recalcularCompra();
-  }
-  function recalcularCompra() {
-    const sub = itemsCompra.reduce((s, it) => s + ((it.cantidad || 0) * (it.costoUnitario || 0)), 0);
-    const envio = parseFloat(document.getElementById("comp-envio").value) || 0;
-    document.getElementById("comp-total").value = fmtCOP(sub + envio);
-    return { subtotal: sub, envio, total: sub + envio };
-  }
-  async function guardarCompraInventario() {
-    if (itemsCompra.length === 0) return;
-    const calc = recalcularCompra();
-    const res = await postScript({ action: "registrarCompra", compra: { proveedor: document.getElementById("comp-proveedor").value.trim(), items: itemsCompra, subtotalCOP: calc.subtotal, envioCOP: calc.envio, totalCOP: calc.total } });
-    if (res && (res.ok || res.status === "ok")) { itemsCompra = []; document.getElementById("comp-proveedor").value = ""; document.getElementById("comp-envio").value = 0; renderizarItemsCompra(); alert("Compra guardada."); await sincronizarTodo(true); }
-  }
-  async function guardarGasto() {
-    const monto = parseFloat(document.getElementById("gasto-monto").value) || 0;
-    if (monto <= 0) { alert("Ingresa un monto mayor a 0."); return; }
-    const res = await postScript({ action: "registrarGasto", gasto: { categoria: document.getElementById("gasto-cat").value, descripcion: document.getElementById("gasto-desc").value.trim(), montoCOP: monto, moneda: "COP", montoOriginal: monto } });
-    if (res && (res.ok || res.status === "ok")) { document.getElementById("gasto-monto").value = ""; document.getElementById("gasto-desc").value = ""; alert("Gasto guardado."); await sincronizarTodo(true); }
-  }
+  function renderizarItemsCompra() { document.getElementById("comp-items-container").innerHTML = itemsCompra.map((it, idx) => `<div class="item-row"><input type="text" value="${it.nombre}" oninput="itemsCompra[${idx}].nombre=this.value"><input type="number" value="${it.cantidad}" oninput="itemsCompra[${idx}].cantidad=Number(this.value)||0;recalcularCompra()"><input type="number" value="${it.costoUnitario}" oninput="itemsCompra[${idx}].costoUnitario=Number(this.value)||0;recalcularCompra()"></div>`).join(""); recalcularCompra(); }
+  function recalcularCompra() { const sub = itemsCompra.reduce((s, it) => s + it.cantidad * it.costoUnitario, 0), envio = Number(document.getElementById("comp-envio").value) || 0; document.getElementById("comp-total").value = fmtCOP(sub + envio); return { sub, envio, total: sub + envio }; }
+  async function guardarCompraInventario() { const calc = recalcularCompra(); await postScript({ action: "registrarCompra", compra: { proveedor: document.getElementById("comp-proveedor").value.trim(), items: itemsCompra, subtotalCOP: calc.sub, envioCOP: calc.envio, totalCOP: calc.total } }); itemsCompra = []; renderizarItemsCompra(); await sincronizarTodo(true); }
+  async function guardarGasto() { const monto = Number(document.getElementById("gasto-monto").value) || 0; if (monto <= 0) return; await postScript({ action: "registrarGasto", gasto: { categoria: document.getElementById("gasto-cat").value, descripcion: document.getElementById("gasto-desc").value.trim(), montoCOP: monto } }); await sincronizarTodo(true); }
 
   function renderizarBalanceClientesYUsuarios() {
-    const totalCobrado = db.ventas.reduce((s, v) => s + (parseFloat(v.Abonado_COP ?? v.Abonado_USD) || 0), 0);
-    const totalPorCobrar = db.ventas.reduce((s, v) => s + (parseFloat(v.Saldo_COP ?? v.Saldo_USD) || 0), 0);
-    const costoVentas = db.ventas.reduce((s, v) => s + (parseFloat(v.Costo_Total_COP ?? v.Costo_Total_USD) || 0), 0);
-    const totalGastos = db.gastos.reduce((s, g) => s + (parseFloat(g.Monto_COP ?? g.Monto_USD) || 0), 0);
-    const totalMerma = (db.defectuosos || []).reduce((s, m) => s + (parseFloat(m.Perdida_Total_COP ?? m.Perdida_Total_USD) || 0), 0);
-    const valInv = calcularValorInventario();
-
+    const totalCobrado = db.ventas.reduce((s, v) => s + (parseFloat(v.Abonado_COP) || 0), 0);
+    const totalPorCobrar = db.ventas.reduce((s, v) => s + (parseFloat(v.Saldo_COP) || 0), 0);
+    const totalGastos = db.gastos.reduce((s, g) => s + (parseFloat(g.Monto_COP) || 0), 0);
     document.getElementById("kpi-cobrado").innerText = fmtCOP(totalCobrado);
     document.getElementById("kpi-por-cobrar").innerText = fmtCOP(totalPorCobrar);
-    document.getElementById("kpi-egresos").innerText = fmtCOP(costoVentas + totalGastos + totalMerma);
-    document.getElementById("kpi-merma-sub").innerText = `Merma: ${fmtCOP(totalMerma)}`;
-    document.getElementById("kpi-valor-inv").innerText = fmtCOP(valInv.totalCosto);
-    document.getElementById("kpi-valor-inv-venta").innerText = `Venta est.: ${fmtCOP(valInv.totalVenta)}`;
-
-    document.getElementById("lista-usuarios").innerHTML = (db.usuarios || []).map(u => {
-      const esAdmin = String(u.Rol).toLowerCase() === "admin";
-      return `<div class="item-row"><div><strong>${u.Nombre}</strong> <span class="badge ${esAdmin ? 'badge-privado' : 'badge-abonada'}">${u.Rol}</span><br><small style="color:var(--gris);">PIN: ${u.Pin}</small></div><div>${!esAdmin ? `<button class="btn btn-outline btn-sm" style="color:var(--rojo); border-color:var(--rojo);" onclick="borrarUsuario('${u.ID_Usuario}')">Quitar</button>` : ""}</div></div>`;
-    }).join("");
-
-    document.getElementById("lista-clientes-crm").innerHTML = db.clientes.length === 0
-      ? `<p style="font-size:12.5px; color:var(--gris);">Sin clientes registrados.</p>`
-      : db.clientes.map(c => {
-          const comp = parseFloat(c.Total_Comprado_COP ?? c.Total_Comprado_USD) || 0;
-          const sal = parseFloat(c.Saldo_Pendiente_COP ?? c.Saldo_Pendiente_USD) || 0;
-          return `<div class="item-row"><div><strong>${c.Nombre}</strong> (${c.Ciudad || ''})<br><small style="color:var(--gris);">${c.Telefono || ''} • ${c.Notas || ''}</small></div><div style="text-align:right;"><small>Comprado: <strong>${fmtCOP(comp)}</strong></small><br>${sal > 1 ? `<small style="color:var(--rojo); font-weight:800;">Debe: ${fmtCOP(sal)}</small>` : `<small style="color:var(--verde);">Al día</small>`}</div></div>`;
-        }).join("");
+    document.getElementById("kpi-egresos").innerText = fmtCOP(totalGastos);
+    document.getElementById("lista-usuarios").innerHTML = (db.usuarios || []).map(u => `<div class="item-row"><strong>${u.Nombre}</strong><small>PIN: ${u.Pin}</small></div>`).join("");
+    document.getElementById("lista-clientes-crm").innerHTML = db.clientes.map(c => `<div class="item-row"><strong>${c.Nombre}</strong><small>${c.Telefono || ""}</small></div>`).join("");
   }
 
-  async function crearUsuario() {
-    const nombre = document.getElementById("usr-nombre").value.trim(), rol = document.getElementById("usr-rol").value, pin = String(document.getElementById("usr-pin").value || "").trim();
-    if (!nombre || !pin) { alert("Completa nombre y PIN."); return; }
-    const res = await postScript({ action: "guardarUsuario", usuario: { nombre, rol, pin } });
-    if (res && (res.ok || res.status === "ok")) { document.getElementById("usr-nombre").value = ""; document.getElementById("usr-pin").value = ""; alert("Usuario creado."); await sincronizarTodo(true); }
-  }
-  async function borrarUsuario(idUsuario) {
-    if (!confirm("¿Eliminar este acceso de asesor?")) return;
-    const res = await postScript({ action: "eliminarUsuario", idUsuario });
-    if (res && (res.ok || res.status === "ok")) await sincronizarTodo(true);
-  }
+  async function crearUsuario() { await postScript({ action: "guardarUsuario", usuario: { nombre: document.getElementById("usr-nombre").value.trim(), rol: document.getElementById("usr-rol").value, pin: document.getElementById("usr-pin").value.trim() } }); await sincronizarTodo(true); }
   function abrirModalCliente() { document.getElementById("modal-cliente").style.display = "block"; }
-  async function crearCliente() {
-    const cliPayload = { nombre: document.getElementById("cli-nombre").value.trim(), telefono: document.getElementById("cli-tel").value.trim(), ciudad: document.getElementById("cli-ciudad").value.trim(), notas: document.getElementById("cli-notas").value.trim() };
-    if (!cliPayload.nombre) return;
-    const res = await postScript({ action: "guardarCliente", cliente: cliPayload });
-    if (res && (res.ok || res.status === "ok")) { cerrarModales(); alert("Cliente guardado."); await sincronizarTodo(true); }
-  }
+  async function crearCliente() { await postScript({ action: "guardarCliente", cliente: { nombre: document.getElementById("cli-nombre").value.trim(), telefono: document.getElementById("cli-tel").value.trim(), ciudad: document.getElementById("cli-ciudad").value.trim(), notas: document.getElementById("cli-notas").value.trim() } }); cerrarModales(); await sincronizarTodo(true); }
   function cerrarModales() { cerrarEscaner(); document.querySelectorAll(".modal-bg").forEach(m => m.style.display = "none"); }
 
   cargarCacheLocal();
