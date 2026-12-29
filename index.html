@@ -352,7 +352,8 @@
   .totales-final { font-size: 18px; font-weight: 900; color: var(--amarillo); border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 8px; margin-top: 6px; }
   .ganancia-tag { display: inline-block; background: rgba(22, 163, 74, 0.22); color: #86EFAC; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; margin-top: 4px; }
 
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(11, 11, 13, 0.85); z-index: 3000; padding: 12px; overflow-y: auto; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(11, 11, 13, 0.85); z-index: 5000; padding: 12px; overflow-y: auto; }
+  .modal-bg.abierto { display: block !important; }
   .modal-box {
     background: var(--blanco);
     max-width: 500px;
@@ -693,7 +694,7 @@
 
 <div id="modal-variante-pos" class="modal-bg">
   <div class="modal-box">
-    <div class="card-title"><span id="var-pos-titulo">Seleccionar Talla / Color</span><button class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
+    <div class="card-title"><span id="var-pos-titulo">Seleccionar Talla / Color</span><button type="button" class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
     <div class="preview-factura" style="margin-top:0;">
       <img id="var-pos-img" class="thumb-prod" src="" alt="Ref" onerror="this.style.opacity='0.25'">
       <div style="font-size:12.5px; flex:1;">
@@ -707,7 +708,7 @@
       <div><label>Cantidad</label><input type="number" id="var-pos-cant" value="1" min="1"></div>
       <div><label>Nota (opcional)</label><input type="text" id="var-pos-nota" placeholder="Ej: Estampado frente"></div>
     </div>
-    <button class="btn btn-amarillo" onclick="confirmarVariantePOS()">+ Agregar al Carrito</button>
+    <button type="button" class="btn btn-amarillo" onclick="confirmarVariantePOS()">+ Agregar al Carrito</button>
   </div>
 </div>
 
@@ -794,8 +795,8 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v5";
-  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v5";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v6";
+  const QUEUE_KEY = "belloi_crm_cola_cop_eur_v6";
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
@@ -807,7 +808,7 @@
   let fotoPendienteBase64 = null;
   let variantesDraft = [];
   let categoriaPOSActiva = "TODAS";
-  let modalVarProdUid = null;
+  let modalVarProdIdx = -1;
   let modalVarColorIdx = 0;
   let modalVarTallaSel = "";
   let db = { productos: [], clientes: [], ventas: [], abonos: [], compras: [], gastos: [], usuarios: [{ ID_Usuario: "USR-01", Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }], devoluciones: [], defectuosos: [] };
@@ -816,8 +817,36 @@
   document.getElementById("cfg-script-url").value = SCRIPT_URL;
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.update().catch(() => {}));
+    }).catch(() => {});
   }
+
+  document.getElementById("pos-grid-productos").addEventListener("click", function (e) {
+    const card = e.target.closest(".pos-card");
+    if (!card) return;
+    const idx = Number(card.getAttribute("data-idx"));
+    const prod = db.productos[idx];
+    if (!prod) return;
+    document.getElementById("sel-producto-factura").value = prod.uid;
+    actualizarSelectorVarianteFactura();
+    abrirModalVariantePOS(idx);
+  });
+
+  document.getElementById("var-pos-colores-box").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-color-idx]");
+    if (!btn) return;
+    modalVarColorIdx = Number(btn.getAttribute("data-color-idx")) || 0;
+    modalVarTallaSel = "";
+    renderModalVariantePOS();
+  });
+
+  document.getElementById("var-pos-tallas-box").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-talla]");
+    if (!btn) return;
+    modalVarTallaSel = btn.getAttribute("data-talla") || "M";
+    renderModalVariantePOS();
+  });
 
   function convertirUrlDrive(url) {
     const limpio = String(url || "").trim();
@@ -1034,14 +1063,6 @@
     });
   }
 
-  function esProductoPorTallas(prod) {
-    if (!prod) return false;
-    const texto = `${prod.hoja || ""} ${prod.nombre || ""} ${prod.detalle || ""}`.toUpperCase();
-    if (/BASICA|CAMISA|FRANELA|CHEMISE|CAMIBUSO|OVERSIZE|POLO|TALLA/.test(texto)) return true;
-    if (prod.tallasObj && Object.keys(prod.tallasObj).length > 0) return true;
-    return Array.isArray(prod.variantes) && prod.variantes.some(v => v.tallas && Object.keys(v.tallas).length > 0);
-  }
-
   function obtenerListaTallasProducto(prod, variante) {
     if (variante && variante.tallas && Object.keys(variante.tallas).length > 0) {
       return Object.entries(variante.tallas).map(([t, s]) => ({ talla: t, stock: Number(s) || 0 }));
@@ -1167,42 +1188,29 @@
     const grid = document.getElementById("pos-grid-productos");
     const q = (document.getElementById("buscar-pos")?.value || "").toLowerCase().trim();
     const selUid = document.getElementById("sel-producto-factura").value;
-    const lista = productosVisiblesParaRol().filter(p => (categoriaPOSActiva === "TODAS" || (p.hoja || "GENERAL") === categoriaPOSActiva) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
-    grid.innerHTML = lista.length ? lista.map((p, i) => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" data-uid="${encodeURIComponent(p.uid)}" onclick="onClickTarjetaPOS(this)"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
+    const lista = db.productos
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => (usuarioActual.Rol === "admin" || !p.esPrivado) && (categoriaPOSActiva === "TODAS" || (p.hoja || "GENERAL") === categoriaPOSActiva) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
+    grid.innerHTML = lista.length ? lista.map(({ p, idx }) => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" data-idx="${idx}"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
   }
 
-  function onClickTarjetaPOS(el) {
-    const uid = decodeURIComponent(el.getAttribute("data-uid") || "");
-    seleccionarProductoPOS(uid, true);
-  }
-
-  function seleccionarProductoPOS(uid, agregarAuto = false) {
-    const prod = db.productos.find(p => String(p.uid) === String(uid));
+  function abrirModalVariantePOS(prodIdx) {
+    const prod = db.productos[prodIdx];
     if (!prod) return;
-    document.getElementById("sel-producto-factura").value = prod.uid;
-    actualizarSelectorVarianteFactura();
-    renderizarCatalogoPOS();
-    if (!agregarAuto) return;
-    if (esProductoPorTallas(prod) || (prod.variantes && prod.variantes.length > 0)) {
-      abrirModalVariantePOS(prod);
-    } else {
-      agregarItemFactura();
-    }
-  }
-
-  function abrirModalVariantePOS(prod) {
-    modalVarProdUid = prod.uid;
+    modalVarProdIdx = prodIdx;
     modalVarColorIdx = 0;
     modalVarTallaSel = "";
     document.getElementById("var-pos-titulo").innerText = prod.nombre;
     document.getElementById("var-pos-cant").value = Math.max(1, parseInt(document.getElementById("inp-cant-item").value) || 1);
     document.getElementById("var-pos-nota").value = "";
     renderModalVariantePOS();
-    document.getElementById("modal-variante-pos").style.display = "block";
+    const modal = document.getElementById("modal-variante-pos");
+    modal.classList.add("abierto");
+    modal.style.display = "block";
   }
 
   function renderModalVariantePOS() {
-    const prod = db.productos.find(p => String(p.uid) === String(modalVarProdUid));
+    const prod = db.productos[modalVarProdIdx];
     if (!prod) return;
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const varAct = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
@@ -1215,7 +1223,7 @@
 
     const boxCol = document.getElementById("var-pos-colores-box");
     if (tieneVars) {
-      boxCol.innerHTML = `<label style="margin-top:0;">Color</label><div class="grid-tallas">${prod.variantes.map((v, i) => `<button type="button" class="talla-pill-btn ${i === modalVarColorIdx ? 'activa' : ''}" onclick="seleccionarColorModalPOS(${i})">${v.color}</button>`).join("")}</div>`;
+      boxCol.innerHTML = `<label style="margin-top:0;">Color</label><div class="grid-tallas">${prod.variantes.map((v, i) => `<button type="button" class="talla-pill-btn ${i === modalVarColorIdx ? 'activa' : ''}" data-color-idx="${i}">${v.color}</button>`).join("")}</div>`;
     } else {
       boxCol.innerHTML = "";
     }
@@ -1226,14 +1234,11 @@
     }
     const totalDisp = varAct ? (Number(varAct.stock) || 0) : (Number(prod.stock) || 0);
     document.getElementById("var-pos-stock").innerText = `Stock total: ${totalDisp}`;
-    document.getElementById("var-pos-tallas-box").innerHTML = `<label style="margin-top:0;">Talla (elige para debitar del inventario)</label><div class="grid-tallas">${tallas.map(t => `<button type="button" class="talla-pill-btn ${t.talla === modalVarTallaSel ? 'activa' : ''}" onclick="seleccionarTallaModalPOS('${String(t.talla).replace(/'/g, "\\'")}')">${t.talla}<br><small>Disp: ${t.stock}</small></button>`).join("")}</div>`;
+    document.getElementById("var-pos-tallas-box").innerHTML = `<label style="margin-top:0;">Talla (elige para debitar del inventario)</label><div class="grid-tallas">${tallas.map(t => `<button type="button" class="talla-pill-btn ${t.talla === modalVarTallaSel ? 'activa' : ''}" data-talla="${t.talla}">${t.talla}<br><small>Disp: ${t.stock}</small></button>`).join("")}</div>`;
   }
 
-  function seleccionarColorModalPOS(idx) { modalVarColorIdx = idx; modalVarTallaSel = ""; renderModalVariantePOS(); }
-  function seleccionarTallaModalPOS(talla) { modalVarTallaSel = talla; renderModalVariantePOS(); }
-
   function confirmarVariantePOS() {
-    const prod = db.productos.find(p => String(p.uid) === String(modalVarProdUid));
+    const prod = db.productos[modalVarProdIdx];
     if (!prod) return;
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const varAct = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
@@ -1273,12 +1278,8 @@
       return;
     }
     boxColor.innerHTML = "";
-    if (prod && esProductoPorTallas(prod)) {
-      const tallas = obtenerListaTallasProducto(prod, null);
-      boxTalla.innerHTML = `<label>Talla</label><select id="${prefix}-sel-talla">${tallas.map(t => `<option value="${t.talla}">Talla ${t.talla} (Disp: ${t.stock})</option>`).join("")}</select>`;
-    } else {
-      boxTalla.innerHTML = `<label>Talla / Detalle</label><input type="text" id="${prefix}-detalle" placeholder="Ej: Talla M">`;
-    }
+    const tallas = obtenerListaTallasProducto(prod, null);
+    boxTalla.innerHTML = `<label>Talla</label><select id="${prefix}-sel-talla">${tallas.map(t => `<option value="${t.talla}">Talla ${t.talla} (Disp: ${t.stock})</option>`).join("")}</select>`;
   }
 
   function actualizarSelectorVarianteFactura() {
@@ -1299,18 +1300,22 @@
 
   function buscarPorCodigoBarra(codigoRaw) {
     const codigo = String(codigoRaw || "").trim().toUpperCase();
-    const encontrado = productosVisiblesParaRol().find(p => (p.codigo && p.codigo.toUpperCase() === codigo) || p.nombre.toUpperCase().includes(codigo));
-    if (!encontrado) { alert("No encontrado: " + codigo); return; }
-    seleccionarProductoPOS(encontrado.uid, true); document.getElementById("inp-codigo-barra").value = "";
+    const idx = db.productos.findIndex(p => (p.codigo && p.codigo.toUpperCase() === codigo) || p.nombre.toUpperCase().includes(codigo));
+    if (idx === -1) { alert("No encontrado: " + codigo); return; }
+    document.getElementById("sel-producto-factura").value = db.productos[idx].uid;
+    actualizarSelectorVarianteFactura();
+    abrirModalVariantePOS(idx);
+    document.getElementById("inp-codigo-barra").value = "";
   }
 
   function abrirEscanerCodigo() {
-    document.getElementById("modal-escaner").style.display = "block";
+    const m = document.getElementById("modal-escaner");
+    m.classList.add("abierto"); m.style.display = "block";
     if (!window.Html5Qrcode) return;
     html5QrCode = new Html5Qrcode("reader");
     html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 140 } }, t => { buscarPorCodigoBarra(t); cerrarEscaner(); }, () => {}).catch(() => {});
   }
-  function cerrarEscaner() { if (html5QrCode) html5QrCode.stop().catch(() => {}); document.getElementById("modal-escaner").style.display = "none"; }
+  function cerrarEscaner() { if (html5QrCode) html5QrCode.stop().catch(() => {}); const m = document.getElementById("modal-escaner"); m.classList.remove("abierto"); m.style.display = "none"; }
 
   function agregarItemFactura() {
     const prod = db.productos.find(p => String(p.uid) === String(document.getElementById("sel-producto-factura").value));
@@ -1331,18 +1336,8 @@
     const detalle = partes.length ? partes.join(" • ") : prod.detalle;
 
     itemsFactura.push({
-      uid: prod.uid,
-      hoja: prod.hoja,
-      fila: prod.fila,
-      color,
-      varianteIndex: idxVar,
-      talla,
-      nombre: prod.nombre,
-      detalle,
-      costo,
-      precio,
-      cantidad,
-      esConceptoLibre: false
+      uid: prod.uid, hoja: prod.hoja, fila: prod.fila, color, varianteIndex: idxVar,
+      talla, nombre: prod.nombre, detalle, costo, precio, cantidad, esConceptoLibre: false
     });
     renderizarItemsFactura();
   }
@@ -1410,7 +1405,7 @@
     document.getElementById("abono-cliente-nombre").value = cliente;
     document.getElementById("abono-info-factura").innerText = `${idFactura} — ${cliente}`;
     document.getElementById("abono-monto-cop").value = Math.round(saldo || 0);
-    document.getElementById("modal-abono").style.display = "block";
+    const m = document.getElementById("modal-abono"); m.classList.add("abierto"); m.style.display = "block";
   }
 
   async function confirmarAbono() {
@@ -1477,7 +1472,7 @@
     document.getElementById("prod-edit-uid").value = ""; document.getElementById("prod-edit-fila").value = ""; document.getElementById("prod-hoja-origen").value = "";
     document.getElementById("prod-nombre").value = ""; document.getElementById("prod-codigo").value = ""; document.getElementById("prod-detalle").value = "";
     document.getElementById("prod-imagen").value = ""; document.getElementById("prod-costo").value = "0"; document.getElementById("prod-precio").value = "0"; document.getElementById("prod-stock").value = "10";
-    document.getElementById("modal-producto").style.display = "block";
+    const m = document.getElementById("modal-producto"); m.classList.add("abierto"); m.style.display = "block";
   }
 
   function abrirModalEditarProducto(uid) {
@@ -1487,7 +1482,7 @@
     document.getElementById("prod-hoja").value = prod.hoja; document.getElementById("prod-nombre").value = prod.nombre; document.getElementById("prod-codigo").value = prod.codigo || "";
     document.getElementById("prod-detalle").value = prod.detalle || ""; document.getElementById("prod-imagen").value = prod.imagen || "";
     document.getElementById("prod-costo").value = prod.costo || 0; document.getElementById("prod-precio").value = prod.precio || 0; document.getElementById("prod-stock").value = prod.stock || 0;
-    document.getElementById("modal-producto").style.display = "block";
+    const m = document.getElementById("modal-producto"); m.classList.add("abierto"); m.style.display = "block";
   }
 
   async function guardarProductoModal() {
@@ -1523,9 +1518,9 @@
   }
 
   async function crearUsuario() { await postScript({ action: "guardarUsuario", usuario: { nombre: document.getElementById("usr-nombre").value.trim(), rol: document.getElementById("usr-rol").value, pin: document.getElementById("usr-pin").value.trim() } }); await sincronizarTodo(true); }
-  function abrirModalCliente() { document.getElementById("modal-cliente").style.display = "block"; }
+  function abrirModalCliente() { const m = document.getElementById("modal-cliente"); m.classList.add("abierto"); m.style.display = "block"; }
   async function crearCliente() { await postScript({ action: "guardarCliente", cliente: { nombre: document.getElementById("cli-nombre").value.trim(), telefono: document.getElementById("cli-tel").value.trim(), ciudad: document.getElementById("cli-ciudad").value.trim(), notas: document.getElementById("cli-notas").value.trim() } }); cerrarModales(); await sincronizarTodo(true); }
-  function cerrarModales() { cerrarEscaner(); document.querySelectorAll(".modal-bg").forEach(m => m.style.display = "none"); }
+  function cerrarModales() { cerrarEscaner(); document.querySelectorAll(".modal-bg").forEach(m => { m.classList.remove("abierto"); m.style.display = "none"; }); }
 
   cargarCacheLocal();
 </script>
