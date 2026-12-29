@@ -783,6 +783,10 @@
 
   document.getElementById("cfg-script-url").value = SCRIPT_URL;
 
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
   function convertirUrlDrive(url) {
     const limpio = String(url || "").trim();
     if (!limpio) return "";
@@ -1006,28 +1010,47 @@
   }
 
   async function sincronizarTodo(limpiarCache = false) {
-    if (!navigator.onLine) { mostrarEstado("Sin conexión", true); return; }
+    if (!navigator.onLine) {
+      mostrarEstado("Sin conexión a internet", true);
+      return;
+    }
     if (limpiarCache) localStorage.removeItem(CACHE_DB_KEY);
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
     mostrarEstado("Sincronizando con Google Sheets...", false);
     try {
-      const resp = await fetch(`${urlFinal}?action=getAll&t=${Date.now()}`);
-      const data = await resp.json();
+      const resp = await fetch(`${urlFinal}?action=getAll&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store"
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const text = await resp.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        throw new Error("Google no devolvió JSON (revisa permisos: Cualquier persona)");
+      }
       if (data.ok || data.status === "ok") {
         db = {
           productos: normalizarProductos(data),
-          clientes: data.clientes || [], ventas: data.ventas || [], abonos: data.abonos || [],
-          compras: data.compras || [], gastos: data.gastos || [],
+          clientes: data.clientes || [],
+          ventas: data.ventas || [],
+          abonos: data.abonos || [],
+          compras: data.compras || [],
+          gastos: data.gastos || [],
           usuarios: (data.usuarios && data.usuarios.length > 0) ? data.usuarios : db.usuarios,
-          devoluciones: data.devoluciones || [], defectuosos: data.defectuosos || []
+          devoluciones: data.devoluciones || [],
+          defectuosos: data.defectuosos || []
         };
         guardarCacheLocal();
         renderizarTodoDesdeDB();
+        ocultarEstado();
+      } else {
+        mostrarEstado("Error del servidor: " + (data.error || "respuesta inválida"), true);
       }
     } catch (e) {
-      mostrarEstado("Error de red: caché local", true);
-    } finally {
-      ocultarEstado();
+      mostrarEstado("Error al cargar datos: " + e.message, true);
     }
   }
 
@@ -1038,7 +1061,7 @@
     const restantes = [];
     for (const item of cola) {
       try {
-        const resp = await fetch(urlFinal, { method: "POST", body: JSON.stringify(item.payload) });
+        const resp = await fetch(urlFinal, { method: "POST", redirect: "follow", body: JSON.stringify(item.payload) });
         const resJson = await resp.json();
         if (!resJson || (!resJson.ok && resJson.status !== "ok")) restantes.push(item);
       } catch (e) { restantes.push(item); }
@@ -1052,7 +1075,7 @@
     const urlFinal = SCRIPT_URL || URL_APPS_SCRIPT_FIJA;
     mostrarEstado("Guardando...", false);
     try {
-      const resp = await fetch(urlFinal, { method: "POST", body: JSON.stringify(payload) });
+      const resp = await fetch(urlFinal, { method: "POST", redirect: "follow", body: JSON.stringify(payload) });
       return await resp.json();
     } catch (e) {
       return { ok: false, error: e.message };
