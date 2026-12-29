@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0B0B0D">
-<link rel="manifest" href="./manifest.json?v=9">
+<link rel="manifest" href="./manifest.json?v=10">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
@@ -33,9 +33,10 @@
   .seccion.activa { display:block; }
   .pos-layout { display:grid; grid-template-columns:1fr; gap:12px; }
   @media (min-width:900px) { .pos-layout { grid-template-columns:1.35fr .95fr; align-items:start; } .pos-cart-sticky { position:sticky; top:72px; } }
-  .cats-bar { display:flex; gap:6px; overflow-x:auto; padding:6px 0 10px; }
+  .cats-bar { display:flex; gap:6px; overflow-x:auto; padding:6px 0 8px; }
   .cat-btn { background:var(--blanco); color:var(--negro); border:1.5px solid var(--negro); border-radius:20px; padding:7px 12px; font-size:11.5px; font-weight:900; cursor:pointer; white-space:nowrap; }
   .cat-btn.activa { background:var(--negro); color:var(--amarillo); border-color:var(--amarillo); }
+  .badge-etq { display:inline-block; background:var(--amarillo); color:var(--negro); border:1px solid var(--negro); border-radius:6px; padding:1px 5px; font-size:9.5px; font-weight:900; margin-right:3px; margin-bottom:2px; }
   .pos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:9px; margin-top:6px; max-height:56vh; overflow-y:auto; }
   .pos-card { background:var(--blanco); border:1.5px solid var(--negro); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer; }
   .pos-card img { width:100%; height:110px; object-fit:cover; background:var(--negro); }
@@ -126,6 +127,7 @@
             <div><label>Buscar</label><input type="text" id="buscar-pos" oninput="renderizarCatalogoPOS()"></div>
           </div>
           <div class="cats-bar" id="pos-categorias"></div>
+          <div class="cats-bar" id="pos-etiquetas"></div>
           <div class="pos-grid" id="pos-grid-productos"></div>
           <select id="sel-producto-factura" style="display:none;" onchange="actualizarSelectorVarianteFactura()"></select>
           <div class="preview-factura">
@@ -176,9 +178,22 @@
     </div>
     <div class="card">
       <div class="card-title"><span>📦 Inventario (<span id="conteo-inv">0</span>)</span><button class="btn btn-amarillo btn-sm solo-admin" onclick="abrirModalNuevoProducto()">+ Nuevo</button></div>
-      <div class="grid-2" style="margin-bottom:8px;">
+      <div class="grid-3" style="margin-bottom:8px;">
         <input type="text" id="buscar-inv" placeholder="Buscar producto o código..." onkeyup="renderizarInventario()">
-        <select id="filtro-hoja-inv" onchange="renderizarInventario()"><option value="TODAS">Todas</option><option value="BASICA">BASICA</option><option value="BASICA NIÑO">BASICA NIÑO</option><option value="PERSONALIZACION">PERSONALIZACION</option></select>
+        <select id="filtro-hoja-inv" onchange="renderizarInventario()">
+          <option value="TODAS">Todas</option>
+          <option value="BASICA">BASICA</option>
+          <option value="BASICA NIÑO">BASICA NIÑO</option>
+          <option value="PERSONALIZACION">PERSONALIZACION</option>
+          <option value="DISEÑO Y IMPRESION">DISEÑO Y IMPRESION</option>
+          <option value="PRIVADO">PRIVADO (Solo Admin)</option>
+        </select>
+        <select id="filtro-etiqueta-inv" onchange="renderizarInventario()">
+          <option value="TODAS">Todas etiquetas</option>
+          <option value="DESTACAR">DESTACAR</option>
+          <option value="MAS VENDIDO">MÁS VENDIDO</option>
+          <option value="NUEVO">NUEVO</option>
+        </select>
       </div>
       <div id="lista-inventario"></div>
     </div>
@@ -240,15 +255,24 @@
           <option value="BASICA">BASICA</option>
           <option value="BASICA NIÑO">BASICA NIÑO</option>
           <option value="PERSONALIZACION">PERSONALIZACION</option>
+          <option value="DISEÑO Y IMPRESION">DISEÑO Y IMPRESION</option>
+          <option value="PRIVADO">PRIVADO (Solo Admin)</option>
         </select>
       </div>
       <div>
-        <label>Código / SKU</label>
-        <input type="text" id="prod-codigo" placeholder="Opcional">
+        <label>Etiqueta</label>
+        <select id="prod-etiqueta">
+          <option value="">Ninguna</option>
+          <option value="DESTACAR">DESTACAR</option>
+          <option value="MAS VENDIDO">MAS VENDIDO</option>
+          <option value="NUEVO">NUEVO</option>
+        </select>
       </div>
     </div>
-    <label>Nombre</label>
-    <input type="text" id="prod-nombre" placeholder="Ej: Franela básica">
+    <div class="grid-2">
+      <div><label>Código / SKU</label><input type="text" id="prod-codigo" placeholder="Opcional"></div>
+      <div><label>Nombre</label><input type="text" id="prod-nombre" placeholder="Ej: Franela básica / Láser / Interno"></div>
+    </div>
     <div class="grid-3">
       <div><label>Costo base (COP)</label><input type="number" id="prod-costo" value="0" min="0"></div>
       <div><label>Precio base (COP)</label><input type="number" id="prod-precio" value="0" min="0"></div>
@@ -267,7 +291,7 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v9";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v10";
   const TALLAS_ADULTO = ["S", "M", "L", "XL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
@@ -276,12 +300,13 @@
   let tasaBCV = parseFloat(localStorage.getItem("tasa_bcv_belloi")) || 926.36;
   let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || 1016.86;
   let usuarioActual = { Nombre: "Lady (Admin)", Rol: "admin" };
-  let categoriaPOSActiva = "TODAS", modalVarProdIdx = -1, modalVarColorIdx = 0, modalVarTallaSel = "";
+  let categoriaPOSActiva = "TODAS", etiquetaPOSActiva = "TODAS", modalVarProdIdx = -1, modalVarColorIdx = 0, modalVarTallaSel = "";
   let db = { productos: [], clientes: [], ventas: [], gastos: [], usuarios: [{ Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }] };
   let itemsFactura = [], coloresDraft = [];
 
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
   const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const esAdmin = () => String(usuarioActual?.Rol || "admin").toLowerCase() === "admin";
   const cfgEl = document.getElementById("cfg-script-url");
   if (cfgEl) cfgEl.value = SCRIPT_URL;
 
@@ -326,8 +351,19 @@
 
   function cargarCacheLocal() {
     try { const p = JSON.parse(localStorage.getItem(CACHE_DB_KEY) || "null"); if (p && Array.isArray(p.productos)) db = { ...db, ...p }; } catch (e) {}
+    aplicarVisibilidadRol();
     renderizarCatalogoPOS();
     renderizarInventario();
+  }
+
+  function aplicarVisibilidadRol() {
+    document.body.classList.toggle("modo-asesor", !esAdmin());
+    const selHoja = document.getElementById("filtro-hoja-inv");
+    if (selHoja) {
+      const optPriv = Array.from(selHoja.options).find(o => o.value === "PRIVADO");
+      if (optPriv) optPriv.hidden = !esAdmin();
+      if (!esAdmin() && selHoja.value === "PRIVADO") selHoja.value = "TODAS";
+    }
   }
 
   function mostrarEstado(txt, offline = false) {
@@ -370,8 +406,14 @@
         return { color: String(v.color || "Único"), imagen: String(v.imagen || p.imagen || ""), precio: Number(v.precio ?? p.precio) || 0, costo: Number(v.costo ?? p.costo) || 0, tallas, stock: sumTallas || Number(v.stock) || 0 };
       });
       const stockTotal = variantes.length ? variantes.reduce((a, v) => a + (Number(v.stock) || 0), 0) : (Number(p.stock) || 0);
-      return { uid: String(p.uid || `${p.hoja}_${p.fila}_${idx}`), codigo: String(p.codigo || ""), hoja: p.hoja || "GENERAL", fila: p.fila || 0, nombre: String(p.nombre || "Sin nombre"), detalle: p.detalle || "", costo: Number(p.costo) || 0, precio: Number(p.precio) || 0, imagen: String(p.imagen || ""), stock: stockTotal, variantes };
+      const hoja = String(p.hoja || "GENERAL").toUpperCase();
+      const etiqueta = String(p.etiqueta || p.Etiqueta || p.badge || "").toUpperCase();
+      return { uid: String(p.uid || `${hoja}_${p.fila}_${idx}`), codigo: String(p.codigo || ""), hoja, fila: p.fila || 0, etiqueta, esPrivado: hoja === "PRIVADO", nombre: String(p.nombre || "Sin nombre"), detalle: p.detalle || "", costo: Number(p.costo) || 0, precio: Number(p.precio) || 0, imagen: String(p.imagen || ""), stock: stockTotal, variantes };
     });
+  }
+
+  function productosVisiblesPorRol() {
+    return db.productos.filter(p => !(p.esPrivado || p.hoja === "PRIVADO") || esAdmin());
   }
 
   function obtenerListaTallasProducto(prod, v) {
@@ -384,7 +426,7 @@
     return base.map(talla => ({ talla, stock: ref }));
   }
 
-  function renderizarTodoDesdeDB() { poblarSelectores(); renderizarInventario(); renderizarBalance(); }
+  function renderizarTodoDesdeDB() { aplicarVisibilidadRol(); poblarSelectores(); renderizarInventario(); renderizarBalance(); }
 
   async function sincronizarTodo(limpiar = false) {
     if (!navigator.onLine) return mostrarEstado("Sin conexión", true);
@@ -410,21 +452,33 @@
   }
 
   function poblarSelectores() {
+    const visibles = productosVisiblesPorRol();
     setHtml("sel-cliente-factura", `<option value="CLI-GEN">Cliente General</option>` + db.clientes.map(c => `<option value="${c.ID_Cliente}">${c.Nombre}</option>`).join(""));
-    setHtml("sel-producto-factura", db.productos.map(p => `<option value="${p.uid}">${p.nombre}</option>`).join(""));
-    renderizarCategoriasPOS(); renderizarCatalogoPOS(); actualizarSelectorVarianteFactura();
+    setHtml("sel-producto-factura", visibles.map(p => `<option value="${p.uid}">${p.nombre}</option>`).join(""));
+    renderizarCategoriasPOS(); renderizarEtiquetasPOS(); renderizarCatalogoPOS(); actualizarSelectorVarianteFactura();
   }
 
   function renderizarCategoriasPOS() {
-    const cats = Array.from(new Set(db.productos.map(p => p.hoja || "GENERAL")));
-    setHtml("pos-categorias", [`<button type="button" class="cat-btn ${categoriaPOSActiva === 'TODAS' ? 'activa' : ''}" onclick="filtrarCategoriaPOS('TODAS')">TODAS (${db.productos.length})</button>`].concat(cats.map(c => `<button type="button" class="cat-btn ${categoriaPOSActiva === c ? 'activa' : ''}" onclick="filtrarCategoriaPOS('${c.replace(/'/g, "\\'")}')">${c} (${db.productos.filter(p => p.hoja === c).length})</button>`)).join(""));
+    const visibles = productosVisiblesPorRol();
+    const cats = Array.from(new Set(visibles.map(p => p.hoja || "GENERAL")));
+    setHtml("pos-categorias", [`<button type="button" class="cat-btn ${categoriaPOSActiva === 'TODAS' ? 'activa' : ''}" onclick="filtrarCategoriaPOS('TODAS')">TODAS (${visibles.length})</button>`].concat(cats.map(c => `<button type="button" class="cat-btn ${categoriaPOSActiva === c ? 'activa' : ''}" onclick="filtrarCategoriaPOS('${c.replace(/'/g, "\\'")}')">${c} (${visibles.filter(p => p.hoja === c).length})</button>`)).join(""));
   }
   function filtrarCategoriaPOS(c) { categoriaPOSActiva = c; renderizarCategoriasPOS(); renderizarCatalogoPOS(); }
 
+  function renderizarEtiquetasPOS() {
+    const etqs = ["TODAS", "DESTACAR", "MAS VENDIDO", "NUEVO"];
+    setHtml("pos-etiquetas", etqs.map(e => `<button type="button" class="cat-btn ${etiquetaPOSActiva === e ? 'activa' : ''}" onclick="filtrarEtiquetaPOS('${e}')">${e === "TODAS" ? "ETIQUETAS" : e}</button>`).join(""));
+  }
+  function filtrarEtiquetaPOS(e) { etiquetaPOSActiva = e; renderizarEtiquetasPOS(); renderizarCatalogoPOS(); }
+
   function renderizarCatalogoPOS() {
     const q = (document.getElementById("buscar-pos")?.value || "").toLowerCase().trim();
-    const list = db.productos.filter(p => (categoriaPOSActiva === "TODAS" || p.hoja === categoriaPOSActiva) && (!q || p.nombre.toLowerCase().includes(q)));
-    setHtml("pos-grid-productos", list.map(p => `<div class="pos-card" data-uid="${p.uid}"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join(""));
+    const list = productosVisiblesPorRol().filter(p =>
+      (categoriaPOSActiva === "TODAS" || p.hoja === categoriaPOSActiva) &&
+      (etiquetaPOSActiva === "TODAS" || p.etiqueta === etiquetaPOSActiva) &&
+      (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q))
+    );
+    setHtml("pos-grid-productos", list.map(p => `<div class="pos-card" data-uid="${p.uid}"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body">${p.etiqueta ? `<span class="badge-etq">${p.etiqueta}</span>` : ""}<div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join(""));
   }
 
   function abrirModalVariantePOS(idx) {
@@ -505,14 +559,20 @@
   function renderizarInventario() {
     const q = (document.getElementById("buscar-inv")?.value || "").toLowerCase().trim();
     const fHoja = document.getElementById("filtro-hoja-inv")?.value || "TODAS";
-    const list = db.productos.filter(p => (fHoja === "TODAS" || p.hoja === fHoja) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
+    const fEtq = document.getElementById("filtro-etiqueta-inv")?.value || "TODAS";
+    const list = productosVisiblesPorRol().filter(p =>
+      (fHoja === "TODAS" || p.hoja === fHoja) &&
+      (fEtq === "TODAS" || p.etiqueta === fEtq) &&
+      (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q))
+    );
     setText("conteo-inv", list.length);
     setHtml("lista-inventario", list.map(p => {
       const varsTxt = (p.variantes && p.variantes.length) ? " • " + p.variantes.map(v => `${v.color} (${v.stock})`).join(", ") : "";
-      return `<div class="item-row"><div class="item-left"><img class="thumb-prod" src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div><strong>${p.nombre}</strong><br><small>${p.hoja} • Stock: ${p.stock}${varsTxt}</small></div></div><div class="item-actions"><strong>${fmtCOP(p.precio)}</strong><button type="button" class="btn btn-outline btn-sm solo-admin" data-edit-uid="${p.uid}">Editar</button><button type="button" class="btn btn-rojo btn-sm solo-admin" data-del-uid="${p.uid}">×</button></div></div>`;
+      const etqHtml = p.etiqueta ? `<span class="badge-etq">${p.etiqueta}</span>` : "";
+      return `<div class="item-row"><div class="item-left"><img class="thumb-prod" src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div>${etqHtml}<strong>${p.nombre}</strong><br><small>${p.hoja} • Stock: ${p.stock}${varsTxt}</small></div></div><div class="item-actions"><strong>${fmtCOP(p.precio)}</strong><button type="button" class="btn btn-outline btn-sm solo-admin" data-edit-uid="${p.uid}">Editar</button><button type="button" class="btn btn-rojo btn-sm solo-admin" data-del-uid="${p.uid}">×</button></div></div>`;
     }).join(""));
-    const costoInv = db.productos.reduce((s, p) => s + (p.stock || 0) * (p.costo || 0), 0);
-    const ventaInv = db.productos.reduce((s, p) => s + (p.stock || 0) * (p.precio || 0), 0);
+    const costoInv = list.reduce((s, p) => s + (p.stock || 0) * (p.costo || 0), 0);
+    const ventaInv = list.reduce((s, p) => s + (p.stock || 0) * (p.precio || 0), 0);
     setText("inv-total-costo", fmtCOP(costoInv)); setText("inv-total-venta", fmtCOP(ventaInv)); setText("kpi-valor-inv", fmtCOP(costoInv));
   }
 
@@ -578,10 +638,7 @@
     renderBloquesColores();
   }
 
-  function eliminarBloqueColor(ci) {
-    coloresDraft.splice(ci, 1);
-    renderBloquesColores();
-  }
+  function eliminarBloqueColor(ci) { coloresDraft.splice(ci, 1); renderBloquesColores(); }
 
   function onCambiarHojaProducto() {
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
@@ -600,6 +657,7 @@
     document.getElementById("prod-edit-uid").value = "";
     document.getElementById("prod-edit-fila").value = "";
     document.getElementById("prod-hoja").value = "BASICA";
+    document.getElementById("prod-etiqueta").value = "";
     document.getElementById("prod-codigo").value = "";
     document.getElementById("prod-nombre").value = "";
     document.getElementById("prod-costo").value = "0";
@@ -616,6 +674,7 @@
     document.getElementById("prod-edit-uid").value = p.uid;
     document.getElementById("prod-edit-fila").value = p.fila || "";
     document.getElementById("prod-hoja").value = p.hoja || "BASICA";
+    document.getElementById("prod-etiqueta").value = p.etiqueta || "";
     document.getElementById("prod-codigo").value = p.codigo || "";
     document.getElementById("prod-nombre").value = p.nombre || "";
     document.getElementById("prod-costo").value = p.costo || 0;
@@ -636,6 +695,7 @@
     const uid = (document.getElementById("prod-edit-uid")?.value || "").trim();
     const fila = Number(document.getElementById("prod-edit-fila")?.value) || 0;
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const etiqueta = (document.getElementById("prod-etiqueta")?.value || "").trim();
     const nombre = (document.getElementById("prod-nombre")?.value || "").trim();
     if (!nombre) return alert("Escribe el nombre del producto.");
     const costoBase = Number(document.getElementById("prod-costo")?.value) || 0;
@@ -649,15 +709,10 @@
     const imagenPrincipal = coloresVariantes.find(v => v.imagen)?.imagen || "";
 
     const producto = {
-      uid, fila, hoja,
+      uid, fila, hoja, etiqueta, esPrivado: hoja === "PRIVADO",
       codigo: (document.getElementById("prod-codigo")?.value || "").trim(),
-      nombre,
-      detalle: coloresVariantes.map(v => v.color).join(", "),
-      costo: costoBase,
-      precio: precioBase,
-      stock: stockTotal,
-      imagen: imagenPrincipal,
-      coloresVariantes
+      nombre, detalle: coloresVariantes.map(v => v.color).join(", "),
+      costo: costoBase, precio: precioBase, stock: stockTotal, imagen: imagenPrincipal, coloresVariantes
     };
 
     const action = uid ? "actualizarProducto" : "agregarProducto";
