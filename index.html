@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0B0B0D">
-<link rel="manifest" href="./manifest.json?v=10">
+<link rel="manifest" href="./manifest.json?v=12">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
@@ -50,7 +50,7 @@
   input, select, textarea { width:100%; padding:10px 11px; border:1.5px solid #A1A1AA; border-radius:9px; font-size:14px; background:var(--blanco); }
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
-  .grid-tallas { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .grid-tallas { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
   .btn { border:none; border-radius:10px; padding:11px 13px; font-size:13px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:10px; }
   .btn-negro { background:var(--negro); color:var(--amarillo); }
   .btn-amarillo { background:var(--amarillo); color:var(--negro); border:1.5px solid var(--negro); }
@@ -186,12 +186,13 @@
           <option value="BASICA NIÑO">BASICA NIÑO</option>
           <option value="PERSONALIZACION">PERSONALIZACION</option>
           <option value="DISEÑO Y IMPRESION">DISEÑO Y IMPRESION</option>
+          <option value="GRABADO LASER">GRABADO LASER</option>
           <option value="PRIVADO">PRIVADO (Solo Admin)</option>
         </select>
         <select id="filtro-etiqueta-inv" onchange="renderizarInventario()">
           <option value="TODAS">Todas etiquetas</option>
-          <option value="DESTACAR">DESTACAR</option>
-          <option value="MAS VENDIDO">MÁS VENDIDO</option>
+          <option value="DESTACADO">DESTACADO</option>
+          <option value="MAS_VENDIDO">MAS_VENDIDO</option>
           <option value="NUEVO">NUEVO</option>
         </select>
       </div>
@@ -256,6 +257,7 @@
           <option value="BASICA NIÑO">BASICA NIÑO</option>
           <option value="PERSONALIZACION">PERSONALIZACION</option>
           <option value="DISEÑO Y IMPRESION">DISEÑO Y IMPRESION</option>
+          <option value="GRABADO LASER">GRABADO LASER</option>
           <option value="PRIVADO">PRIVADO (Solo Admin)</option>
         </select>
       </div>
@@ -263,8 +265,8 @@
         <label>Etiqueta</label>
         <select id="prod-etiqueta">
           <option value="">Ninguna</option>
-          <option value="DESTACAR">DESTACAR</option>
-          <option value="MAS VENDIDO">MAS VENDIDO</option>
+          <option value="DESTACADO">DESTACADO</option>
+          <option value="MAS_VENDIDO">MAS_VENDIDO</option>
           <option value="NUEVO">NUEVO</option>
         </select>
       </div>
@@ -291,7 +293,7 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v10";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v12";
   const TALLAS_ADULTO = ["S", "M", "L", "XL", "XXL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
@@ -466,7 +468,7 @@
   function filtrarCategoriaPOS(c) { categoriaPOSActiva = c; renderizarCategoriasPOS(); renderizarCatalogoPOS(); }
 
   function renderizarEtiquetasPOS() {
-    const etqs = ["TODAS", "DESTACAR", "MAS VENDIDO", "NUEVO"];
+    const etqs = ["TODAS", "DESTACADO", "MAS_VENDIDO", "NUEVO"];
     setHtml("pos-etiquetas", etqs.map(e => `<button type="button" class="cat-btn ${etiquetaPOSActiva === e ? 'activa' : ''}" onclick="filtrarEtiquetaPOS('${e}')">${e === "TODAS" ? "ETIQUETAS" : e}</button>`).join(""));
   }
   function filtrarEtiquetaPOS(e) { etiquetaPOSActiva = e; renderizarEtiquetasPOS(); renderizarCatalogoPOS(); }
@@ -580,7 +582,32 @@
     const tallasBase = tallasPorHoja(hoja, nombre);
     const tallas = {};
     tallasBase.forEach(t => { tallas[t] = 0; });
-    return { color: "", imagen: imagen || "", costo: costo || 0, precio: precio || 0, tallas };
+    return { color: "", imagen: imagen || "", imagenBase64: "", imagenMime: "", costo: costo || 0, precio: precio || 0, tallas };
+  }
+
+  function cargarFotoColorArchivo(ci, input) {
+    const file = input?.files?.[0];
+    if (!file || !coloresDraft[ci]) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 800;
+        const escala = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * escala);
+        canvas.height = Math.round(img.height * escala);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        coloresDraft[ci].imagen = dataUrl;
+        coloresDraft[ci].imagenBase64 = dataUrl.split(",")[1] || "";
+        coloresDraft[ci].imagenMime = "image/jpeg";
+        renderBloquesColores();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function renderBloquesColores() {
@@ -603,7 +630,11 @@
           <div class="grid-3">
             <div><label>Costo</label><input type="number" value="${c.costo || 0}" min="0" oninput="coloresDraft[${ci}].costo=Number(this.value)||0"></div>
             <div><label>Precio</label><input type="number" value="${c.precio || 0}" min="0" oninput="coloresDraft[${ci}].precio=Number(this.value)||0"></div>
-            <div><label>URL Foto color</label><input type="text" value="${c.imagen || ""}" placeholder="https://..." oninput="coloresDraft[${ci}].imagen=this.value; renderBloquesColores()"></div>
+            <div>
+              <label>Foto color (URL o archivo)</label>
+              <input type="text" value="${c.imagen || ""}" placeholder="https://..." oninput="coloresDraft[${ci}].imagen=this.value; coloresDraft[${ci}].imagenBase64=''; renderBloquesColores()">
+              <input type="file" accept="image/*" style="margin-top:6px;" onchange="cargarFotoColorArchivo(${ci}, this)">
+            </div>
           </div>
           <label>Cantidades por talla (Subtotal: ${colorSum})</label>
           <div class="grid-tallas">
@@ -680,12 +711,12 @@
     document.getElementById("prod-costo").value = p.costo || 0;
     document.getElementById("prod-precio").value = p.precio || 0;
     if (p.variantes && p.variantes.length) {
-      coloresDraft = p.variantes.map(v => ({ color: v.color || "", imagen: v.imagen || p.imagen || "", costo: v.costo ?? p.costo ?? 0, precio: v.precio ?? p.precio ?? 0, tallas: { ...(v.tallas || {}) } }));
+      coloresDraft = p.variantes.map(v => ({ color: v.color || "", imagen: v.imagen || p.imagen || "", imagenBase64: "", imagenMime: "", costo: v.costo ?? p.costo ?? 0, precio: v.precio ?? p.precio ?? 0, tallas: { ...(v.tallas || {}) } }));
     } else {
       const base = tallasPorHoja(p.hoja, p.nombre);
       const tObj = {}; base.forEach(t => { tObj[t] = 0; });
       if (base[1]) tObj[base[1]] = Number(p.stock) || 0;
-      coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", costo: p.costo || 0, precio: p.precio || 0, tallas: tObj }];
+      coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: tObj }];
     }
     renderBloquesColores();
     const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block";
@@ -703,7 +734,7 @@
 
     const coloresVariantes = coloresDraft.map(c => {
       const stockColor = Object.values(c.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-      return { color: (c.color || "Único").trim(), imagen: (c.imagen || "").trim(), costo: Number(c.costo) || costoBase, precio: Number(c.precio) || precioBase, tallas: c.tallas || {}, stock: stockColor };
+      return { color: (c.color || "Único").trim(), imagen: (c.imagen || "").trim(), imagenBase64: c.imagenBase64 || "", imagenMime: c.imagenMime || "", costo: Number(c.costo) || costoBase, precio: Number(c.precio) || precioBase, tallas: c.tallas || {}, stock: stockColor };
     });
     const stockTotal = coloresVariantes.reduce((s, v) => s + (Number(v.stock) || 0), 0);
     const imagenPrincipal = coloresVariantes.find(v => v.imagen)?.imagen || "";
