@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0B0B0D">
-<link rel="manifest" href="./manifest.json?v=12">
+<link rel="manifest" href="./manifest.json?v=13">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
@@ -147,12 +147,19 @@
           <select id="sel-cliente-factura"><option value="CLI-GEN">Cliente General</option></select>
           <div id="lista-items-factura"><p style="font-size:12.5px; color:var(--gris);">Sin ítems.</p></div>
           <div class="grid-2" style="margin-top:10px;">
-            <div><label>Descuento</label><input type="number" id="valor-descuento" value="0" min="0" oninput="recalcularFactura()"></div>
+            <div><label>Moneda de cobro</label><select id="moneda-cobro" onchange="recalcularFactura()"><option value="COP">COP ($)</option><option value="USD">Dólares (USD)</option><option value="VES">Bolívares (VES)</option><option value="NEQUI">Nequi (COP)</option></select></div>
+            <div><label>Método de pago</label><select id="metodo-pago"><option value="NEQUI">Nequi</option><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option><option value="PAGO_MOVIL">Pago Móvil</option><option value="ZELLE">Zelle</option></select></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Descuento (COP)</label><input type="number" id="valor-descuento" value="0" min="0" oninput="recalcularFactura()"></div>
             <div><label>Modalidad</label><select id="modalidad-pago"><option value="Contado">Contado</option><option value="Abono">Abono</option><option value="Credito">Crédito</option></select></div>
           </div>
           <div class="totales-panel">
             <div class="totales-linea"><span>Subtotal:</span><span id="fac-subtotal">$ 0 COP</span></div>
-            <div class="totales-linea totales-final"><span>TOTAL:</span><span id="fac-total-cop">$ 0 COP</span></div>
+            <div class="totales-linea totales-final"><span>COBRAR:</span><span id="fac-total-cobro">$ 0 COP</span></div>
+            <div class="totales-linea"><span>COP:</span><span id="fac-total-cop">$ 0 COP</span></div>
+            <div class="totales-linea"><span>USD:</span><span id="fac-total-usd">$0.00 USD</span></div>
+            <div class="totales-linea"><span>Bs. BCV:</span><span id="fac-total-bs">Bs. 0,00</span></div>
             <div class="totales-linea"><span>Euro:</span><span id="fac-total-eur">€0,00 EUR</span></div>
             <div class="totales-linea"><span>Bs. Euro:</span><span id="fac-total-bs-eur">Bs. 0,00</span></div>
           </div>
@@ -293,7 +300,7 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v12";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v13";
   const TALLAS_ADULTO = ["S", "M", "L", "XL", "XXL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
@@ -389,8 +396,9 @@
   function guardarConfiguracion() { SCRIPT_URL = (document.getElementById("cfg-script-url")?.value || "").trim() || URL_APPS_SCRIPT_FIJA; localStorage.setItem("belloi_script_url", SCRIPT_URL); sincronizarTodo(true); }
   function cambiarTab(id, btn) { document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa")); document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo")); document.getElementById(id)?.classList.add("activa"); if (btn) btn.classList.add("activo"); if (id === "sec-inventario") renderizarInventario(); }
   function fmtCOP(n) { return "$ " + Math.round(parseFloat(n) || 0).toLocaleString("es-CO") + " COP"; }
+  function fmtUSD(cop) { return "$" + ((parseFloat(cop) || 0) / (tasaCOP || 4200)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USD"; }
   function fmtEUR(cop) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "€" + (((parseFloat(cop) || 0) / p) / (tasaEUR || 1016.86)).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EUR"; }
-  function fmtBSDesdeCOP(cop, ref) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "Bs. " + (((parseFloat(cop) || 0) / p) * ((ref || tasaEUR) / (tasaBCV || 926.36))).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtBSDesdeCOP(cop, ref) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "Bs. " + (((parseFloat(cop) || 0) / p) * ((ref || tasaBCV) / (tasaBCV || 926.36))).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
   async function iniciarApp() { cargarCacheLocal(); renderizarTodoDesdeDB(); await sincronizarTodo(true); }
 
@@ -544,16 +552,25 @@
     const sub = itemsFactura.reduce((s, it) => s + it.precio * it.cantidad, 0);
     const dVal = parseFloat(document.getElementById("valor-descuento")?.value) || 0;
     const total = Math.max(0, sub - Math.min(sub, dVal));
-    setText("fac-subtotal", fmtCOP(sub)); setText("fac-total-cop", fmtCOP(total)); setText("fac-total-eur", fmtEUR(total)); setText("fac-total-bs-eur", fmtBSDesdeCOP(total, tasaEUR));
-    return { sub, total };
+    const moneda = document.getElementById("moneda-cobro")?.value || "COP";
+    const totalCobro = moneda === "USD" ? fmtUSD(total) : moneda === "VES" ? fmtBSDesdeCOP(total, tasaBCV) : fmtCOP(total);
+    setText("fac-subtotal", fmtCOP(sub));
+    setText("fac-total-cobro", totalCobro);
+    setText("fac-total-cop", fmtCOP(total));
+    setText("fac-total-usd", fmtUSD(total));
+    setText("fac-total-bs", fmtBSDesdeCOP(total, tasaBCV));
+    setText("fac-total-eur", fmtEUR(total));
+    setText("fac-total-bs-eur", fmtBSDesdeCOP(total, tasaEUR));
+    return { sub, total, moneda, totalCobro };
   }
 
   async function guardarFactura(enviarWA = false) {
     if (!itemsFactura.length) return;
     const c = recalcularFactura();
-    const res = await postScript({ action: "registrarVenta", venta: { items: itemsFactura, totalCOP: c.total, modalidad: document.getElementById("modalidad-pago")?.value || "Contado" } });
+    const metodoPago = document.getElementById("metodo-pago")?.value || "NEQUI";
+    const res = await postScript({ action: "registrarVenta", venta: { items: itemsFactura, totalCOP: c.total, moneda: c.moneda, metodoPago, modalidad: document.getElementById("modalidad-pago")?.value || "Contado" } });
     if (res && (res.ok || res.status === "ok")) {
-      if (enviarWA) window.open(`https://wa.me/?text=${encodeURIComponent("Factura " + fmtCOP(c.total))}`, "_blank");
+      if (enviarWA) window.open(`https://wa.me/?text=${encodeURIComponent(`Factura ${c.totalCobro} (${metodoPago})`)}`, "_blank");
       itemsFactura = []; renderizarItemsFactura(); await sincronizarTodo(true);
     }
   }
