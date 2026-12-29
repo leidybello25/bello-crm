@@ -325,11 +325,6 @@
 
   .thumb-prod { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--negro); background: var(--negro); flex-shrink: 0; }
   .preview-factura { display: flex; align-items: center; gap: 10px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 8px; margin-top: 8px; }
-  .variante-box { background: var(--fondo); border: 1.5px solid var(--negro); border-radius: 10px; padding: 10px; margin-top: 8px; }
-
-  .talla-celda { background: var(--blanco); border: 1px solid #D4D4D8; border-radius: 7px; padding: 4px 6px; text-align: center; }
-  .talla-celda span { display: block; font-size: 10.5px; font-weight: 900; }
-  .talla-celda input { padding: 5px; font-size: 12.5px; text-align: center; margin-top: 2px; }
 
   .talla-pill-btn {
     padding: 8px 6px;
@@ -351,13 +346,6 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-
-  .badge { padding: 3px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 800; display: inline-block; }
-  .badge-pagada { background: var(--verde-claro); color: var(--verde); }
-  .badge-abonada { background: var(--amarillo-suave); color: #854D0E; border: 1px solid var(--amarillo); }
-  .badge-pendiente { background: var(--rojo-claro); color: var(--rojo); }
-  .badge-privado { background: var(--negro); color: var(--amarillo); }
-  .badge-etiqueta { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
 
   .totales-panel { background: var(--negro); color: var(--blanco); padding: 14px; border-radius: 12px; margin-top: 12px; }
   .totales-linea { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
@@ -1032,7 +1020,7 @@
 
       const ordenRaw = p.orden_destacado ?? p.ORDEN_DESTACADO ?? "";
       return {
-        uid: p.uid || `${p.hoja}_${p.fila}_${idx}`,
+        uid: String(p.uid || `${p.hoja}_${p.fila}_${idx}`),
         codigo: String(p.codigo || "").trim(),
         hoja: p.hoja || "GENERAL",
         fila: p.fila || 0,
@@ -1048,8 +1036,8 @@
 
   function esProductoPorTallas(prod) {
     if (!prod) return false;
-    const h = String(prod.hoja || "").toUpperCase();
-    if (h.includes("BASICA") || h.includes("CAMISA") || h.includes("FRANELA") || h.includes("CHEMISE")) return true;
+    const texto = `${prod.hoja || ""} ${prod.nombre || ""} ${prod.detalle || ""}`.toUpperCase();
+    if (/BASICA|CAMISA|FRANELA|CHEMISE|CAMIBUSO|OVERSIZE|POLO|TALLA/.test(texto)) return true;
     if (prod.tallasObj && Object.keys(prod.tallasObj).length > 0) return true;
     return Array.isArray(prod.variantes) && prod.variantes.some(v => v.tallas && Object.keys(v.tallas).length > 0);
   }
@@ -1064,8 +1052,10 @@
         stock: typeof info === "object" ? (Number(info.stock) || 0) : (Number(info) || 0)
       }));
     }
-    const base = String(prod?.hoja || "").toUpperCase().includes("NINO") || String(prod?.hoja || "").toUpperCase().includes("NIÑO") ? TALLAS_NINO : TALLAS_ADULTO;
-    return base.map(t => ({ talla: t, stock: Number(prod?.stock) || 0 }));
+    const texto = `${prod?.hoja || ""} ${prod?.nombre || ""}`.toUpperCase();
+    const base = /NINO|NIÑO|INFANTIL/.test(texto) ? TALLAS_NINO : TALLAS_ADULTO;
+    const stockRef = variante ? (Number(variante.stock) || 0) : (Number(prod?.stock) || 0);
+    return base.map(t => ({ talla: t, stock: stockRef }));
   }
 
   function renderizarTodoDesdeDB() {
@@ -1178,15 +1168,21 @@
     const q = (document.getElementById("buscar-pos")?.value || "").toLowerCase().trim();
     const selUid = document.getElementById("sel-producto-factura").value;
     const lista = productosVisiblesParaRol().filter(p => (categoriaPOSActiva === "TODAS" || (p.hoja || "GENERAL") === categoriaPOSActiva) && (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q)));
-    grid.innerHTML = lista.length ? lista.map(p => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" onclick="seleccionarProductoPOS('${p.uid}', true)"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
+    grid.innerHTML = lista.length ? lista.map((p, i) => `<div class="pos-card ${p.uid === selUid ? 'seleccionado' : ''}" data-uid="${encodeURIComponent(p.uid)}" onclick="onClickTarjetaPOS(this)"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body"><div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join("") : `<p style="font-size:12px; color:var(--gris); grid-column:1/-1;">Sin productos.</p>`;
+  }
+
+  function onClickTarjetaPOS(el) {
+    const uid = decodeURIComponent(el.getAttribute("data-uid") || "");
+    seleccionarProductoPOS(uid, true);
   }
 
   function seleccionarProductoPOS(uid, agregarAuto = false) {
-    document.getElementById("sel-producto-factura").value = uid;
+    const prod = db.productos.find(p => String(p.uid) === String(uid));
+    if (!prod) return;
+    document.getElementById("sel-producto-factura").value = prod.uid;
     actualizarSelectorVarianteFactura();
     renderizarCatalogoPOS();
-    const prod = db.productos.find(p => p.uid === uid);
-    if (!prod || !agregarAuto) return;
+    if (!agregarAuto) return;
     if (esProductoPorTallas(prod) || (prod.variantes && prod.variantes.length > 0)) {
       abrirModalVariantePOS(prod);
     } else {
@@ -1197,6 +1193,7 @@
   function abrirModalVariantePOS(prod) {
     modalVarProdUid = prod.uid;
     modalVarColorIdx = 0;
+    modalVarTallaSel = "";
     document.getElementById("var-pos-titulo").innerText = prod.nombre;
     document.getElementById("var-pos-cant").value = Math.max(1, parseInt(document.getElementById("inp-cant-item").value) || 1);
     document.getElementById("var-pos-nota").value = "";
@@ -1205,7 +1202,7 @@
   }
 
   function renderModalVariantePOS() {
-    const prod = db.productos.find(p => p.uid === modalVarProdUid);
+    const prod = db.productos.find(p => String(p.uid) === String(modalVarProdUid));
     if (!prod) return;
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const varAct = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
@@ -1224,19 +1221,19 @@
     }
 
     const tallas = obtenerListaTallasProducto(prod, varAct);
-    if (!tallas.some(t => t.talla === modalVarTallaSel && t.stock > 0)) {
+    if (!tallas.some(t => t.talla === modalVarTallaSel)) {
       modalVarTallaSel = (tallas.find(t => t.stock > 0) || tallas[0] || { talla: "M" }).talla;
     }
     const totalDisp = varAct ? (Number(varAct.stock) || 0) : (Number(prod.stock) || 0);
     document.getElementById("var-pos-stock").innerText = `Stock total: ${totalDisp}`;
-    document.getElementById("var-pos-tallas-box").innerHTML = `<label style="margin-top:0;">Talla (elige para debitar del inventario)</label><div class="grid-tallas">${tallas.map(t => `<button type="button" class="talla-pill-btn ${t.talla === modalVarTallaSel ? 'activa' : ''}" ${t.stock <= 0 ? 'disabled' : ''} onclick="seleccionarTallaModalPOS('${t.talla}')">${t.talla}<br><small>Disp: ${t.stock}</small></button>`).join("")}</div>`;
+    document.getElementById("var-pos-tallas-box").innerHTML = `<label style="margin-top:0;">Talla (elige para debitar del inventario)</label><div class="grid-tallas">${tallas.map(t => `<button type="button" class="talla-pill-btn ${t.talla === modalVarTallaSel ? 'activa' : ''}" onclick="seleccionarTallaModalPOS('${String(t.talla).replace(/'/g, "\\'")}')">${t.talla}<br><small>Disp: ${t.stock}</small></button>`).join("")}</div>`;
   }
 
-  function seleccionarColorModalPOS(idx) { modalVarColorIdx = idx; renderModalVariantePOS(); }
+  function seleccionarColorModalPOS(idx) { modalVarColorIdx = idx; modalVarTallaSel = ""; renderModalVariantePOS(); }
   function seleccionarTallaModalPOS(talla) { modalVarTallaSel = talla; renderModalVariantePOS(); }
 
   function confirmarVariantePOS() {
-    const prod = db.productos.find(p => p.uid === modalVarProdUid);
+    const prod = db.productos.find(p => String(p.uid) === String(modalVarProdUid));
     if (!prod) return;
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const varAct = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
@@ -1285,7 +1282,7 @@
   }
 
   function actualizarSelectorVarianteFactura() {
-    const prod = db.productos.find(p => p.uid === document.getElementById("sel-producto-factura").value);
+    const prod = db.productos.find(p => String(p.uid) === String(document.getElementById("sel-producto-factura").value));
     renderControlesVariante(prod, "fac", "actualizarSelectorVarianteFactura");
     const imgRef = document.getElementById("img-ref-factura");
     if (prod) {
@@ -1316,7 +1313,7 @@
   function cerrarEscaner() { if (html5QrCode) html5QrCode.stop().catch(() => {}); document.getElementById("modal-escaner").style.display = "none"; }
 
   function agregarItemFactura() {
-    const prod = db.productos.find(p => p.uid === document.getElementById("sel-producto-factura").value);
+    const prod = db.productos.find(p => String(p.uid) === String(document.getElementById("sel-producto-factura").value));
     if (!prod) return;
     const tieneVars = Array.isArray(prod.variantes) && prod.variantes.length > 0;
     const idxVar = tieneVars ? Number(document.getElementById("fac-sel-color")?.value || 0) : -1;
