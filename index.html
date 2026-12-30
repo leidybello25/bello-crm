@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0B0B0D">
-<link rel="manifest" href="./manifest.json?v=13">
+<link rel="manifest" href="./manifest.json?v=14">
 <title>Belloi.shop — CRM, Facturación e Inventario</title>
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <style>
@@ -280,7 +280,7 @@
     </div>
     <div class="grid-2">
       <div><label>Código / SKU</label><input type="text" id="prod-codigo" placeholder="Opcional"></div>
-      <div><label>Nombre</label><input type="text" id="prod-nombre" placeholder="Ej: Franela básica / Láser / Interno"></div>
+      <div><label>Nombre</label><input type="text" id="prod-nombre" placeholder="Ej: Franela básica / Tazas / Láser"></div>
     </div>
     <div class="grid-3">
       <div><label>Costo base (COP)</label><input type="number" id="prod-costo" value="0" min="0"></div>
@@ -288,7 +288,7 @@
       <div><label>Stock total</label><input type="number" id="prod-stock" value="0" min="0" readonly></div>
     </div>
     <div class="card-title" style="margin-top:14px;">
-      <span>🎨 Colores y Tallas</span>
+      <span>🎨 Colores y Cantidades / Tallas</span>
       <button type="button" class="btn btn-negro btn-sm" onclick="agregarBloqueColor()">+ Agregar Color</button>
     </div>
     <div id="prod-colores-container"></div>
@@ -300,7 +300,7 @@
 
 <script>
   const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
-  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v13";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v14";
   const TALLAS_ADULTO = ["S", "M", "L", "XL", "XXL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
 
@@ -318,6 +318,11 @@
   const esAdmin = () => String(usuarioActual?.Rol || "admin").toLowerCase() === "admin";
   const cfgEl = document.getElementById("cfg-script-url");
   if (cfgEl) cfgEl.value = SCRIPT_URL;
+
+  function usaTallas(hoja) {
+    const h = String(hoja || "").toUpperCase();
+    return h === "BASICA" || h === "BASICA NIÑO";
+  }
 
   document.getElementById("pos-grid-productos").addEventListener("click", e => {
     const card = e.target.closest(".pos-card");
@@ -403,6 +408,7 @@
   async function iniciarApp() { cargarCacheLocal(); renderizarTodoDesdeDB(); await sincronizarTodo(true); }
 
   function tallasPorHoja(hoja, nombre) {
+    if (!usaTallas(hoja)) return ["ÚNICA"];
     return /NINO|NIÑO/.test(`${hoja || ""} ${nombre || ""}`.toUpperCase()) ? TALLAS_NINO : TALLAS_ADULTO;
   }
 
@@ -508,6 +514,11 @@
     setText("var-pos-precio", fmtCOP(v ? v.precio : prod.precio));
     setText("var-pos-stock", `Stock: ${v ? v.stock : prod.stock}`);
     setHtml("var-pos-colores-box", tieneVars ? `<label>Color</label><div class="grid-tallas">${prod.variantes.map((x, i) => `<button type="button" class="talla-pill-btn ${i === modalVarColorIdx ? 'activa' : ''}" data-color-idx="${i}">${x.color}</button>`).join("")}</div>` : "");
+    if (!usaTallas(prod.hoja)) {
+      modalVarTallaSel = "ÚNICA";
+      setHtml("var-pos-tallas-box", "");
+      return;
+    }
     const tallas = obtenerListaTallasProducto(prod, v);
     if (!tallas.some(t => t.talla === modalVarTallaSel)) modalVarTallaSel = (tallas[0] && tallas[0].talla) || "M";
     setHtml("var-pos-tallas-box", `<label>Talla</label><div class="grid-tallas">${tallas.map(t => `<button type="button" class="talla-pill-btn ${t.talla === modalVarTallaSel ? 'activa' : ''}" data-talla="${t.talla}">${t.talla}<br><small>Disp: ${t.stock}</small></button>`).join("")}</div>`);
@@ -516,12 +527,14 @@
   function confirmarVariantePOS() {
     const prod = db.productos[modalVarProdIdx];
     if (!prod) return;
+    const conTallas = usaTallas(prod.hoja);
     const tieneVars = prod.variantes && prod.variantes.length > 0;
     const v = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
     const cantidad = Math.max(1, parseInt(document.getElementById("var-pos-cant")?.value, 10) || 1);
-    const talla = modalVarTallaSel || "M";
+    const talla = conTallas ? (modalVarTallaSel || "M") : "ÚNICA";
     const color = v ? v.color : (prod.detalle || "Único");
-    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, color, varianteIndex: tieneVars ? modalVarColorIdx : -1, talla, nombre: prod.nombre, detalle: `Color: ${color} • Talla ${talla}`, costo: v ? v.costo : prod.costo, precio: v ? v.precio : prod.precio, cantidad, esConceptoLibre: false });
+    const detalle = conTallas ? `Color: ${color} • Talla ${talla}` : `Color: ${color} • Cantidad`;
+    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, color, varianteIndex: tieneVars ? modalVarColorIdx : -1, talla, nombre: prod.nombre, detalle, costo: v ? v.costo : prod.costo, precio: v ? v.precio : prod.precio, cantidad, esConceptoLibre: false });
     renderizarItemsFactura();
     cerrarModales();
   }
@@ -538,7 +551,8 @@
     const prod = db.productos.find(p => String(p.uid) === String(document.getElementById("sel-producto-factura")?.value));
     if (!prod) return;
     const cantidad = Math.max(1, parseInt(document.getElementById("inp-cant-item")?.value, 10) || 1);
-    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, nombre: prod.nombre, detalle: "M", costo: prod.costo, precio: prod.precio, cantidad, esConceptoLibre: false });
+    const detalle = usaTallas(prod.hoja) ? "M" : "ÚNICA";
+    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, nombre: prod.nombre, detalle, costo: prod.costo, precio: prod.precio, cantidad, esConceptoLibre: false });
     renderizarItemsFactura();
   }
 
@@ -630,18 +644,22 @@
   function renderBloquesColores() {
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
     const nombre = document.getElementById("prod-nombre")?.value || "";
+    const conTallas = usaTallas(hoja);
     const baseTallas = tallasPorHoja(hoja, nombre);
     let totalStock = 0;
 
     const html = coloresDraft.map((c, ci) => {
-      const keys = Array.from(new Set([...baseTallas, ...Object.keys(c.tallas || {})]));
-      const colorSum = keys.reduce((a, t) => a + (Number(c.tallas?.[t]) || 0), 0);
+      const keys = conTallas ? Array.from(new Set([...baseTallas, ...Object.keys(c.tallas || {})])) : ["ÚNICA"];
+      const colorSum = conTallas
+        ? keys.reduce((a, t) => a + (Number(c.tallas?.[t]) || 0), 0)
+        : (Number(c.tallas?.["ÚNICA"] ?? c.stock ?? Object.values(c.tallas || {})[0]) || 0);
       totalStock += colorSum;
+
       return `
         <div class="color-box">
           <div class="color-box-head">
             <img class="thumb-prod" src="${convertirUrlDrive(c.imagen)}" alt="Color" onerror="this.style.opacity='0.25'">
-            <div style="flex:1;"><label style="margin-top:0;">Color</label><input type="text" value="${c.color || ""}" placeholder="Ej: Negro, Vino tinto" oninput="coloresDraft[${ci}].color=this.value"></div>
+            <div style="flex:1;"><label style="margin-top:0;">Color</label><input type="text" value="${c.color || ""}" placeholder="Ej: Negro, Blanco, Único" oninput="coloresDraft[${ci}].color=this.value"></div>
             ${coloresDraft.length > 1 ? `<button type="button" class="btn btn-rojo btn-sm" onclick="eliminarBloqueColor(${ci})">×</button>` : ""}
           </div>
           <div class="grid-3">
@@ -653,10 +671,15 @@
               <input type="file" accept="image/*" style="margin-top:6px;" onchange="cargarFotoColorArchivo(${ci}, this)">
             </div>
           </div>
-          <label>Cantidades por talla (Subtotal: ${colorSum})</label>
-          <div class="grid-tallas">
-            ${keys.map(t => `<div><small style="font-weight:800;">${t}</small><input type="number" min="0" value="${Number(c.tallas?.[t]) || 0}" oninput="setTallaStock(${ci},'${t}',this.value)"></div>`).join("")}
-          </div>
+          ${conTallas ? `
+            <label>Cantidades por talla (Subtotal: ${colorSum})</label>
+            <div class="grid-tallas">
+              ${keys.map(t => `<div><small style="font-weight:800;">${t}</small><input type="number" min="0" value="${Number(c.tallas?.[t]) || 0}" oninput="setTallaStock(${ci},'${t}',this.value)"></div>`).join("")}
+            </div>
+          ` : `
+            <label>Cantidad / Stock disponible</label>
+            <input type="number" min="0" value="${colorSum}" oninput="setTallaStock(${ci},'ÚNICA',this.value)">
+          `}
         </div>
       `;
     }).join("");
@@ -671,8 +694,12 @@
     coloresDraft[ci].tallas[talla] = Math.max(0, parseInt(val, 10) || 0);
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
     const nombre = document.getElementById("prod-nombre")?.value || "";
+    const conTallas = usaTallas(hoja);
     const baseTallas = tallasPorHoja(hoja, nombre);
-    const total = coloresDraft.reduce((s, c) => s + Array.from(new Set([...baseTallas, ...Object.keys(c.tallas || {})])).reduce((a, t) => a + (Number(c.tallas?.[t]) || 0), 0), 0);
+    const total = coloresDraft.reduce((s, c) => {
+      if (!conTallas) return s + (Number(c.tallas?.["ÚNICA"]) || 0);
+      return s + Array.from(new Set([...baseTallas, ...Object.keys(c.tallas || {})])).reduce((a, t) => a + (Number(c.tallas?.[t]) || 0), 0);
+    }, 0);
     const stockInp = document.getElementById("prod-stock");
     if (stockInp) stockInp.value = total;
   }
@@ -691,8 +718,13 @@
   function onCambiarHojaProducto() {
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
     const nombre = document.getElementById("prod-nombre")?.value || "";
+    const conTallas = usaTallas(hoja);
     const base = tallasPorHoja(hoja, nombre);
     coloresDraft = coloresDraft.map(c => {
+      if (!conTallas) {
+        const cant = Number(c.tallas?.["ÚNICA"] ?? Object.values(c.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0) ?? c.stock) || 0;
+        return { ...c, tallas: { "ÚNICA": cant } };
+      }
       const next = {};
       base.forEach(t => { next[t] = Number(c.tallas?.[t]) || 0; });
       return { ...c, tallas: next };
@@ -727,13 +759,25 @@
     document.getElementById("prod-nombre").value = p.nombre || "";
     document.getElementById("prod-costo").value = p.costo || 0;
     document.getElementById("prod-precio").value = p.precio || 0;
+    const conTallas = usaTallas(p.hoja);
     if (p.variantes && p.variantes.length) {
-      coloresDraft = p.variantes.map(v => ({ color: v.color || "", imagen: v.imagen || p.imagen || "", imagenBase64: "", imagenMime: "", costo: v.costo ?? p.costo ?? 0, precio: v.precio ?? p.precio ?? 0, tallas: { ...(v.tallas || {}) } }));
+      coloresDraft = p.variantes.map(v => {
+        let tallasObj = { ...(v.tallas || {}) };
+        if (!conTallas) {
+          const cant = Number(tallasObj["ÚNICA"] ?? v.stock ?? Object.values(tallasObj).reduce((a, b) => a + (Number(b) || 0), 0)) || 0;
+          tallasObj = { "ÚNICA": cant };
+        }
+        return { color: v.color || "", imagen: v.imagen || p.imagen || "", imagenBase64: "", imagenMime: "", costo: v.costo ?? p.costo ?? 0, precio: v.precio ?? p.precio ?? 0, tallas: tallasObj };
+      });
     } else {
-      const base = tallasPorHoja(p.hoja, p.nombre);
-      const tObj = {}; base.forEach(t => { tObj[t] = 0; });
-      if (base[1]) tObj[base[1]] = Number(p.stock) || 0;
-      coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: tObj }];
+      if (!conTallas) {
+        coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: { "ÚNICA": Number(p.stock) || 0 } }];
+      } else {
+        const base = tallasPorHoja(p.hoja, p.nombre);
+        const tObj = {}; base.forEach(t => { tObj[t] = 0; });
+        if (base[1]) tObj[base[1]] = Number(p.stock) || 0;
+        coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: tObj }];
+      }
     }
     renderBloquesColores();
     const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block";
@@ -743,6 +787,7 @@
     const uid = (document.getElementById("prod-edit-uid")?.value || "").trim();
     const fila = Number(document.getElementById("prod-edit-fila")?.value) || 0;
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const conTallas = usaTallas(hoja);
     const etiqueta = (document.getElementById("prod-etiqueta")?.value || "").trim();
     const nombre = (document.getElementById("prod-nombre")?.value || "").trim();
     if (!nombre) return alert("Escribe el nombre del producto.");
@@ -750,8 +795,11 @@
     const precioBase = Number(document.getElementById("prod-precio")?.value) || 0;
 
     const coloresVariantes = coloresDraft.map(c => {
-      const stockColor = Object.values(c.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-      return { color: (c.color || "Único").trim(), imagen: (c.imagen || "").trim(), imagenBase64: c.imagenBase64 || "", imagenMime: c.imagenMime || "", costo: Number(c.costo) || costoBase, precio: Number(c.precio) || precioBase, tallas: c.tallas || {}, stock: stockColor };
+      const tallasObj = conTallas
+        ? (c.tallas || {})
+        : { "ÚNICA": Math.max(0, Number(c.tallas?.["ÚNICA"] ?? Object.values(c.tallas || {})[0]) || 0) };
+      const stockColor = Object.values(tallasObj).reduce((a, b) => a + (Number(b) || 0), 0);
+      return { color: (c.color || "Único").trim(), imagen: (c.imagen || "").trim(), imagenBase64: c.imagenBase64 || "", imagenMime: c.imagenMime || "", costo: Number(c.costo) || costoBase, precio: Number(c.precio) || precioBase, tallas: tallasObj, stock: stockColor };
     });
     const stockTotal = coloresVariantes.reduce((s, v) => s + (Number(v.stock) || 0), 0);
     const imagenPrincipal = coloresVariantes.find(v => v.imagen)?.imagen || "";
