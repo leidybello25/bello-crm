@@ -462,9 +462,20 @@
 
   async function postScript(payload) {
     mostrarEstado("Guardando...", false);
-    try { const r = await fetch(SCRIPT_URL, { method: "POST", redirect: "follow", body: JSON.stringify(payload) }); return await r.json(); }
-    catch (e) { return { ok: false, error: e.message }; }
-    finally { ocultarEstado(); }
+    try {
+      const r = await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await r.json();
+    } catch (e) {
+      return { ok: false, error: e.message };
+    } finally {
+      ocultarEstado();
+    }
   }
 
   function poblarSelectores() {
@@ -623,14 +634,14 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 800;
+        const maxW = 500;
         const escala = img.width > maxW ? maxW / img.width : 1;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * escala);
         canvas.height = Math.round(img.height * escala);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
         coloresDraft[ci].imagen = dataUrl;
         coloresDraft[ci].imagenBase64 = dataUrl.split(",")[1] || "";
         coloresDraft[ci].imagenMime = "image/jpeg";
@@ -845,4 +856,10 @@
   cargarCacheLocal();
 </script>
 </body>
-</html>
+</html>'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("index.html generated successfully, size:", len(html_content))
+
