@@ -407,10 +407,15 @@
 
   async function iniciarApp() { cargarCacheLocal(); renderizarTodoDesdeDB(); await sincronizarTodo(true); }
 
+   const TALLAS_UNICA = ["TALLA ÚNICA"];
   function tallasPorHoja(hoja, nombre) {
+    const h = String(hoja || "").toUpperCase();
+    const txt = `${hoja || ""} ${nombre || ""}`.toUpperCase();
     if (!usaTallas(hoja)) return ["ÚNICA"];
-    return /NINO|NIÑO/.test(`${hoja || ""} ${nombre || ""}`.toUpperCase()) ? TALLAS_NINO : TALLAS_ADULTO;
+    if (txt.includes("TALLA UNICA") || txt.includes("TALLA ÚNICA") || h === "TALLA UNICA") return TALLAS_UNICA;
+    return /NINO|NIÑO/.test(txt) ? TALLAS_NINO : TALLAS_ADULTO;
   }
+
 
   function normalizarProductos(data) {
     return (data.productos || data.inventario || []).map((p, idx) => {
