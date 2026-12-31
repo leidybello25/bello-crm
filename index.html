@@ -817,6 +817,7 @@
     const uid = (document.getElementById("prod-edit-uid")?.value || "").trim();
     const fila = Number(document.getElementById("prod-edit-fila")?.value) || 0;
     const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const hojaEnvio = hoja === "TALLA UNICA" ? "BASICA" : hoja;
     const conTallas = usaTallas(hoja);
     const etiqueta = (document.getElementById("prod-etiqueta")?.value || "").trim();
     const nombre = (document.getElementById("prod-nombre")?.value || "").trim();
@@ -842,7 +843,7 @@
     const imagenPrincipal = coloresVariantes.find(v => v.imagen)?.imagen || "";
 
     const producto = {
-      uid, fila, hoja, etiqueta, esPrivado: hoja === "PRIVADO",
+      uid, fila, hoja: hojaEnvio, etiqueta, esPrivado: hojaEnvio === "PRIVADO",
       codigo: (document.getElementById("prod-codigo")?.value || "").trim(),
       nombre, detalle: coloresVariantes.map(v => v.color).join(", "),
       costo: costoBase, precio: precioBase, stock: stockTotal, imagen: imagenPrincipal, coloresVariantes
@@ -882,4 +883,10 @@
   cargarCacheLocal();
 </script>
 </body>
-</html>
+</html>'''
+
+with open("index-v2.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("index-v2.html generated successfully, size:", len(html_content))
+
