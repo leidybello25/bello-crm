@@ -10,7 +10,7 @@
 <style>
   :root { --negro:#0B0B0D; --negro-suave:#18181B; --amarillo:#FFD600; --amarillo-suave:#FEF9C3; --blanco:#FFFFFF; --fondo:#F4F4F5; --borde:#E4E4E7; --gris:#52525B; --verde:#16A34A; --rojo:#DC2626; }
   * { box-sizing:border-box; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; padding:0; background:var(--fondo); color:var(--negro); padding-bottom:82px; }
+  body { margin:0; padding:0; background:var(--fondo); color:var(--negro); padding-bottom:88px; }
   .solo-admin { display:block; }
   body.modo-asesor .solo-admin { display:none !important; }
   #login-screen { position:fixed; inset:0; background:linear-gradient(145deg,#000,var(--negro-suave)); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -25,8 +25,8 @@
   .pill-moneda { background:rgba(255,214,0,.14); color:var(--amarillo); padding:4px 7px; border-radius:20px; cursor:pointer; border:1px solid rgba(255,214,0,.45); }
   .status-bar { display:none; background:var(--amarillo); color:var(--negro); text-align:center; font-size:12px; font-weight:900; padding:6px 10px; border-bottom:1.5px solid var(--negro); }
   .status-bar.offline { display:block; background:var(--negro); color:var(--amarillo); }
-  .nav-bar { position:fixed; bottom:0; left:0; right:0; background:var(--negro); display:flex; justify-content:space-around; border-top:2px solid var(--amarillo); padding:6px 3px; z-index:850; }
-  .nav-btn { background:none; border:none; display:flex; flex-direction:column; align-items:center; font-size:10px; font-weight:800; color:#A1A1AA; cursor:pointer; padding:5px 4px; border-radius:9px; flex:1; }
+  .nav-bar { position:fixed; bottom:0; left:0; right:0; background:var(--negro); display:flex; justify-content:space-around; border-top:2px solid var(--amarillo); padding:10px 4px; z-index:850; }
+  .nav-btn { background:none; border:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12.5px; font-weight:800; color:#A1A1AA; cursor:pointer; padding:10px 6px; border-radius:10px; flex:1; min-height:54px; }
   .nav-btn.activo { color:var(--negro); background:var(--amarillo); }
   .container { max-width:1280px; margin:0 auto; padding:12px; }
   .seccion { display:none; }
