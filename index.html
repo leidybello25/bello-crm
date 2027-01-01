@@ -301,13 +301,14 @@
 <div id="ticket-impresion"></div>
 
 <script>
-  const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbw18v0T4PG9BWd3dliqK099Khd4o9yrnqkweq30D-WZE1kIFvONZJwSBbBGCjzU18LD/exec";
+  const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbzfsgTfYE9SCkZVqM1rRLmJplGzcPrQICmLtt4u6s-YmPvq3lDrmhDBcGdQwMEreykd/exec";
   const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v15";
   const TALLAS_ADULTO = ["S", "M", "L", "XL", "XXL"];
   const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
   const TALLAS_UNICA = ["TALLA ÚNICA"];
 
-  let SCRIPT_URL = localStorage.getItem("belloi_script_url") || URL_APPS_SCRIPT_FIJA;
+  let SCRIPT_URL = URL_APPS_SCRIPT_FIJA;
+  localStorage.setItem("belloi_script_url", URL_APPS_SCRIPT_FIJA);
   let tasaCOP = parseFloat(localStorage.getItem("tasa_cop_belloi")) || 4200;
   let tasaBCV = parseFloat(localStorage.getItem("tasa_bcv_belloi")) || 926.36;
   let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || 1016.86;
@@ -884,4 +885,3 @@
 </script>
 </body>
 </html>
-
