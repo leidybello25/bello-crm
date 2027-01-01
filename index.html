@@ -1,305 +1,889 @@
-const SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
-const CARPETA_FOTOS_ID = "11UN1_gj6_ubnJjH_dOrLMRXqdlUN6Rgs";
-const HOJAS_CATALOGO = [
-  "BASICA", "BASICA NIÑO", "PERSONALIZACION",
-  "DISEÑO Y IMPRESION", "GRABADO LASER", "PRIVADO", "TALLA UNICA"
-];
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="manifest" href="./manifest.json?v=15">
+<title>Belloi.shop — CRM, Facturación e Inventario</title>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+  :root { --negro:#0B0B0D; --negro-suave:#18181B; --amarillo:#FFD600; --amarillo-suave:#FEF9C3; --blanco:#FFFFFF; --fondo:#F4F4F5; --borde:#E4E4E7; --gris:#52525B; --verde:#16A34A; --rojo:#DC2626; }
+  * { box-sizing:border-box; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; padding:0; background:var(--fondo); color:var(--negro); padding-bottom:88px; overflow-x:hidden; width:100%; }
+  .solo-admin { display:block; }
+  body.modo-asesor .solo-admin { display:none !important; }
+  #login-screen { position:fixed; inset:0; background:linear-gradient(145deg,#000,var(--negro-suave)); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card { background:var(--blanco); width:100%; max-width:380px; padding:28px 22px; border-radius:18px; text-align:center; border:2px solid var(--negro); border-top:7px solid var(--amarillo); }
+  .login-card h1 { margin:0 0 6px; font-size:25px; font-weight:900; }
+  .login-card h1 span { color:var(--amarillo); background:var(--negro); padding:1px 6px; border-radius:6px; }
+  .topbar { background:var(--negro); color:var(--blanco); padding:11px 14px; position:sticky; top:0; z-index:800; display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid var(--amarillo); gap:6px; }
+  .brand-title { font-weight:900; font-size:15px; line-height:1.15; }
+  .brand-title span { color:var(--amarillo); }
+  .rol-tag { display:block; font-size:10px; color:var(--amarillo); font-weight:800; }
+  .tasas-pill { display:flex; gap:5px; align-items:center; font-size:10.5px; font-weight:800; flex-wrap:wrap; justify-content:flex-end; }
+  .pill-moneda { background:rgba(255,214,0,.14); color:var(--amarillo); padding:4px 7px; border-radius:20px; cursor:pointer; border:1px solid rgba(255,214,0,.45); }
+  .status-bar { display:none; background:var(--amarillo); color:var(--negro); text-align:center; font-size:12px; font-weight:900; padding:6px 10px; border-bottom:1.5px solid var(--negro); }
+  .status-bar.offline { display:block; background:var(--negro); color:var(--amarillo); }
+  .nav-bar { position:fixed; bottom:0; left:0; right:0; background:var(--negro); display:flex; justify-content:flex-start; border-top:2px solid var(--amarillo); padding:10px 4px; z-index:850; overflow-x:auto; }
+  .nav-btn { background:none; border:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:clamp(11px, 1.2vw, 12.5px); font-weight:800; color:#A1A1AA; cursor:pointer; padding:8px 6px; border-radius:10px; flex:1 0 auto; white-space:nowrap; min-height:54px; }
+  .nav-btn.activo { color:var(--negro); background:var(--amarillo); }
+  .container { width:100%; max-width:100%; margin:0 auto; padding:12px; overflow-x:hidden; }
+  .seccion { display:none; }
+  .seccion.activa { display:block; }
+  .pos-layout { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:960px) { .pos-layout { grid-template-columns:minmax(0, 1.45fr) minmax(300px, 0.85fr); align-items:start; } .pos-cart-sticky { position:sticky; top:72px; } }
+  @media (max-width:959px) { .pos-layout { grid-template-columns:1fr; } .pos-grid { max-height:none; } }
+  .pos-layout > div, .pos-cart-sticky, .card, .grid-2, .grid-3, .totales-panel { min-width:0; max-width:100%; }
+  .cats-bar { display:flex; gap:6px; overflow-x:auto; padding:6px 0 8px; max-width:100%; scrollbar-width:thin; }
+  .cat-btn { background:var(--blanco); color:var(--negro); border:1.5px solid var(--negro); border-radius:20px; padding:7px 12px; font-size:11.5px; font-weight:900; cursor:pointer; white-space:nowrap; }
+  .cat-btn.activa { background:var(--negro); color:var(--amarillo); border-color:var(--amarillo); }
+  .badge-etq { display:inline-block; background:var(--amarillo); color:var(--negro); border:1px solid var(--negro); border-radius:6px; padding:1px 5px; font-size:9.5px; font-weight:900; margin-right:3px; margin-bottom:2px; }
+  .pos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:9px; margin-top:6px; max-height:56vh; overflow-y:auto; }
+  .pos-card { background:var(--blanco); border:1.5px solid var(--negro); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer; }
+  .pos-card img { width:100%; height:110px; object-fit:cover; background:var(--negro); }
+  .pos-card-body { padding:7px 8px; display:flex; flex-direction:column; gap:2px; flex:1; }
+  .pos-card-title { font-size:11.5px; font-weight:900; line-height:1.2; }
+  .pos-card-price { font-size:12.5px; font-weight:900; color:var(--verde); margin-top:auto; }
+  .pos-card-stock { font-size:10px; color:var(--gris); font-weight:700; }
+  .card { background:var(--blanco); border-radius:14px; padding:14px; margin-bottom:12px; border:1.5px solid var(--negro); border-top:4px solid var(--amarillo); }
+  .card-title { margin:0 0 10px; font-size:15px; font-weight:900; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  label { display:block; font-size:11.5px; font-weight:800; margin-bottom:4px; margin-top:8px; }
+  input, select, textarea { width:100%; padding:10px 11px; border:1.5px solid #A1A1AA; border-radius:9px; font-size:14px; background:var(--blanco); }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .grid-tallas { display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:6px; }
+  .btn { border:none; border-radius:10px; padding:11px 13px; font-size:13px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:10px; }
+  .btn-negro { background:var(--negro); color:var(--amarillo); }
+  .btn-amarillo { background:var(--amarillo); color:var(--negro); border:1.5px solid var(--negro); }
+  .btn-verde { background:var(--verde); color:var(--blanco); }
+  .btn-rojo { background:var(--rojo); color:var(--blanco); }
+  .btn-outline { background:var(--blanco); color:var(--negro); border:1.5px solid var(--negro); }
+  .btn-sm { padding:6px 10px; font-size:11.5px; width:auto; margin-top:0; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+  @media (min-width:700px) { .kpi-grid { grid-template-columns:repeat(4,1fr); } }
+  .kpi-box { background:var(--blanco); padding:12px; border-radius:12px; border:1.5px solid var(--negro); border-left:6px solid var(--negro); }
+  .kpi-box.verde { border-left-color:var(--verde); }
+  .kpi-box.rojo { border-left-color:var(--rojo); }
+  .kpi-box.amarillo { border-left-color:var(--amarillo); background:#FFFDF0; }
+  .kpi-label { font-size:11px; font-weight:800; color:var(--gris); }
+  .kpi-val { font-size:17px; font-weight:900; margin-top:4px; }
+  .valor-inv-banner { background:var(--negro); color:var(--blanco); border-radius:12px; padding:12px; margin-bottom:10px; border:1.5px solid var(--amarillo); display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .valor-inv-banner strong { color:var(--amarillo); font-size:15px; display:block; margin-top:2px; }
+  .item-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--borde); gap:10px; }
+  .item-left { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+  .item-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+  .thumb-prod { width:54px; height:54px; object-fit:cover; border-radius:8px; border:1.5px solid var(--negro); background:var(--negro); flex-shrink:0; }
+  .preview-factura { display:flex; align-items:center; gap:10px; background:var(--fondo); border:1px solid var(--borde); border-radius:10px; padding:8px; margin-top:8px; }
+  .talla-pill-btn { padding:8px 6px; border-radius:8px; border:1.5px solid var(--negro); background:var(--blanco); color:var(--negro); font-size:11.5px; font-weight:900; cursor:pointer; text-align:center; }
+  .talla-pill-btn.activa { background:var(--negro); color:var(--amarillo); border-color:var(--amarillo); }
+  .color-box { border:1.5px solid var(--borde); border-radius:12px; padding:10px; margin-top:10px; background:#FAFAFA; }
+  .color-box-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  .totales-panel { background:var(--negro); color:var(--blanco); padding:14px; border-radius:12px; margin-top:12px; }
+  .totales-linea { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+  .totales-final { font-size:18px; font-weight:900; color:var(--amarillo); border-top:1px solid rgba(255,255,255,.2); padding-top:8px; margin-top:6px; }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(11,11,13,.85); z-index:5000; padding:12px; overflow-y:auto; }
+  .modal-bg.abierto { display:block !important; }
+  .modal-box { background:var(--blanco); max-width:560px; margin:10px auto 30px; padding:16px; border-radius:16px; border:2px solid var(--negro); border-top:7px solid var(--amarillo); max-height:88vh; overflow-y:auto; }
+  #reader { width:100%; border-radius:10px; overflow:hidden; margin-top:8px; }
+  #ticket-impresion { display:none; }
+</style>
+</head>
+<body>
 
-function doGet(e) {
-  try {
-    return jsonOut(getAllData_());
-  } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
+<div id="login-screen">
+  <div class="login-card">
+    <h1>BELLOI<span>.SHOP</span></h1>
+    <p>Ingresa tu PIN</p>
+    <input type="password" id="input-pin" placeholder="1234" onkeyup="if(event.key==='Enter') verificarPin()">
+    <button class="btn btn-amarillo" onclick="verificarPin()">Entrar al Sistema</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="brand-title">BELLOI<span>.SHOP</span> CRM <span class="rol-tag" id="badge-usuario">Usuario</span></div>
+  <div class="tasas-pill">
+    <span class="pill-moneda" id="badge-cop">1 USD: $4.200 COP</span>
+    <span class="pill-moneda" id="badge-bcv">BCV $: Bs.--</span>
+    <span class="pill-moneda" id="badge-eur">BCV €: Bs.--</span>
+    <span class="pill-moneda" onclick="sincronizarTodo(true)">🔄</span>
+    <span class="pill-moneda" onclick="cerrarSesion()">🔒</span>
+  </div>
+</div>
+<div class="status-bar" id="status-bar">Sincronizando...</div>
+
+<div class="container">
+  <div id="sec-facturar" class="seccion activa">
+    <div class="pos-layout">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🧾 Catálogo POS</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-amarillo btn-sm" onclick="abrirEscanerCodigo()">📷 Escanear</button>
+              <button class="btn btn-outline btn-sm" onclick="abrirModalCliente()">+ Cliente</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label>Código / SKU</label><input type="text" id="inp-codigo-barra" onkeydown="if(event.key==='Enter'){ event.preventDefault(); buscarPorCodigoBarra(this.value); }"></div>
+            <div><label>Buscar</label><input type="text" id="buscar-pos" oninput="renderizarCatalogoPOS()"></div>
+          </div>
+          <div class="cats-bar" id="pos-categorias"></div>
+          <div class="cats-bar" id="pos-etiquetas"></div>
+          <div class="pos-grid" id="pos-grid-productos"></div>
+          <select id="sel-producto-factura" style="display:none;" onchange="actualizarSelectorVarianteFactura()"></select>
+          <div class="preview-factura">
+            <img id="img-ref-factura" class="thumb-prod" src="" alt="Ref" onerror="this.style.opacity='0.25'">
+            <div style="font-size:12px; flex:1;"><strong id="txt-ref-titulo">Toca un producto</strong><br><span id="txt-ref-stock" style="color:var(--gris);">Stock: --</span></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px; align-items:end;">
+            <div><label>Cantidad</label><input type="number" id="inp-cant-item" value="1" min="1"></div>
+            <button class="btn btn-negro" style="margin-top:0;" onclick="agregarItemFactura()">+ Añadir Ítem</button>
+          </div>
+        </div>
+      </div>
+      <div class="pos-cart-sticky">
+        <div class="card">
+          <div class="card-title">Detalle de Factura</div>
+          <label style="margin-top:0;">Cliente</label>
+          <select id="sel-cliente-factura"><option value="CLI-GEN">Cliente General</option></select>
+          <div id="lista-items-factura"><p style="font-size:12.5px; color:var(--gris);">Sin ítems.</p></div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div><label>Moneda de cobro</label><select id="moneda-cobro" onchange="recalcularFactura()"><option value="COP">COP ($)</option><option value="USD">Dólares (USD)</option><option value="VES">Bolívares (VES)</option><option value="NEQUI">Nequi (COP)</option></select></div>
+            <div><label>Método de pago</label><select id="metodo-pago"><option value="NEQUI">Nequi</option><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option><option value="PAGO_MOVIL">Pago Móvil</option><option value="ZELLE">Zelle</option></select></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Descuento (COP)</label><input type="number" id="valor-descuento" value="0" min="0" oninput="recalcularFactura()"></div>
+            <div><label>Modalidad</label><select id="modalidad-pago"><option value="Contado">Contado</option><option value="Abono">Abono</option><option value="Credito">Crédito</option></select></div>
+          </div>
+          <div class="totales-panel">
+            <div class="totales-linea"><span>Subtotal:</span><span id="fac-subtotal">$ 0 COP</span></div>
+            <div class="totales-linea totales-final"><span>COBRAR:</span><span id="fac-total-cobro">$ 0 COP</span></div>
+            <div class="totales-linea"><span>COP:</span><span id="fac-total-cop">$ 0 COP</span></div>
+            <div class="totales-linea"><span>USD:</span><span id="fac-total-usd">$0.00 USD</span></div>
+            <div class="totales-linea"><span>Bs. BCV:</span><span id="fac-total-bs">Bs. 0,00</span></div>
+            <div class="totales-linea"><span>Euro:</span><span id="fac-total-eur">€0,00 EUR</span></div>
+            <div class="totales-linea"><span>Bs. Euro:</span><span id="fac-total-bs-eur">Bs. 0,00</span></div>
+          </div>
+          <div class="grid-3">
+            <button class="btn btn-negro" onclick="guardarFactura(false)">💾 Guardar</button>
+            <button class="btn btn-amarillo" onclick="guardarFactura(true)">📲 WhatsApp</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Ticket</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-creditos" class="seccion">
+    <div class="card"><div class="card-title">⏳ Créditos</div><div id="lista-creditos"></div></div>
+    <div class="card"><div class="card-title">📜 Ventas</div><div id="lista-ventas-historial"></div></div>
+  </div>
+
+  <div id="sec-inventario" class="seccion">
+    <div class="valor-inv-banner solo-admin">
+      <div><small>COSTO</small><strong id="inv-total-costo">$ 0 COP</strong></div>
+      <div><small>VENTA</small><strong id="inv-total-venta">$ 0 COP</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📦 Inventario (<span id="conteo-inv">0</span>)</span><button class="btn btn-amarillo btn-sm solo-admin" onclick="abrirModalNuevoProducto()">+ Nuevo</button></div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <input type="text" id="buscar-inv" placeholder="Buscar producto o código..." onkeyup="renderizarInventario()">
+        <select id="filtro-hoja-inv" onchange="renderizarInventario()">
+          <option value="TODAS">Todas</option>
+          <option value="BASICA">BASICA</option>
+          <option value="TALLA UNICA">TALLA ÚNICA</option>
+          <option value="BASICA NIÑO">BASICA NIÑO</option>
+          <option value="PERSONALIZACION">PERSONALIZACION</option>
+          <option value="DISEÑO Y IMPRESION">DISEÑO Y IMPRESION</option>
+          <option value="GRABADO LASER">GRABADO LASER</option>
+          <option value="PRIVADO">PRIVADO (Solo Admin)</option>
+        </select>
+        <select id="filtro-etiqueta-inv" onchange="renderizarInventario()">
+          <option value="TODAS">Todas etiquetas</option>
+          <option value="DESTACADO">DESTACADO</option>
+          <option value="MAS_VENDIDO">MAS_VENDIDO</option>
+          <option value="NUEVO">NUEVO</option>
+        </select>
+      </div>
+      <div id="lista-inventario"></div>
+    </div>
+  </div>
+
+  <div id="sec-compras" class="seccion">
+    <div class="card"><div class="card-title">💸 Gastos</div><input type="number" id="gasto-monto"><input type="text" id="gasto-desc"><button class="btn btn-negro" onclick="guardarGasto()">Guardar</button></div>
+  </div>
+
+  <div id="sec-balance" class="seccion solo-admin">
+    <div class="kpi-grid">
+      <div class="kpi-box verde"><div class="kpi-label">Cobrado</div><div class="kpi-val" id="kpi-cobrado">$ 0 COP</div></div>
+      <div class="kpi-box amarillo"><div class="kpi-label">Por Cobrar</div><div class="kpi-val" id="kpi-por-cobrar">$ 0 COP</div></div>
+      <div class="kpi-box rojo"><div class="kpi-label">Egresos</div><div class="kpi-val" id="kpi-egresos">$ 0 COP</div></div>
+      <div class="kpi-box"><div class="kpi-label">Inventario</div><div class="kpi-val" id="kpi-valor-inv">$ 0 COP</div></div>
+    </div>
+    <div class="card"><div class="card-title">⚙️ Conexión</div><input type="text" id="cfg-script-url"><button class="btn btn-amarillo" onclick="guardarConfiguracion()">Guardar</button></div>
+    <div id="lista-clientes-crm"></div>
+  </div>
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn activo" onclick="cambiarTab('sec-facturar', this)">🧾 Facturar</button>
+  <button class="nav-btn" onclick="cambiarTab('sec-creditos', this)">⏳ Cobros</button>
+  <button class="nav-btn" onclick="cambiarTab('sec-inventario', this)">📦 Stock</button>
+  <button class="nav-btn" onclick="cambiarTab('sec-compras', this)">💸 Gastos</button>
+  <button class="nav-btn solo-admin" onclick="cambiarTab('sec-balance', this)">📊 Caja</button>
+</nav>
+
+<div id="modal-variante-pos" class="modal-bg">
+  <div class="modal-box">
+    <div class="card-title"><span id="var-pos-titulo">Seleccionar</span><button type="button" class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
+    <div class="preview-factura">
+      <img id="var-pos-img" class="thumb-prod" src="" alt="Ref">
+      <div style="font-size:12.5px; flex:1;"><strong id="var-pos-precio">$ 0 COP</strong><br><span id="var-pos-stock">Stock: --</span></div>
+    </div>
+    <div id="var-pos-colores-box"></div>
+    <div id="var-pos-tallas-box"></div>
+    <div class="grid-2" style="margin-top:10px; align-items:end;">
+      <div><label>Cantidad</label><input type="number" id="var-pos-cant" value="1" min="1"></div>
+      <div><label>Nota</label><input type="text" id="var-pos-nota"></div>
+    </div>
+    <button type="button" class="btn btn-amarillo" onclick="confirmarVariantePOS()">+ Agregar al Carrito</button>
+  </div>
+</div>
+
+<div id="modal-escaner" class="modal-bg"><div class="modal-box"><div id="reader"></div><button class="btn btn-outline" onclick="cerrarEscaner()">Cerrar</button></div></div>
+<div id="modal-cliente" class="modal-bg"><div class="modal-box"><input id="cli-nombre"><input id="cli-tel"><button class="btn btn-amarillo" onclick="crearCliente()">Guardar</button></div></div>
+
+<div id="modal-producto" class="modal-bg">
+  <div class="modal-box">
+    <div class="card-title"><span id="prod-modal-titulo">Producto</span><button type="button" class="btn btn-outline btn-sm" onclick="cerrarModales()">×</button></div>
+    <input type="hidden" id="prod-edit-uid">
+    <input type="hidden" id="prod-edit-fila">
+    <div class="grid-2">
+      <div>
+        <label>Categoría / Hoja</label>
+        <select id="prod-hoja" onchange="onCambiarHojaProducto()">
+          <option value="BASICA">BASICA</option>
+          <option value="TALLA UNICA">BASICA — TALLA ÚNICA</option>
+          <option value="BASICA NIÑO">BASICA NIÑO</option>
+          <option value="PERSONALIZACION">PERSONALIZACION</option>
+          <option value="DISEÑO Y IMPRESION">DISEÑO Y IMPRESION</option>
+          <option value="GRABADO LASER">GRABADO LASER</option>
+          <option value="PRIVADO">PRIVADO (Solo Admin)</option>
+        </select>
+      </div>
+      <div>
+        <label>Etiqueta</label>
+        <select id="prod-etiqueta">
+          <option value="">Ninguna</option>
+          <option value="DESTACADO">DESTACADO</option>
+          <option value="MAS_VENDIDO">MAS_VENDIDO</option>
+          <option value="NUEVO">NUEVO</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div><label>Código / SKU</label><input type="text" id="prod-codigo" placeholder="Opcional"></div>
+      <div><label>Nombre</label><input type="text" id="prod-nombre" placeholder="Ej: Franela básica / Tazas / Láser"></div>
+    </div>
+    <div class="grid-3">
+      <div><label>Costo base (COP)</label><input type="number" id="prod-costo" value="0" min="0"></div>
+      <div><label>Precio base (COP)</label><input type="number" id="prod-precio" value="0" min="0"></div>
+      <div><label>Stock total</label><input type="number" id="prod-stock" value="0" min="0" readonly></div>
+    </div>
+    <div class="card-title" style="margin-top:14px;">
+      <span>🎨 Colores y Cantidades / Tallas</span>
+      <button type="button" class="btn btn-negro btn-sm" onclick="agregarBloqueColor()">+ Agregar Color</button>
+    </div>
+    <div id="prod-colores-container"></div>
+    <button type="button" class="btn btn-amarillo" onclick="guardarProductoModal()">💾 Guardar Producto</button>
+  </div>
+</div>
+
+<div id="ticket-impresion"></div>
+
+<script>
+  const URL_APPS_SCRIPT_FIJA = "https://script.google.com/macros/s/AKfycbxsglJ52ntqH8pviyODtBAQxMt5J9rvx4bgUp8_i6UrSIkxC0nl9Pz07FsBecGqRQdB/exec";
+  const CACHE_DB_KEY = "belloi_crm_cache_cop_eur_v15";
+  const TALLAS_ADULTO = ["S", "M", "L", "XL", "XXL"];
+  const TALLAS_NINO = ["02-04", "06-08", "10-12", "14-16"];
+  const TALLAS_UNICA = ["TALLA ÚNICA"];
+
+  let SCRIPT_URL = URL_APPS_SCRIPT_FIJA;
+  localStorage.setItem("belloi_script_url", URL_APPS_SCRIPT_FIJA);
+  let tasaCOP = parseFloat(localStorage.getItem("tasa_cop_belloi")) || 4200;
+  let tasaBCV = parseFloat(localStorage.getItem("tasa_bcv_belloi")) || 926.36;
+  let tasaEUR = parseFloat(localStorage.getItem("tasa_eur_belloi")) || 1016.86;
+  let usuarioActual = { Nombre: "Lady (Admin)", Rol: "admin" };
+  let categoriaPOSActiva = "TODAS", etiquetaPOSActiva = "TODAS", modalVarProdIdx = -1, modalVarColorIdx = 0, modalVarTallaSel = "";
+  let db = { productos: [], clientes: [], ventas: [], gastos: [], usuarios: [{ Nombre: "Lady (Admin)", Rol: "admin", Pin: "1234", Activo: "SI" }] };
+  let itemsFactura = [], coloresDraft = [];
+
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+  const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const esAdmin = () => String(usuarioActual?.Rol || "admin").toLowerCase() === "admin";
+  const cfgEl = document.getElementById("cfg-script-url");
+  if (cfgEl) cfgEl.value = SCRIPT_URL;
+
+  function usaTallas(hoja) {
+    const h = String(hoja || "").toUpperCase();
+    return h === "BASICA" || h === "BASICA NIÑO" || h === "TALLA UNICA";
   }
-}
 
-function doPost(e) {
-  try {
-    const raw = (e && e.postData && e.postData.contents) || "{}";
-    const body = JSON.parse(raw);
-    const action = body.action || "";
-    if (action === "agregarProducto") return jsonOut(agregarProducto_(body.producto || {}));
-    if (action === "actualizarProducto") return jsonOut(actualizarProducto_(body.producto || {}));
-    if (action === "eliminarProducto") return jsonOut(eliminarProducto_(body.producto || {}));
-    if (action === "registrarVenta") return jsonOut(registrarVenta_(body.venta || {}));
-    if (action === "registrarGasto") return jsonOut(registrarGasto_(body.gasto || {}));
-    if (action === "guardarCliente") return jsonOut(guardarCliente_(body.cliente || {}));
-    return jsonOut({ ok: false, error: "Acción POST no soportada" });
-  } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
+  function esTallaUnicaTexto(texto) {
+    return /TALLA\s*[ÚU]NICA|T=\s*\(?[ÚU]NICA\)?/.test(String(texto || "").toUpperCase());
   }
-}
 
-function jsonOut(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function normalizarImg_(url) {
-  const s = String(url || "").trim();
-  if (!s || s.startsWith("data:image")) return "";
-  if (s.includes("drive.google.com/thumbnail")) return s;
-  const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w600" : s;
-}
-
-function num_(v) {
-  return Number(String(v ?? 0).replace(/[^0-9.-]/g, "")) || 0;
-}
-
-function obtenerCarpetaFotos_() {
-  if (CARPETA_FOTOS_ID) {
-    const carpeta = DriveApp.getFolderById(CARPETA_FOTOS_ID);
-    carpeta.getName();
-    return carpeta;
-  }
-  const it = DriveApp.getFoldersByName("Belloi_Fotos");
-  return it.hasNext() ? it.next() : DriveApp.createFolder("Belloi_Fotos");
-}
-
-function subirBase64Drive_(base64, mime, nombreBase) {
-  if (!base64) return "";
-  const limpio = String(base64).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
-  const bytes = Utilities.base64Decode(limpio);
-  const tipo = mime || "image/jpeg";
-  const ext = tipo.includes("png") ? "png" : (tipo.includes("webp") ? "webp" : "jpg");
-  const blob = Utilities.newBlob(bytes, tipo, (nombreBase || "foto") + "_" + Date.now() + "." + ext);
-
-  const carpeta = obtenerCarpetaFotos_();
-  const archivo = carpeta.createFile(blob);
-  try {
-    archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  } catch (e) {}
-  return "https://drive.google.com/thumbnail?id=" + archivo.getId() + "&sz=w600";
-}
-
-function prepararVariantesYPortada_(p) {
-  const nombreBase = String(p.nombre || "producto").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 30);
-  const vars = Array.isArray(p.coloresVariantes) ? p.coloresVariantes : [];
-
-  const variantesLimpias = vars.map((v, i) => {
-    let img = String(v.imagen || "").trim();
-    if (v.imagenBase64) {
-      img = subirBase64Drive_(v.imagenBase64, v.imagenMime, nombreBase + "_c" + i);
-    } else if (img.startsWith("data:image")) {
-      img = subirBase64Drive_(img, v.imagenMime, nombreBase + "_c" + i);
-    } else {
-      img = normalizarImg_(img);
-    }
-    return {
-      color: v.color || "Único",
-      imagen: img,
-      precio: num_(v.precio),
-      costo: num_(v.costo),
-      tallas: v.tallas || {},
-      stock: num_(v.stock)
-    };
+  document.getElementById("pos-grid-productos").addEventListener("click", e => {
+    const card = e.target.closest(".pos-card");
+    if (!card) return;
+    const idx = db.productos.findIndex(p => String(p.uid) === String(card.getAttribute("data-uid")));
+    if (idx < 0) return;
+    document.getElementById("sel-producto-factura").value = db.productos[idx].uid;
+    actualizarSelectorVarianteFactura();
+    abrirModalVariantePOS(idx);
   });
 
-  let portada = String(p.imagen || "").trim();
-  if (portada.startsWith("data:image")) {
-    portada = (variantesLimpias.find(x => x.imagen) || {}).imagen || subirBase64Drive_(portada, "image/jpeg", nombreBase);
-  } else {
-    portada = normalizarImg_(portada) || ((variantesLimpias.find(x => x.imagen) || {}).imagen || "");
+  document.getElementById("lista-inventario").addEventListener("click", e => {
+    const btnEdit = e.target.closest("[data-edit-uid]");
+    if (btnEdit) return abrirModalEditarProducto(btnEdit.getAttribute("data-edit-uid"));
+    const btnDel = e.target.closest("[data-del-uid]");
+    if (btnDel) return eliminarProductoInv(btnDel.getAttribute("data-del-uid"));
+  });
+
+  document.getElementById("var-pos-colores-box").addEventListener("click", e => {
+    const btn = e.target.closest("[data-color-idx]");
+    if (!btn) return;
+    modalVarColorIdx = Number(btn.getAttribute("data-color-idx")) || 0;
+    modalVarTallaSel = "";
+    renderModalVariantePOS();
+  });
+
+  document.getElementById("var-pos-tallas-box").addEventListener("click", e => {
+    const btn = e.target.closest("[data-talla]");
+    if (!btn) return;
+    modalVarTallaSel = btn.getAttribute("data-talla") || "TALLA ÚNICA";
+    renderModalVariantePOS();
+  });
+
+  function convertirUrlDrive(url) {
+    const s = String(url || "").trim();
+    if (!s || s.startsWith("data:image")) return s;
+    const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}=w400` : s;
   }
 
-  return { variantesLimpias, portada };
-}
+  function cargarCacheLocal() {
+    try { const p = JSON.parse(localStorage.getItem(CACHE_DB_KEY) || "null"); if (p && Array.isArray(p.productos)) db = { ...db, ...p }; } catch (e) {}
+    aplicarVisibilidadRol();
+    renderizarCatalogoPOS();
+    renderizarInventario();
+  }
 
-function getAllData_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const productos = [];
-  const porHoja = {};
+  function aplicarVisibilidadRol() {
+    document.body.classList.toggle("modo-asesor", !esAdmin());
+    const selHoja = document.getElementById("filtro-hoja-inv");
+    if (selHoja) {
+      const optPriv = Array.from(selHoja.options).find(o => o.value === "PRIVADO");
+      if (optPriv) optPriv.hidden = !esAdmin();
+      if (!esAdmin() && selHoja.value === "PRIVADO") selHoja.value = "TODAS";
+    }
+  }
 
-  HOJAS_CATALOGO.forEach(nombreHoja => {
-    const sh = ss.getSheetByName(nombreHoja);
-    if (!sh || sh.getLastRow() < 2) {
-      porHoja[nombreHoja] = [];
+  function mostrarEstado(txt, offline = false) {
+    const b = document.getElementById("status-bar");
+    if (!b) return;
+    b.innerText = txt; b.style.display = "block"; b.classList.toggle("offline", offline || !navigator.onLine);
+  }
+  function ocultarEstado() { const b = document.getElementById("status-bar"); if (b) b.style.display = "none"; }
+
+  function verificarPin() {
+    const pin = String(document.getElementById("input-pin").value || "").trim();
+    const u = db.usuarios.find(x => String(x.Pin).trim() === pin);
+    if (!u) return alert("PIN incorrecto.");
+    usuarioActual = { Nombre: u.Nombre, Rol: String(u.Rol || "admin").toLowerCase() };
+    setText("badge-usuario", `${usuarioActual.Nombre} (${usuarioActual.Rol})`);
+    document.getElementById("login-screen").style.display = "none";
+    iniciarApp();
+  }
+
+  function cerrarSesion() { document.getElementById("login-screen").style.display = "flex"; }
+  function guardarConfiguracion() { SCRIPT_URL = (document.getElementById("cfg-script-url")?.value || "").trim() || URL_APPS_SCRIPT_FIJA; localStorage.setItem("belloi_script_url", SCRIPT_URL); sincronizarTodo(true); }
+  function cambiarTab(id, btn) { document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa")); document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("activo")); document.getElementById(id)?.classList.add("activa"); if (btn) btn.classList.add("activo"); if (id === "sec-inventario") renderizarInventario(); }
+  function fmtCOP(n) { return "$ " + Math.round(parseFloat(n) || 0).toLocaleString("es-CO") + " COP"; }
+  function fmtUSD(cop) { return "$" + ((parseFloat(cop) || 0) / (tasaCOP || 4200)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USD"; }
+  function fmtEUR(cop) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "€" + (((parseFloat(cop) || 0) / p) / (tasaEUR || 1016.86)).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EUR"; }
+  function fmtBSDesdeCOP(cop, ref) { const p = (tasaCOP && tasaBCV) ? tasaCOP / tasaBCV : 4.53; return "Bs. " + (((parseFloat(cop) || 0) / p) * ((ref || tasaBCV) / (tasaBCV || 926.36))).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  async function iniciarApp() { cargarCacheLocal(); renderizarTodoDesdeDB(); await sincronizarTodo(true); }
+
+  function tallasPorHoja(hoja, nombre) {
+    const h = String(hoja || "").toUpperCase();
+    const txt = `${hoja || ""} ${nombre || ""}`.toUpperCase();
+    if (!usaTallas(hoja)) return ["ÚNICA"];
+    if (h === "TALLA UNICA" || esTallaUnicaTexto(txt)) return TALLAS_UNICA;
+    return /NINO|NIÑO/.test(txt) ? TALLAS_NINO : TALLAS_ADULTO;
+  }
+
+  function normalizarProductos(data) {
+    return (data.productos || data.inventario || []).map((p, idx) => {
+      let vars = Array.isArray(p.coloresVariantes) ? p.coloresVariantes : [];
+      if (!vars.length && typeof p.coloresVariantes === "string" && p.coloresVariantes.startsWith("[")) { try { vars = JSON.parse(p.coloresVariantes); } catch (e) {} }
+      const variantes = vars.map(v => {
+        const tallas = v.tallas && typeof v.tallas === "object" ? v.tallas : {};
+        const sumTallas = Object.values(tallas).reduce((a, b) => a + (Number(b) || 0), 0);
+        return { color: String(v.color || "Único"), imagen: String(v.imagen || p.imagen || ""), precio: Number(v.precio ?? p.precio) || 0, costo: Number(v.costo ?? p.costo) || 0, tallas, stock: sumTallas || Number(v.stock) || 0 };
+      });
+      const stockTotal = variantes.length ? variantes.reduce((a, v) => a + (Number(v.stock) || 0), 0) : (Number(p.stock) || 0);
+      const hoja = String(p.hoja || "GENERAL").toUpperCase();
+      const etiqueta = String(p.etiqueta || p.Etiqueta || p.badge || "").toUpperCase();
+      return { uid: String(p.uid || `${hoja}_${p.fila}_${idx}`), codigo: String(p.codigo || ""), hoja, fila: p.fila || 0, etiqueta, esPrivado: hoja === "PRIVADO", nombre: String(p.nombre || "Sin nombre"), detalle: p.detalle || "", costo: Number(p.costo) || 0, precio: Number(p.precio) || 0, imagen: String(p.imagen || ""), stock: stockTotal, variantes };
+    });
+  }
+
+  function productosVisiblesPorRol() {
+    return db.productos.filter(p => !(p.esPrivado || p.hoja === "PRIVADO") || esAdmin());
+  }
+
+  function obtenerListaTallasProducto(prod, v) {
+    const base = tallasPorHoja(prod?.hoja, `${prod?.nombre || ""} ${v?.color || ""}`);
+    if (v && v.tallas && Object.keys(v.tallas).length) {
+      const keys = Array.from(new Set([...base, ...Object.keys(v.tallas)]));
+      return keys.map(talla => ({ talla, stock: Number(v.tallas[talla]) || 0 }));
+    }
+    const ref = v ? Number(v.stock) || 0 : Number(prod?.stock) || 0;
+    return base.map(talla => ({ talla, stock: ref }));
+  }
+
+  function renderizarTodoDesdeDB() { aplicarVisibilidadRol(); poblarSelectores(); renderizarInventario(); renderizarBalance(); }
+
+  async function sincronizarTodo(limpiar = false) {
+    if (!navigator.onLine) return mostrarEstado("Sin conexión", true);
+    if (limpiar) localStorage.removeItem(CACHE_DB_KEY);
+    mostrarEstado("Sincronizando...", false);
+    try {
+      const r = await fetch(`${SCRIPT_URL}?action=getAll&t=${Date.now()}`, { redirect: "follow", cache: "no-store" });
+      const data = await r.json();
+      if (data.ok || data.status === "ok") {
+        db = { ...db, productos: normalizarProductos(data), clientes: data.clientes || [], ventas: data.ventas || [], gastos: data.gastos || [] };
+        localStorage.setItem(CACHE_DB_KEY, JSON.stringify(db));
+        renderizarTodoDesdeDB();
+        ocultarEstado();
+      } else mostrarEstado("Error servidor", true);
+    } catch (e) { mostrarEstado("Error al cargar: " + e.message, true); }
+  }
+
+  async function postScript(payload) {
+    mostrarEstado("Guardando...", false);
+    try {
+      const r = await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await r.json();
+    } catch (e) {
+      return { ok: false, error: e.message };
+    } finally {
+      ocultarEstado();
+    }
+  }
+
+  function poblarSelectores() {
+    const visibles = productosVisiblesPorRol();
+    setHtml("sel-cliente-factura", `<option value="CLI-GEN">Cliente General</option>` + db.clientes.map(c => `<option value="${c.ID_Cliente}">${c.Nombre}</option>`).join(""));
+    setHtml("sel-producto-factura", visibles.map(p => `<option value="${p.uid}">${p.nombre}</option>`).join(""));
+    renderizarCategoriasPOS(); renderizarEtiquetasPOS(); renderizarCatalogoPOS(); actualizarSelectorVarianteFactura();
+  }
+
+  function renderizarCategoriasPOS() {
+    const visibles = productosVisiblesPorRol();
+    const cats = Array.from(new Set(visibles.map(p => p.hoja || "GENERAL")));
+    setHtml("pos-categorias", [`<button type="button" class="cat-btn ${categoriaPOSActiva === 'TODAS' ? 'activa' : ''}" onclick="filtrarCategoriaPOS('TODAS')">TODAS (${visibles.length})</button>`].concat(cats.map(c => `<button type="button" class="cat-btn ${categoriaPOSActiva === c ? 'activa' : ''}" onclick="filtrarCategoriaPOS('${c.replace(/'/g, "\\'")}')">${c} (${visibles.filter(p => p.hoja === c).length})</button>`)).join(""));
+  }
+  function filtrarCategoriaPOS(c) { categoriaPOSActiva = c; renderizarCategoriasPOS(); renderizarCatalogoPOS(); }
+
+  function renderizarEtiquetasPOS() {
+    const etqs = ["TODAS", "DESTACADO", "MAS_VENDIDO", "NUEVO"];
+    setHtml("pos-etiquetas", etqs.map(e => `<button type="button" class="cat-btn ${etiquetaPOSActiva === e ? 'activa' : ''}" onclick="filtrarEtiquetaPOS('${e}')">${e === "TODAS" ? "ETIQUETAS" : e}</button>`).join(""));
+  }
+  function filtrarEtiquetaPOS(e) { etiquetaPOSActiva = e; renderizarEtiquetasPOS(); renderizarCatalogoPOS(); }
+
+  function renderizarCatalogoPOS() {
+    const q = (document.getElementById("buscar-pos")?.value || "").toLowerCase().trim();
+    const list = productosVisiblesPorRol().filter(p =>
+      (categoriaPOSActiva === "TODAS" || p.hoja === categoriaPOSActiva) &&
+      (etiquetaPOSActiva === "TODAS" || p.etiqueta === etiquetaPOSActiva) &&
+      (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q))
+    );
+    setHtml("pos-grid-productos", list.map(p => `<div class="pos-card" data-uid="${p.uid}"><img src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div class="pos-card-body">${p.etiqueta ? `<span class="badge-etq">${p.etiqueta}</span>` : ""}<div class="pos-card-title">${p.nombre}</div><div class="pos-card-stock">${p.hoja} • Stock: ${p.stock}</div><div class="pos-card-price">${fmtCOP(p.precio)}</div></div></div>`).join(""));
+  }
+
+  function abrirModalVariantePOS(idx) {
+    modalVarProdIdx = idx; modalVarColorIdx = 0; modalVarTallaSel = "";
+    setText("var-pos-titulo", db.productos[idx].nombre);
+    document.getElementById("var-pos-cant").value = Math.max(1, parseInt(document.getElementById("inp-cant-item")?.value, 10) || 1);
+    renderModalVariantePOS();
+    const m = document.getElementById("modal-variante-pos"); m.classList.add("abierto"); m.style.display = "block";
+  }
+
+  function renderModalVariantePOS() {
+    const prod = db.productos[modalVarProdIdx];
+    if (!prod) return;
+    const tieneVars = prod.variantes && prod.variantes.length > 0;
+    const v = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
+    const img = document.getElementById("var-pos-img"); if (img) img.src = convertirUrlDrive(v?.imagen || prod.imagen);
+    setText("var-pos-precio", fmtCOP(v ? v.precio : prod.precio));
+    setText("var-pos-stock", `Stock: ${v ? v.stock : prod.stock}`);
+    setHtml("var-pos-colores-box", tieneVars ? `<label>Color</label><div class="grid-tallas">${prod.variantes.map((x, i) => `<button type="button" class="talla-pill-btn ${i === modalVarColorIdx ? 'activa' : ''}" data-color-idx="${i}">${x.color}</button>`).join("")}</div>` : "");
+    if (!usaTallas(prod.hoja)) {
+      modalVarTallaSel = "ÚNICA";
+      setHtml("var-pos-tallas-box", "");
       return;
     }
+    const tallas = obtenerListaTallasProducto(prod, v);
+    if (!tallas.some(t => t.talla === modalVarTallaSel)) modalVarTallaSel = (tallas[0] && tallas[0].talla) || "TALLA ÚNICA";
+    setHtml("var-pos-tallas-box", `<label>Talla</label><div class="grid-tallas">${tallas.map(t => `<button type="button" class="talla-pill-btn ${t.talla === modalVarTallaSel ? 'activa' : ''}" data-talla="${t.talla}">${t.talla}<br><small>Disp: ${t.stock}</small></button>`).join("")}</div>`);
+  }
 
-    const lastCol = sh.getLastColumn();
-    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, lastCol).getValues();
-    const lista = [];
+  function confirmarVariantePOS() {
+    const prod = db.productos[modalVarProdIdx];
+    if (!prod) return;
+    const conTallas = usaTallas(prod.hoja);
+    const tieneVars = prod.variantes && prod.variantes.length > 0;
+    const v = tieneVars ? (prod.variantes[modalVarColorIdx] || prod.variantes[0]) : null;
+    const cantidad = Math.max(1, parseInt(document.getElementById("var-pos-cant")?.value, 10) || 1);
+    const talla = conTallas ? (modalVarTallaSel || "TALLA ÚNICA") : "ÚNICA";
+    const color = v ? v.color : (prod.detalle || "Único");
+    const detalle = conTallas ? `Color: ${color} • Talla ${talla}` : `Color: ${color} • Cantidad`;
+    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, color, varianteIndex: tieneVars ? modalVarColorIdx : -1, talla, nombre: prod.nombre, detalle, costo: v ? v.costo : prod.costo, precio: v ? v.precio : prod.precio, cantidad, esConceptoLibre: false });
+    renderizarItemsFactura();
+    cerrarModales();
+  }
 
-    rows.forEach((r, idx) => {
-      if (r.every(c => String(c ?? "").trim() === "")) return;
-      const fila = idx + 2;
-      let p = null;
+  function actualizarSelectorVarianteFactura() {
+    const prod = db.productos.find(p => String(p.uid) === String(document.getElementById("sel-producto-factura")?.value));
+    if (!prod) return;
+    const img = document.getElementById("img-ref-factura"); if (img) img.src = convertirUrlDrive(prod.imagen);
+    setText("txt-ref-titulo", `${prod.nombre} — ${fmtCOP(prod.precio)}`);
+    setText("txt-ref-stock", `Stock: ${prod.stock}`);
+  }
 
-      if (nombreHoja === "BASICA") {
-        const s = num_(r[2]), m = num_(r[3]), l = num_(r[4]), xl = num_(r[5]);
-        let vars = [];
-        try { vars = r[11] ? JSON.parse(r[11]) : []; } catch (e) {}
-        p = {
-          uid: "BASICA_" + fila, hoja: nombreHoja, categoria: nombreHoja, fila: fila,
-          codigo: "", nombre: String(r[0] || "").trim(), detalle: String(r[1] || "").trim(),
-          costo: num_(r[7]), precio: num_(r[8]), stock: s + m + l + xl,
-          tallas: { S: s, M: m, L: l, XL: xl },
-          imagen: normalizarImg_(r[9]), etiqueta: String(r[12] || "").trim().toUpperCase(),
-          coloresVariantes: Array.isArray(vars) ? vars : []
-        };
-      } else if (nombreHoja === "BASICA NIÑO") {
-        const t1 = num_(r[6]), t2 = num_(r[7]), t3 = num_(r[8]), t4 = num_(r[9]);
-        let vars = [];
-        try { vars = r[10] ? JSON.parse(r[10]) : []; } catch (e) {}
-        p = {
-          uid: "BASICA NIÑO_" + fila, hoja: nombreHoja, categoria: nombreHoja, fila: fila,
-          codigo: "", nombre: String(r[0] || "").trim(), detalle: String(r[1] || "").trim(),
-          costo: num_(r[3]), precio: num_(r[4]), stock: t1 + t2 + t3 + t4,
-          tallas: { "02-04": t1, "06-08": t2, "10-12": t3, "14-16": t4 },
-          imagen: normalizarImg_(r[5]), etiqueta: String(r[11] || "").trim().toUpperCase(),
-          coloresVariantes: Array.isArray(vars) ? vars : []
-        };
-      } else if (nombreHoja === "PERSONALIZACION") {
-        let vars = [];
-        try { vars = r[9] ? JSON.parse(r[9]) : []; } catch (e) {}
-        p = {
-          uid: "PERSONALIZACION_" + fila, hoja: nombreHoja, categoria: String(r[2] || nombreHoja).trim(), fila: fila,
-          codigo: "", nombre: String(r[0] || "").trim(), detalle: String(r[1] || "").trim(),
-          costo: num_(r[4]), precio: num_(r[5]), stock: num_(r[3]),
-          imagen: normalizarImg_(r[6]), etiqueta: String(r[8] || "").trim().toUpperCase(),
-          coloresVariantes: Array.isArray(vars) ? vars : []
-        };
-      } else if (nombreHoja === "DISEÑO Y IMPRESION") {
-        p = {
-          uid: "DISEÑO Y IMPRESION_" + fila, hoja: nombreHoja, categoria: nombreHoja, fila: fila,
-          codigo: "", nombre: String(r[0] || "").trim(), detalle: String(r[2] || r[1] || "").trim(),
-          costo: num_(r[3]), precio: num_(r[4]), stock: 0,
-          imagen: normalizarImg_(r[5]), etiqueta: "", coloresVariantes: []
-        };
-      } else if (nombreHoja === "GRABADO LASER") {
-        p = {
-          uid: "GRABADO LASER_" + fila, hoja: nombreHoja, categoria: String(r[1] || nombreHoja).trim(), fila: fila,
-          codigo: "", nombre: String(r[0] || "").trim(), detalle: String(r[2] || "").trim(),
-          costo: num_(r[3]), precio: num_(r[4]), stock: num_(r[5]),
-          imagen: normalizarImg_(r[6]), etiqueta: "", coloresVariantes: []
-        };
-      } else if (nombreHoja === "PRIVADO") {
-        p = {
-          uid: "PRIVADO_" + fila, hoja: nombreHoja, categoria: nombreHoja, fila: fila,
-          codigo: "", nombre: String(r[0] || "").trim(), detalle: String(r[1] || "").trim(),
-          costo: num_(r[4]), precio: num_(r[3]), stock: num_(r[2]),
-          imagen: normalizarImg_(r[5]), etiqueta: "", coloresVariantes: []
-        };
-      } else if (nombreHoja === "TALLA UNICA") {
-        let vars = [];
-        try { vars = r[7] ? JSON.parse(r[7]) : []; } catch (e) {}
-        p = {
-          uid: "TALLA UNICA_" + fila, hoja: nombreHoja, categoria: nombreHoja, fila: fila,
-          codigo: String(r[0] || "").trim(), nombre: String(r[1] || "").trim(), detalle: String(r[2] || "").trim(),
-          costo: num_(r[3]), precio: num_(r[4]), stock: num_(r[5]),
-          imagen: normalizarImg_(r[6]), etiqueta: "", coloresVariantes: Array.isArray(vars) ? vars : []
-        };
+  function agregarItemFactura() {
+    const prod = db.productos.find(p => String(p.uid) === String(document.getElementById("sel-producto-factura")?.value));
+    if (!prod) return;
+    const cantidad = Math.max(1, parseInt(document.getElementById("inp-cant-item")?.value, 10) || 1);
+    const detalle = usaTallas(prod.hoja) ? tallasPorHoja(prod.hoja, prod.nombre)[0] : "ÚNICA";
+    itemsFactura.push({ uid: prod.uid, hoja: prod.hoja, fila: prod.fila, nombre: prod.nombre, detalle, costo: prod.costo, precio: prod.precio, cantidad, esConceptoLibre: false });
+    renderizarItemsFactura();
+  }
+
+  function eliminarItemFactura(i) { itemsFactura.splice(i, 1); renderizarItemsFactura(); }
+  function renderizarItemsFactura() {
+    setHtml("lista-items-factura", itemsFactura.length ? itemsFactura.map((it, i) => `<div class="item-row"><div class="item-left"><div><strong>${it.nombre}</strong> x${it.cantidad}<br><small>${it.detalle}</small></div></div><div class="item-actions"><strong>${fmtCOP(it.precio * it.cantidad)}</strong> <button class="btn btn-outline btn-sm" onclick="eliminarItemFactura(${i})">X</button></div></div>`).join("") : `<p style="font-size:12.5px; color:var(--gris);">Sin ítems.</p>`);
+    recalcularFactura();
+  }
+
+  function recalcularFactura() {
+    const sub = itemsFactura.reduce((s, it) => s + it.precio * it.cantidad, 0);
+    const dVal = parseFloat(document.getElementById("valor-descuento")?.value) || 0;
+    const total = Math.max(0, sub - Math.min(sub, dVal));
+    const moneda = document.getElementById("moneda-cobro")?.value || "COP";
+    const totalCobro = moneda === "USD" ? fmtUSD(total) : moneda === "VES" ? fmtBSDesdeCOP(total, tasaBCV) : fmtCOP(total);
+    setText("fac-subtotal", fmtCOP(sub));
+    setText("fac-total-cobro", totalCobro);
+    setText("fac-total-cop", fmtCOP(total));
+    setText("fac-total-usd", fmtUSD(total));
+    setText("fac-total-bs", fmtBSDesdeCOP(total, tasaBCV));
+    setText("fac-total-eur", fmtEUR(total));
+    setText("fac-total-bs-eur", fmtBSDesdeCOP(total, tasaEUR));
+    return { sub, total, moneda, totalCobro };
+  }
+
+  async function guardarFactura(enviarWA = false) {
+    if (!itemsFactura.length) return;
+    const c = recalcularFactura();
+    const metodoPago = document.getElementById("metodo-pago")?.value || "NEQUI";
+    const res = await postScript({ action: "registrarVenta", venta: { items: itemsFactura, totalCOP: c.total, moneda: c.moneda, metodoPago, modalidad: document.getElementById("modalidad-pago")?.value || "Contado" } });
+    if (res && (res.ok || res.status === "ok")) {
+      if (enviarWA) window.open(`https://wa.me/?text=${encodeURIComponent(`Factura ${c.totalCobro} (${metodoPago})`)}`, "_blank");
+      itemsFactura = []; renderizarItemsFactura(); await sincronizarTodo(true);
+    }
+  }
+
+  function renderizarInventario() {
+    const q = (document.getElementById("buscar-inv")?.value || "").toLowerCase().trim();
+    const fHoja = document.getElementById("filtro-hoja-inv")?.value || "TODAS";
+    const fEtq = document.getElementById("filtro-etiqueta-inv")?.value || "TODAS";
+    const list = productosVisiblesPorRol().filter(p =>
+      (fHoja === "TODAS" || p.hoja === fHoja) &&
+      (fEtq === "TODAS" || p.etiqueta === fEtq) &&
+      (!q || p.nombre.toLowerCase().includes(q) || String(p.codigo || "").toLowerCase().includes(q))
+    );
+    setText("conteo-inv", list.length);
+    setHtml("lista-inventario", list.map(p => {
+      const varsTxt = (p.variantes && p.variantes.length) ? " • " + p.variantes.map(v => `${v.color} (${v.stock})`).join(", ") : "";
+      const etqHtml = p.etiqueta ? `<span class="badge-etq">${p.etiqueta}</span>` : "";
+      return `<div class="item-row"><div class="item-left"><img class="thumb-prod" src="${convertirUrlDrive(p.imagen)}" alt="${p.nombre}" onerror="this.style.opacity='0.25'"><div>${etqHtml}<strong>${p.nombre}</strong><br><small>${p.hoja} • Stock: ${p.stock}${varsTxt}</small></div></div><div class="item-actions"><strong>${fmtCOP(p.precio)}</strong><button type="button" class="btn btn-outline btn-sm solo-admin" data-edit-uid="${p.uid}">Editar</button><button type="button" class="btn btn-rojo btn-sm solo-admin" data-del-uid="${p.uid}">×</button></div></div>`;
+    }).join(""));
+    const costoInv = list.reduce((s, p) => s + (p.stock || 0) * (p.costo || 0), 0);
+    const ventaInv = list.reduce((s, p) => s + (p.stock || 0) * (p.precio || 0), 0);
+    setText("inv-total-costo", fmtCOP(costoInv)); setText("inv-total-venta", fmtCOP(ventaInv)); setText("kpi-valor-inv", fmtCOP(costoInv));
+  }
+
+  function crearBloqueColorVacio(hoja, nombre, costo, precio, imagen) {
+    const tallasBase = tallasPorHoja(hoja, nombre);
+    const tallas = {};
+    tallasBase.forEach(t => { tallas[t] = 0; });
+    return { color: "", imagen: imagen || "", imagenBase64: "", imagenMime: "", costo: costo || 0, precio: precio || 0, tallas };
+  }
+
+  function cargarFotoColorArchivo(ci, input) {
+    const file = input?.files?.[0];
+    if (!file || !coloresDraft[ci]) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 500;
+        const escala = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * escala);
+        canvas.height = Math.round(img.height * escala);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+        coloresDraft[ci].imagen = dataUrl;
+        coloresDraft[ci].imagenBase64 = dataUrl.split(",")[1] || "";
+        coloresDraft[ci].imagenMime = "image/jpeg";
+        renderBloquesColores();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderBloquesColores() {
+    const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const nombre = document.getElementById("prod-nombre")?.value || "";
+    const conTallas = usaTallas(hoja);
+    let totalStock = 0;
+
+    const html = coloresDraft.map((c, ci) => {
+      const baseTallas = tallasPorHoja(hoja, `${nombre} ${c.color || ""}`);
+      const esUnica = baseTallas.length === 1 && baseTallas[0] === "TALLA ÚNICA";
+      const keys = conTallas ? (esUnica ? ["TALLA ÚNICA"] : Array.from(new Set([...baseTallas, ...Object.keys(c.tallas || {}).filter(k => k !== "ÚNICA")]))) : ["ÚNICA"];
+      const colorSum = conTallas
+        ? keys.reduce((a, t) => a + (Number(c.tallas?.[t]) || 0), 0)
+        : (Number(c.tallas?.["ÚNICA"] ?? c.stock ?? Object.values(c.tallas || {})[0]) || 0);
+      totalStock += colorSum;
+
+      return `
+        <div class="color-box">
+          <div class="color-box-head">
+            <img class="thumb-prod" src="${convertirUrlDrive(c.imagen)}" alt="Color" onerror="this.style.opacity='0.25'">
+            <div style="flex:1;"><label style="margin-top:0;">Color</label><input type="text" value="${c.color || ""}" placeholder="Ej: Negro, Blanco, Único" oninput="coloresDraft[${ci}].color=this.value"></div>
+            ${coloresDraft.length > 1 ? `<button type="button" class="btn btn-rojo btn-sm" onclick="eliminarBloqueColor(${ci})">×</button>` : ""}
+          </div>
+          <div class="grid-3">
+            <div><label>Costo</label><input type="number" value="${c.costo || 0}" min="0" oninput="coloresDraft[${ci}].costo=Number(this.value)||0"></div>
+            <div><label>Precio</label><input type="number" value="${c.precio || 0}" min="0" oninput="coloresDraft[${ci}].precio=Number(this.value)||0"></div>
+            <div>
+              <label>Foto color (URL o archivo)</label>
+              <input type="text" value="${c.imagen || ""}" placeholder="https://..." oninput="coloresDraft[${ci}].imagen=this.value; coloresDraft[${ci}].imagenBase64=''; renderBloquesColores()">
+              <input type="file" accept="image/*" style="margin-top:6px;" onchange="cargarFotoColorArchivo(${ci}, this)">
+            </div>
+          </div>
+          ${conTallas ? `
+            <label>Cantidades por talla (Subtotal: ${colorSum})</label>
+            <div class="grid-tallas">
+              ${keys.map(t => `<div><small style="font-weight:800;">${t}</small><input type="number" min="0" value="${Number(c.tallas?.[t]) || 0}" oninput="setTallaStock(${ci},'${t}',this.value)"></div>`).join("")}
+            </div>
+          ` : `
+            <label>Cantidad / Stock disponible</label>
+            <input type="number" min="0" value="${colorSum}" oninput="setTallaStock(${ci},'ÚNICA',this.value)">
+          `}
+        </div>
+      `;
+    }).join("");
+
+    setHtml("prod-colores-container", html);
+    const stockInp = document.getElementById("prod-stock");
+    if (stockInp) stockInp.value = totalStock;
+  }
+
+  function setTallaStock(ci, talla, val) {
+    if (!coloresDraft[ci].tallas) coloresDraft[ci].tallas = {};
+    coloresDraft[ci].tallas[talla] = Math.max(0, parseInt(val, 10) || 0);
+    const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const nombre = document.getElementById("prod-nombre")?.value || "";
+    const conTallas = usaTallas(hoja);
+    const total = coloresDraft.reduce((s, c) => {
+      if (!conTallas) return s + (Number(c.tallas?.["ÚNICA"]) || 0);
+      const baseTallas = tallasPorHoja(hoja, `${nombre} ${c.color || ""}`);
+      const keys = baseTallas.length === 1 && baseTallas[0] === "TALLA ÚNICA" ? ["TALLA ÚNICA"] : Array.from(new Set([...baseTallas, ...Object.keys(c.tallas || {}).filter(k => k !== "ÚNICA")]));
+      return s + keys.reduce((a, t) => a + (Number(c.tallas?.[t]) || 0), 0);
+    }, 0);
+    const stockInp = document.getElementById("prod-stock");
+    if (stockInp) stockInp.value = total;
+  }
+
+  function agregarBloqueColor() {
+    const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const nombre = document.getElementById("prod-nombre")?.value || "";
+    const costo = Number(document.getElementById("prod-costo")?.value) || 0;
+    const precio = Number(document.getElementById("prod-precio")?.value) || 0;
+    coloresDraft.push(crearBloqueColorVacio(hoja, nombre, costo, precio, ""));
+    renderBloquesColores();
+  }
+
+  function eliminarBloqueColor(ci) { coloresDraft.splice(ci, 1); renderBloquesColores(); }
+
+  function onCambiarHojaProducto() {
+    const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const nombre = document.getElementById("prod-nombre")?.value || "";
+    const conTallas = usaTallas(hoja);
+    coloresDraft = coloresDraft.map(c => {
+      if (!conTallas) {
+        const cant = Number(c.tallas?.["ÚNICA"] ?? Object.values(c.tallas || {}).reduce((a, b) => a + (Number(b) || 0), 0) ?? c.stock) || 0;
+        return { ...c, tallas: { "ÚNICA": cant } };
       }
-
-      if (p && (p.nombre || p.codigo)) {
-        productos.push(p);
-        lista.push(p);
-      }
+      const base = tallasPorHoja(hoja, `${nombre} ${c.color || ""}`);
+      const next = {};
+      base.forEach(t => { next[t] = Number(c.tallas?.[t] ?? c.tallas?.["ÚNICA"]) || 0; });
+      return { ...c, tallas: next };
     });
-
-    porHoja[nombreHoja] = lista;
-  });
-
-  return { ok: true, productos, porHoja, clientes: [], ventas: [], gastos: [] };
-}
-
-function agregarProducto_(p) {
-  const hoja = HOJAS_CATALOGO.includes(p.hoja) ? p.hoja : "BASICA";
-  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(hoja);
-  if (!sh) return { ok: false, error: "Hoja no encontrada: " + hoja };
-
-  const { variantesLimpias, portada } = prepararVariantesYPortada_(p);
-
-  if (hoja === "BASICA") {
-    sh.appendRow([p.nombre || "", p.detalle || "", num_(p.stock), 0, 0, 0, "S-M-L-XL", num_(p.costo), num_(p.precio), portada, "", JSON.stringify(variantesLimpias), p.etiqueta || "", ""]);
-  } else if (hoja === "BASICA NIÑO") {
-    const t = (variantesLimpias[0] && variantesLimpias[0].tallas) || {};
-    sh.appendRow([p.nombre || "", p.detalle || "", "02-04/14-16", num_(p.costo), num_(p.precio), portada, num_(t["02-04"]), num_(t["06-08"]), num_(t["10-12"]), num_(t["14-16"]), JSON.stringify(variantesLimpias), p.etiqueta || ""]);
-  } else if (hoja === "PERSONALIZACION") {
-    sh.appendRow([p.nombre || "", p.detalle || "Sublimacion", p.categoria || "PERSONALIZACION", num_(p.stock), num_(p.costo), num_(p.precio), portada, "", p.etiqueta || "", JSON.stringify(variantesLimpias), ""]);
-  } else {
-    sh.appendRow([p.codigo || "", p.nombre || "", p.detalle || "", num_(p.costo), num_(p.precio), num_(p.stock), portada, JSON.stringify(variantesLimpias)]);
+    renderBloquesColores();
   }
-  return { ok: true, imagen: portada };
-}
 
-function actualizarProducto_(p) {
-  const hoja = HOJAS_CATALOGO.includes(p.hoja) ? p.hoja : "BASICA";
-  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(hoja);
-  const fila = num_(p.fila);
-  if (!sh || fila < 2 || fila > sh.getLastRow()) return agregarProducto_(p);
-  const { variantesLimpias, portada } = prepararVariantesYPortada_(p);
-  if (hoja === "BASICA") {
-    sh.getRange(fila, 1).setValue(p.nombre || "");
-    sh.getRange(fila, 8, 1, 2).setValues([[num_(p.costo), num_(p.precio)]]);
-    if (portada) sh.getRange(fila, 10).setValue(portada);
-    sh.getRange(fila, 12).setValue(JSON.stringify(variantesLimpias));
-    sh.getRange(fila, 13).setValue(p.etiqueta || "");
-  } else if (hoja === "BASICA NIÑO") {
-    const t = (variantesLimpias[0] && variantesLimpias[0].tallas) || {};
-    sh.getRange(fila, 1, 1, 2).setValues([[p.nombre || "", p.detalle || ""]]);
-    sh.getRange(fila, 4, 1, 2).setValues([[num_(p.costo), num_(p.precio)]]);
-    if (portada) sh.getRange(fila, 6).setValue(portada);
-    sh.getRange(fila, 7, 1, 4).setValues([[num_(t["02-04"]), num_(t["06-08"]), num_(t["10-12"]), num_(t["14-16"])]]);
-    sh.getRange(fila, 11).setValue(JSON.stringify(variantesLimpias));
-    sh.getRange(fila, 12).setValue(p.etiqueta || "");
-  } else if (hoja === "PERSONALIZACION") {
-    sh.getRange(fila, 1).setValue(p.nombre || "");
-    sh.getRange(fila, 4, 1, 3).setValues([[num_(p.stock), num_(p.costo), num_(p.precio)]]);
-    if (portada) sh.getRange(fila, 7).setValue(portada);
-    sh.getRange(fila, 9).setValue(p.etiqueta || "");
-    sh.getRange(fila, 10).setValue(JSON.stringify(variantesLimpias));
-  } else if (hoja === "DISEÑO Y IMPRESION") {
-    sh.getRange(fila, 1).setValue(p.nombre || "");
-    sh.getRange(fila, 4, 1, 2).setValues([[num_(p.costo), num_(p.precio)]]);
-    if (portada) sh.getRange(fila, 6).setValue(portada);
-  } else if (hoja === "GRABADO LASER") {
-    sh.getRange(fila, 1).setValue(p.nombre || "");
-    sh.getRange(fila, 4, 1, 4).setValues([[num_(p.costo), num_(p.precio), num_(p.stock), portada || ""]]);
-  } else if (hoja === "PRIVADO") {
-    sh.getRange(fila, 1, 1, 5).setValues([[p.nombre || "", p.detalle || "", num_(p.stock), num_(p.precio), num_(p.costo)]]);
-    if (portada) sh.getRange(fila, 6).setValue(portada);
-  } else if (hoja === "TALLA UNICA") {
-    sh.getRange(fila, 1, 1, 6).setValues([[p.codigo || "", p.nombre || "", p.detalle || "", num_(p.costo), num_(p.precio), num_(p.stock)]]);
-    if (portada) sh.getRange(fila, 7).setValue(portada);
-    sh.getRange(fila, 8).setValue(JSON.stringify(variantesLimpias));
+  function abrirModalNuevoProducto() {
+    setText("prod-modal-titulo", "Nuevo Producto");
+    document.getElementById("prod-edit-uid").value = "";
+    document.getElementById("prod-edit-fila").value = "";
+    document.getElementById("prod-hoja").value = "BASICA";
+    document.getElementById("prod-etiqueta").value = "";
+    document.getElementById("prod-codigo").value = "";
+    document.getElementById("prod-nombre").value = "";
+    document.getElementById("prod-costo").value = "0";
+    document.getElementById("prod-precio").value = "0";
+    coloresDraft = [crearBloqueColorVacio("BASICA", "", 0, 0, "")];
+    renderBloquesColores();
+    const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block";
   }
-  return { ok: true, imagen: portada };
-}
 
-function eliminarProducto_(p) {
-  const hoja = HOJAS_CATALOGO.includes(p.hoja) ? p.hoja : "BASICA";
-  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(hoja);
-  const fila = num_(p.fila);
-  if (sh && fila >= 2 && fila <= sh.getLastRow()) sh.deleteRow(fila);
-  return { ok: true };
-}
+  function abrirModalEditarProducto(uid) {
+    const p = db.productos.find(x => String(x.uid) === String(uid));
+    if (!p) return;
+    setText("prod-modal-titulo", "Editar Producto");
+    document.getElementById("prod-edit-uid").value = p.uid;
+    document.getElementById("prod-edit-fila").value = p.fila || "";
+    const detectaUnica = esTallaUnicaTexto(`${p.nombre || ""} ${p.detalle || ""} ${(p.variantes || []).map(v => v.color).join(" ")}`);
+    const hojaSel = detectaUnica && (p.hoja === "BASICA" || p.hoja === "TALLA UNICA") ? "TALLA UNICA" : (p.hoja || "BASICA");
+    document.getElementById("prod-hoja").value = hojaSel;
+    document.getElementById("prod-etiqueta").value = p.etiqueta || "";
+    document.getElementById("prod-codigo").value = p.codigo || "";
+    document.getElementById("prod-nombre").value = p.nombre || "";
+    document.getElementById("prod-costo").value = p.costo || 0;
+    document.getElementById("prod-precio").value = p.precio || 0;
+    const conTallas = usaTallas(hojaSel);
+    if (p.variantes && p.variantes.length) {
+      coloresDraft = p.variantes.map(v => {
+        let tallasObj = { ...(v.tallas || {}) };
+        if (!conTallas) {
+          const cant = Number(tallasObj["ÚNICA"] ?? v.stock ?? Object.values(tallasObj).reduce((a, b) => a + (Number(b) || 0), 0)) || 0;
+          tallasObj = { "ÚNICA": cant };
+        } else if (detectaUnica) {
+          const cant = Number(tallasObj["TALLA ÚNICA"] ?? v.stock ?? Object.values(tallasObj).reduce((a, b) => a + (Number(b) || 0), 0)) || 0;
+          tallasObj = { "TALLA ÚNICA": cant };
+        }
+        return { color: v.color || "", imagen: v.imagen || p.imagen || "", imagenBase64: "", imagenMime: "", costo: v.costo ?? p.costo ?? 0, precio: v.precio ?? p.precio ?? 0, tallas: tallasObj };
+      });
+    } else {
+      if (!conTallas) {
+        coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: { "ÚNICA": Number(p.stock) || 0 } }];
+      } else if (detectaUnica) {
+        coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: { "TALLA ÚNICA": Number(p.stock) || 0 } }];
+      } else {
+        const base = tallasPorHoja(hojaSel, p.nombre);
+        const tObj = {}; base.forEach(t => { tObj[t] = 0; });
+        if (base[1]) tObj[base[1]] = Number(p.stock) || 0;
+        coloresDraft = [{ color: p.detalle || "Único", imagen: p.imagen || "", imagenBase64: "", imagenMime: "", costo: p.costo || 0, precio: p.precio || 0, tallas: tObj }];
+      }
+    }
+    renderBloquesColores();
+    const m = document.getElementById("modal-producto"); m?.classList.add("abierto"); if (m) m.style.display = "block";
+  }
 
-function registrarVenta_(v) {
-  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName("VENTAS");
-  if (sh) sh.appendRow(["FAC-" + Date.now(), new Date(), v.idCliente || "CLI-GEN", v.clienteNombre || "Cliente Contado", JSON.stringify(v.items || []), num_(v.subtotalCOP), num_(v.descuentoCOP), num_(v.totalCOP), v.modalidad || "Contado", num_(v.abonadoCOP), num_(v.saldoCOP), num_(v.tasaBCV), num_(v.tasaCOP), v.estado || "Pagado", num_(v.costoTotalCOP), num_(v.gananciaCOP)]);
-  return { ok: true };
-}
+  async function guardarProductoModal() {
+    const uid = (document.getElementById("prod-edit-uid")?.value || "").trim();
+    const fila = Number(document.getElementById("prod-edit-fila")?.value) || 0;
+    const hoja = document.getElementById("prod-hoja")?.value || "BASICA";
+    const hojaEnvio = hoja === "TALLA UNICA" ? "BASICA" : hoja;
+    const conTallas = usaTallas(hoja);
+    const etiqueta = (document.getElementById("prod-etiqueta")?.value || "").trim();
+    const nombre = (document.getElementById("prod-nombre")?.value || "").trim();
+    if (!nombre) return alert("Escribe el nombre del producto.");
+    const costoBase = Number(document.getElementById("prod-costo")?.value) || 0;
+    const precioBase = Number(document.getElementById("prod-precio")?.value) || 0;
 
-function registrarGasto_(g) {
-  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName("GASTOS");
-  if (sh) sh.appendRow(["GAS-" + Date.now(), new Date(), g.categoria || "General", g.descripcion || "", num_(g.montoCOP), g.moneda || "COP", num_(g.montoOriginal || g.montoCOP)]);
-  return { ok: true };
-}
+    const coloresVariantes = coloresDraft.map(c => {
+      const base = tallasPorHoja(hoja, `${nombre} ${c.color || ""}`);
+      const esUnica = base.length === 1 && base[0] === "TALLA ÚNICA";
+      let tallasObj;
+      if (!conTallas) {
+        tallasObj = { "ÚNICA": Math.max(0, Number(c.tallas?.["ÚNICA"] ?? Object.values(c.tallas || {})[0]) || 0) };
+      } else if (esUnica) {
+        tallasObj = { "TALLA ÚNICA": Math.max(0, Number(c.tallas?.["TALLA ÚNICA"] ?? Object.values(c.tallas || {})[0]) || 0) };
+      } else {
+        tallasObj = c.tallas || {};
+      }
+      const stockColor = Object.values(tallasObj).reduce((a, b) => a + (Number(b) || 0), 0);
+      return { color: (c.color || "Único").trim(), imagen: (c.imagen || "").trim(), imagenBase64: c.imagenBase64 || "", imagenMime: c.imagenMime || "", costo: Number(c.costo) || costoBase, precio: Number(c.precio) || precioBase, tallas: tallasObj, stock: stockColor };
+    });
+    const stockTotal = coloresVariantes.reduce((s, v) => s + (Number(v.stock) || 0), 0);
+    const imagenPrincipal = coloresVariantes.find(v => v.imagen)?.imagen || "";
 
-function guardarCliente_(c) {
-  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName("CLIENTES");
-  if (sh) sh.appendRow(["CLI-" + Date.now(), c.nombre || "", c.telefono || "", c.ciudad || "", c.notas || "", 0, 0]);
-  return { ok: true };
-}
+    const producto = {
+      uid, fila, hoja: hojaEnvio, etiqueta, esPrivado: hojaEnvio === "PRIVADO",
+      codigo: (document.getElementById("prod-codigo")?.value || "").trim(),
+      nombre, detalle: coloresVariantes.map(v => v.color).join(", "),
+      costo: costoBase, precio: precioBase, stock: stockTotal, imagen: imagenPrincipal, coloresVariantes
+    };
 
-function diagnosticoSistema() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const carpeta = obtenerCarpetaFotos_();
-  const faltantes = HOJAS_CATALOGO.filter(h => !ss.getSheetByName(h));
-  Logger.log("Hoja OK: " + ss.getName());
-  Logger.log("Carpeta OK: " + carpeta.getName() + " (" + carpeta.getId() + ")");
-  Logger.log("Hojas faltantes: " + (faltantes.length ? faltantes.join(", ") : "Ninguna"));
-}
+    const action = uid ? "actualizarProducto" : "agregarProducto";
+    const res = await postScript({ action, producto });
+    if (res && (res.ok || res.status === "ok")) {
+      cerrarModales();
+      await sincronizarTodo(true);
+    } else {
+      alert("No se pudo guardar en Sheets: " + (res?.error || "revisa el Apps Script"));
+    }
+  }
+
+  async function eliminarProductoInv(uid) {
+    const p = db.productos.find(x => String(x.uid) === String(uid));
+    if (!p || !confirm(`¿Eliminar "${p.nombre}"?`)) return;
+    const res = await postScript({ action: "eliminarProducto", producto: { uid: p.uid, hoja: p.hoja, fila: p.fila } });
+    if (res && (res.ok || res.status === "ok")) await sincronizarTodo(true);
+    else alert("No se pudo eliminar: " + (res?.error || "revisa el Apps Script"));
+  }
+
+  function renderizarBalance() {
+    setText("kpi-cobrado", fmtCOP(db.ventas.reduce((s, v) => s + (parseFloat(v.Abonado_COP) || 0), 0)));
+    setText("kpi-por-cobrar", fmtCOP(db.ventas.reduce((s, v) => s + (parseFloat(v.Saldo_COP) || 0), 0)));
+    setText("kpi-egresos", fmtCOP(db.gastos.reduce((s, g) => s + (parseFloat(g.Monto_COP) || 0), 0)));
+  }
+
+  async function guardarGasto() { await postScript({ action: "registrarGasto", gasto: { montoCOP: Number(document.getElementById("gasto-monto")?.value) || 0, descripcion: document.getElementById("gasto-desc")?.value || "" } }); await sincronizarTodo(true); }
+  function abrirModalCliente() { const m = document.getElementById("modal-cliente"); m?.classList.add("abierto"); if (m) m.style.display = "block"; }
+  async function crearCliente() { await postScript({ action: "guardarCliente", cliente: { nombre: document.getElementById("cli-nombre")?.value || "", telefono: document.getElementById("cli-tel")?.value || "" } }); cerrarModales(); await sincronizarTodo(true); }
+  function abrirEscanerCodigo() { const m = document.getElementById("modal-escaner"); m?.classList.add("abierto"); if (m) m.style.display = "block"; }
+  function cerrarEscaner() { const m = document.getElementById("modal-escaner"); m?.classList.remove("abierto"); if (m) m.style.display = "none"; }
+  function cerrarModales() { document.querySelectorAll(".modal-bg").forEach(m => { m.classList.remove("abierto"); m.style.display = "none"; }); }
+
+  cargarCacheLocal();
+</script>
+</body>
+</html>
